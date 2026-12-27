@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Music Mind — Interactive UI Prototype</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .mm-phone {
+      width: 100%;
+      max-width: 412px;
+      height: 820px;
+      border-radius: 36px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+    }
+    .mm-dark {
+      --mm-bg: #14110F;
+      --mm-surface: #1E1A17;
+      --mm-surface-var: #2B2520;
+      --mm-text: #F5EFE6;
+      --mm-muted: #C4B8A8;
+      --mm-accent: #D99B52;
+      --mm-on-accent: #281705;
+      --mm-outline: #473E36;
+      --mm-nav: rgba(20, 17, 15, 0.94);
+    }
+    .mm-light {
+      --mm-bg: #FAF7F2;
+      --mm-surface: #FFFFFF;
+      --mm-surface-var: #EDE6DA;
+      --mm-text: #1D1916;
+      --mm-muted: #63584E;
+      --mm-accent: #9A5B1F;
+      --mm-on-accent: #FFF8F1;
+      --mm-outline: #D6CCBF;
+      --mm-nav: rgba(250, 247, 242, 0.96);
+    }
+    .mm-serif { font-family: Georgia, "Times New Roman", serif; }
+    .mm-sans { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+    .mm-scroll { overflow-y: auto; scrollbar-width: none; }
+    .mm-scroll::-webkit-scrollbar { display: none; }
+
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .vinyl-disc {
+      background:
+        repeating-radial-gradient(
+          circle at center,
+          rgba(255,255,255,0.035) 0px,
+          rgba(255,255,255,0.035) 1px,
+          transparent 2px,
+          transparent 5px
+        ),
+        conic-gradient(
+          from 40deg,
+          #0d0b0a 0deg,
+          #25211e 48deg,
+          #0f0d0c 110deg,
+          #1d1917 195deg,
+          #0c0a09 260deg,
+          #26211e 315deg,
+          #0d0b0a 360deg
+        );
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 0 0 3px #D99B5240;
+      animation: spinVinyl 9s linear infinite;
+    }
+    .vinyl-paused { animation-play-state: paused; }
+    .tonearm {
+      transform-origin: 58px 20px;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tonearm-rest { transform: rotate(-18deg); }
+    .tonearm-play { transform: rotate(4deg); }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-6 mm-sans">
+  <div class="max-w-5xl mx-auto flex flex-col lg:flex-row items-center lg:items-start justify-center gap-8">
+
+    <!-- Side control & info panel -->
+    <aside class="w-full lg:w-80 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-5">
+      <div>
+        <div class="text-xs uppercase tracking-widest text-[var(--muted-foreground)] font-medium">Music Mind · Revived</div>
+        <h1 class="text-xl font-semibold mt-1 mm-serif">Interactive UI Prototype</h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1.5 leading-relaxed">
+          Click through Spotlight, Explore, Lists, Settings, Album Detail, Credits, Lyrics, and the Solo Vinyl Player. Stored under <code class="text-[var(--foreground)]">docs/design/</code> in Git.
+        </p>
+      </div>
+
+      <div class="border-t border-[var(--card-border)] pt-4 space-y-3">
+        <div class="text-xs font-medium text-[var(--foreground)]">Quick Theme Preview</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnThemeDark" onclick="setTheme('dark')" class="px-3 py-2 rounded-xl text-xs font-medium border transition">
+            Vinyl Dark
+          </button>
+          <button id="btnThemeLight" onclick="setTheme('light')" class="px-3 py-2 rounded-xl text-xs font-medium border transition">
+            Editorial Light
+          </button>
+        </div>
+        <label class="flex items-center justify-between text-xs text-[var(--muted-foreground)] pt-1 cursor-pointer">
+          <span>Artwork-driven tint</span>
+          <input id="chkTint" type="checkbox" checked onchange="toggleTint(this.checked)" class="accent-amber-600" />
+        </label>
+      </div>
+
+      <div class="border-t border-[var(--card-border)] pt-4 space-y-2">
+        <div class="text-xs font-medium text-[var(--foreground)]">Jump to Screen</div>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="goTab('spotlight')" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--card-border)] hover:opacity-80">Spotlight</button>
+          <button onclick="goTab('explore')" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--card-border)] hover:opacity-80">Explore</button>
+          <button onclick="goTab('lists')" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--card-border)] hover:opacity-80">Lists</button>
+          <button onclick="goTab('settings')" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--card-border)] hover:opacity-80">Settings</button>
+          <button onclick="openAlbum(albums[currentIdx].id)" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--card-border)] hover:opacity-80">Album Detail</button>
+          <button onclick="openVinylPlayer()" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--card-border)] hover:opacity-80">Vinyl Player</button>
+        </div>
+      </div>
+
+      <div class="border-t border-[var(--card-border)] pt-4 text-xs text-[var(--muted-foreground)] space-y-1">
+        <div class="font-medium text-[var(--foreground)]">Design Tokens (1:1 Compose)</div>
+        <div>Dark: <span class="font-mono">#14110F / #1E1A17 / #D99B52</span></div>
+        <div>Light: <span class="font-mono">#FAF7F2 / #FFFFFF / #9A5B1F</span></div>
+        <div>Type: <span class="font-mono">Fraunces + Inter</span></div>
+      </div>
+    </aside>
+
+    <!-- Phone Preview -->
+    <div id="phone" class="mm-phone mm-dark border border-[var(--border)] shadow-2xl" style="background-color: var(--mm-bg); color: var(--mm-text);">
+      <!-- Ambient artwork tint layer -->
+      <div id="ambientGlow" class="pointer-events-none absolute inset-x-0 top-0 h-80 transition-all duration-700"></div>
+
+      <!-- Status bar -->
+      <div class="relative z-10 flex items-center justify-between px-6 pt-3 pb-1 text-xs" style="color: var(--mm-muted);">
+        <span>10:24</span>
+        <span class="tracking-widest font-semibold text-[11px]" style="color: var(--mm-accent);">MUSIC MIND</span>
+        <span>5G 100%</span>
+      </div>
+
+      <!-- Main Screen Area -->
+      <main id="screenContent" class="relative z-10 flex-1 mm-scroll px-5 pb-4"></main>
+
+      <!-- Floating Mini-Player Bar -->
+      <div id="miniPlayer" onclick="openVinylPlayer()" class="relative z-20 mx-3 mb-2 px-3.5 py-2.5 rounded-2xl flex items-center justify-between cursor-pointer shadow-lg transition hover:opacity-95" style="background-color: var(--mm-surface); border: 1px solid var(--mm-outline);">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="miniDisc" class="w-8 h-8 rounded-full flex-shrink-0 border border-amber-500/40" style="background: radial-gradient(circle, #3B6E8C 0 32%, #111 33% 100%);"></div>
+          <div class="min-w-0">
+            <div id="miniTitle" class="text-xs font-semibold truncate">So What</div>
+            <div id="miniArtist" class="text-[11px] truncate" style="color: var(--mm-muted);">Miles Davis · Local Vinyl</div>
+          </div>
+        </div>
+        <button onclick="event.stopPropagation(); togglePlay();" id="miniPlayBtn" class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0" style="background-color: var(--mm-accent); color: var(--mm-on-accent);">
+          ❚❚
+        </button>
+      </div>
+
+      <!-- Bottom Navigation Bar -->
+      <nav id="bottomNav" class="relative z-20 grid grid-cols-4 px-2 pt-2 pb-4 border-t" style="background-color: var(--mm-nav); border-color: var(--mm-outline);">
+        <button onclick="goTab('spotlight')" data-tab="spotlight" class="nav-btn flex flex-col items-center gap-1 py-1 text-xs">
+          <span class="nav-pill px-3 py-0.5 rounded-full text-sm">✦</span><span>Spotlight</span>
+        </button>
+        <button onclick="goTab('explore')" data-tab="explore" class="nav-btn flex flex-col items-center gap-1 py-1 text-xs">
+          <span class="nav-pill px-3 py-0.5 rounded-full text-sm">◎</span><span>Explore</span>
+        </button>
+        <button onclick="goTab('lists')" data-tab="lists" class="nav-btn flex flex-col items-center gap-1 py-1 text-xs">
+          <span class="nav-pill px-3 py-0.5 rounded-full text-sm">☰</span><span>Lists</span>
+        </button>
+        <button onclick="goTab('settings')" data-tab="settings" class="nav-btn flex flex-col items-center gap-1 py-1 text-xs">
+          <span class="nav-pill px-3 py-0.5 rounded-full text-sm">⚙</span><span>Settings</span>
+        </button>
+      </nav>
+
+      <!-- Full-screen Overlay (Vinyl Player / Credits / Lyrics) -->
+      <div id="overlay" class="hidden absolute inset-0 z-30 flex flex-col mm-scroll" style="background-color: var(--mm-bg);"></div>
+    </div>
+  </div>
+
+  <script>
+    const albums = [
+      {
+        id: 'kind-of-blue',
+        title: 'Kind of Blue',
+        artist: 'Miles Davis',
+        year: 1959,
+        tint: '#2D6187',
+        coverGrad: 'linear-gradient(145deg, #10253A 0%, #2D6187 55%, #C99756 100%)',
+        tags: ['jazz', 'modal-jazz', 'late-night'],
+        note: 'Recorded over two historic sessions in 1959. Unrushed, spacious, and endlessly replayable — the blueprint for quiet late-night focus.',
+        artistBio: 'Bandleader, trumpeter, and restless innovator who reshaped jazz across four decades — from cool jazz to modal explorations and electric fusion.',
+        tracks: [
+          { num: 1, title: 'So What', dur: '9:22', lyrics: '(Instrumental — listen for Paul Chambers\' opening bass motif and Bill Evans\' floating chords.)' },
+          { num: 2, title: 'Freddie Freeloader', dur: '9:46', lyrics: '(Instrumental — Wynton Kelly opens on piano with a relaxed blues swing.)' },
+          { num: 3, title: 'Blue in Green', dur: '5:37', lyrics: '(Instrumental — muted trumpet drifts over circular harmonic tension.)' },
+          { num: 4, title: 'All Blues', dur: '11:33', lyrics: '(Instrumental — hypnotic 6/8 sway anchored by Jimmy Cobb\'s brush work.)' },
+          { num: 5, title: 'Flamenco Sketches', dur: '9:26', lyrics: '(Instrumental — five scales played freely, moving only when each soloist feels ready.)' }
+        ],
+        credits: [
+          { role: 'Producer', name: 'Irving Townsend' },
+          { role: 'Trumpet', name: 'Miles Davis' },
+          { role: 'Tenor Saxophone', name: 'John Coltrane' },
+          { role: 'Alto Saxophone', name: 'Julian "Cannonball" Adderley' },
+          { role: 'Piano', name: 'Bill Evans / Wynton Kelly' },
+          { role: 'Double Bass', name: 'Paul Chambers' },
+          { role: 'Drums', name: 'Jimmy Cobb' }
+        ]
+      },
+      {
+        id: 'in-rainbows',
+        title: 'In Rainbows',
+        artist: 'Radiohead',
+        year: 2007,
+        tint: '#B95A3A',
+        coverGrad: 'linear-gradient(145deg, #2B1A2E 0%, #B95A3A 55%, #E8B84A 100%)',
+        tags: ['alternative', 'art-rock', 'warm'],
+        note: 'Every track feels like it is breathing right in the room with you. Intimate guitar textures paired with deeply human songwriting.',
+        artistBio: 'Oxfordshire five-piece known for pairing emotional vulnerability with inventive production and fearless sonic shifts.',
+        tracks: [
+          { num: 1, title: '15 Step', dur: '3:57', lyrics: 'How come I end up where I started?\nHow come I end up where I went wrong?\n(Excerpt — full lyrics fetched live via LRCLIB.)' },
+          { num: 2, title: 'Nude', dur: '4:15', lyrics: 'Don\'t get any big ideas...\n(Excerpt — full lyrics fetched live via LRCLIB.)' },
+          { num: 3, title: 'Weird Fishes / Arpeggi', dur: '5:18', lyrics: 'In the deepest ocean, the bottom of the sea...\n(Excerpt — full lyrics fetched live via LRCLIB.)' },
+          { num: 4, title: 'Reckoner', dur: '4:50', lyrics: 'You can\'t take it with you...\n(Excerpt — full lyrics fetched live via LRCLIB.)' }
+        ],
+        credits: [
+          { role: 'Producer', name: 'Nigel Godrich' },
+          { role: 'Vocals / Guitar', name: 'Thom Yorke' },
+          { role: 'Guitar / Keys', name: 'Jonny Greenwood' },
+          { role: 'Artwork', name: 'Stanley Donwood' }
+        ]
+      },
+      {
+        id: 'blue',
+        title: 'Blue',
+        artist: 'Joni Mitchell',
+        year: 1971,
+        tint: '#1C539E',
+        coverGrad: 'linear-gradient(145deg, #0D274D 0%, #1C539E 60%, #7BA7DB 100%)',
+        tags: ['folk', 'intimate', 'singer-songwriter'],
+        note: 'Unfiltered honesty and luminous acoustic arrangements. Feels less like listening to an album and more like reading a handwritten letter.',
+        artistBio: 'Canadian singer-songwriter and painter celebrated for poetic lyricism, open tunings, and genre-crossing craftsmanship.',
+        tracks: [
+          { num: 1, title: 'All I Want', dur: '3:32', lyrics: '(Full lyrics loaded on demand via LRCLIB in the Android app.)' },
+          { num: 2, title: 'Little Green', dur: '3:25', lyrics: '(Full lyrics loaded on demand via LRCLIB in the Android app.)' },
+          { num: 3, title: 'River', dur: '4:00', lyrics: '(Full lyrics loaded on demand via LRCLIB in the Android app.)' },
+          { num: 4, title: 'A Case of You', dur: '4:20', lyrics: '(Full lyrics loaded on demand via LRCLIB in the Android app.)' }
+        ],
+        credits: [
+          { role: 'Producer', name: 'Joni Mitchell' },
+          { role: 'Guitar / Dulcimer / Piano', name: 'Joni Mitchell' },
+          { role: 'Engineer', name: 'Henry Lewy' }
+        ]
+      }
+    ];
+
+    let theme = 'dark';
+    let tintEnabled = true;
+    let crackleEnabled = true;
+    let activeTab = 'spotlight';
+    let currentIdx = 0;
+    let searchQuery = '';
+    let isPlaying = true;
+    let lists = [
+      { id: 1, name: 'Saved', desc: 'Albums you want to keep close.', isDefault: true, items: ['in-rainbows'] },
+      { id: 2, name: 'Late Night Vinyl', desc: 'Warm records for after midnight.', isDefault: false, items: ['kind-of-blue'] }
+    ];
+
+    function setTheme(next) {
+      theme = next;
+      const phone = document.getElementById('phone');
+      phone.classList.toggle('mm-dark', next === 'dark');
+      phone.classList.toggle('mm-light', next === 'light');
+      updateThemeButtons();
+      render();
+    }
+
+    function updateThemeButtons() {
+      const darkBtn = document.getElementById('btnThemeDark');
+      const lightBtn = document.getElementById('btnThemeLight');
+      darkBtn.style.borderColor = theme === 'dark' ? '#D99B52' : 'var(--card-border)';
+      lightBtn.style.borderColor = theme === 'light' ? '#9A5B1F' : 'var(--card-border)';
+    }
+
+    function toggleTint(val) {
+      tintEnabled = val;
+      updateGlow(albums[currentIdx].tint);
+    }
+
+    function updateGlow(hex) {
+      const glow = document.getElementById('ambientGlow');
+      if (!tintEnabled) {
+        glow.style.background = 'none';
+        return;
+      }
+      const opacity = theme === 'dark' ? '55' : '30';
+      glow.style.background = `radial-gradient(ellipse at 50% 20%, ${hex}${opacity} 0%, transparent 72%)`;
+    }
+
+    function updateNavHighlight() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === activeTab;
+        btn.style.color = isActive ? 'var(--mm-accent)' : 'var(--mm-muted)';
+        const pill = btn.querySelector('.nav-pill');
+        pill.style.backgroundColor = isActive ? 'color-mix(in srgb, var(--mm-accent) 20%, transparent)' : 'transparent';
+      });
+    }
+
+    function goTab(tab) {
+      activeTab = tab;
+      closeOverlay();
+      render();
+    }
+
+    function skipSpotlight() {
+      currentIdx = (currentIdx + 1) % albums.length;
+      render();
+    }
+
+    function saveAlbum(albumId) {
+      const saved = lists.find(l => l.isDefault);
+      if (saved && !saved.items.includes(albumId)) {
+        saved.items.push(albumId);
+      }
+      render();
+    }
+
+    function isSaved(albumId) {
+      const saved = lists.find(l => l.isDefault);
+      return saved ? saved.items.includes(albumId) : false;
+    }
+
+    function createCustomList() {
+      const input = document.getElementById('newListInput');
+      if (!input || !input.value.trim()) return;
+      lists.push({ id: Date.now(), name: input.value.trim(), desc: 'Custom crate.', isDefault: false, items: [] });
+      render();
+    }
+
+    function renderSpotlight() {
+      const a = albums[currentIdx];
+      updateGlow(a.tint);
+      const saved = isSaved(a.id);
+      return `
+        <div class="pt-3 space-y-5">
+          <div class="text-center text-[11px] font-semibold tracking-widest" style="color: var(--mm-accent);">
+            TODAY'S SPOTLIGHT · <span style="color: var(--mm-muted);">DEC 27</span>
+          </div>
+
+          <div onclick="openAlbum('${a.id}')" class="aspect-square w-full max-w-[270px] mx-auto rounded-[20px] p-6 flex flex-col justify-between shadow-2xl cursor-pointer transition hover:scale-[1.01]" style="background: ${a.coverGrad};">
+            <div class="text-[11px] uppercase tracking-widest text-white/80 font-medium">${a.artist}</div>
+            <div>
+              <div class="mm-serif text-3xl text-white font-semibold leading-tight">${a.title}</div>
+              <div class="text-xs text-white/80 mt-1">${a.year}</div>
+            </div>
+          </div>
+
+          <div class="text-center space-y-1.5">
+            <h2 class="mm-serif text-3xl font-semibold">${a.title}</h2>
+            <p class="text-sm" style="color: var(--mm-muted);">${a.artist} · ${a.year}</p>
+            <div class="flex flex-wrap justify-center gap-1.5 pt-1.5">
+              ${a.tags.map(t => `<span class="px-3 py-1 rounded-full text-[11px] font-medium" style="background-color: var(--mm-surface-var); color: var(--mm-muted);">${t}</span>`).join('')}
+            </div>
+          </div>
+
+          <div class="flex items-center justify-center gap-2.5">
+            <button onclick="saveAlbum('${a.id}')" class="px-6 py-2.5 rounded-full text-xs font-semibold transition hover:opacity-90" style="background-color: var(--mm-accent); color: var(--mm-on-accent);">
+              ${saved ? '✓ Saved' : 'Bookmark · Save'}
+            </button>
+            <button onclick="skipSpotlight()" class="px-5 py-2.5 rounded-full text-xs font-medium border transition hover:opacity-80" style="border-color: var(--mm-outline); color: var(--mm-text);">
+              Skip ↻
+            </button>
+            <button onclick="openAlbum('${a.id}')" title="Details & Credits" class="w-9 h-9 rounded-full border flex items-center justify-center text-xs" style="border-color: var(--mm-outline); color: var(--mm-text);">
+              ↗
+            </button>
+          </div>
+
+          <div class="rounded-2xl p-4 space-y-1.5" style="background-color: var(--mm-surface); border: 1px solid var(--mm-outline);">
+            <div class="text-xs uppercase tracking-wider font-semibold" style="color: var(--mm-accent);">About the album</div>
+            <p class="text-xs leading-relaxed" style="color: var(--mm-muted);">${a.note}</p>
+            <div class="pt-2 flex gap-3 text-xs font-medium" style="color: var(--mm-accent);">
+              <button onclick="openAlbum('${a.id}')">Tracklist & credits →</button>
+              <button onclick="openArtist('${a.id}')">About artist →</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderExplore() {
+      updateGlow(albums[currentIdx].tint);
+      const q = searchQuery.toLowerCase();
+      const filtered = albums.filter(a =>
+        !q || a.title.toLowerCase().includes(q) || a.artist.toLowerCase().includes(q) || a.tags.some(t => t.includes(q))
+      );
+      return `
+        <div class="pt-4 space-y-4">
+          <h2 class="mm-serif text-3xl font-semibold">Explore</h2>
+          <input
+            type="text"
+            value="${searchQuery}"
+            oninput="searchQuery = this.value; render();"
+            placeholder="Search albums, artists, genres..."
+            class="w-full px-4 py-2.5 rounded-2xl text-xs outline-none"
+            style="background-color: var(--mm-surface-var); color: var(--mm-text); border: 1px solid var(--mm-outline);"
+          />
+          <div class="space-y-3">
+            ${filtered.map(a => `
+              <div onclick="openAlbum('${a.id}')" class="rounded-2xl p-3 flex items-center gap-3.5 cursor-pointer transition hover:opacity-90" style="background-color: var(--mm-surface); border: 1px solid var(--mm-outline);">
+                <div class="w-16 h-16 rounded-xl flex-shrink-0" style="background: ${a.coverGrad};"></div>
+                <div class="min-w-0 flex-1">
+                  <div class="mm-serif text-lg font-medium truncate">${a.title}</div>
+                  <div class="text-xs" style="color: var(--mm-muted);">${a.artist} · ${a.year}</div>
+                  <div class="flex gap-1 mt-1.5 flex-wrap">
+                    ${a.tags.slice(0, 2).map(t => `<span class="px-2 py-0.5 rounded-full text-[10px]" style="background-color: var(--mm-surface-var); color: var(--mm-muted);">${t}</span>`).join('')}
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLists() {
+      updateGlow(albums[currentIdx].tint);
+      return `
+        <div class="pt-4 space-y-4">
+          <div>
+            <h2 class="mm-serif text-3xl font-semibold">Lists</h2>
+            <p class="text-xs mt-1" style="color: var(--mm-muted);">Saved albums and personal crates.</p>
+          </div>
+          <div class="flex gap-2">
+            <input id="newListInput" type="text" placeholder="New crate name..." class="flex-1 px-3.5 py-2 rounded-xl text-xs outline-none" style="background-color: var(--mm-surface-var); color: var(--mm-text); border: 1px solid var(--mm-outline);" />
+            <button onclick="createCustomList()" class="px-4 py-2 rounded-xl text-xs font-semibold" style="background-color: var(--mm-accent); color: var(--mm-on-accent);">+ Add</button>
+          </div>
+          <div class="space-y-3">
+            ${lists.map(l => `
+              <div class="rounded-2xl p-4 flex items-center justify-between" style="background-color: var(--mm-surface); border: 1px solid ${l.isDefault ? 'var(--mm-accent)' : 'var(--mm-outline)'};">
+                <div>
+                  <div class="mm-serif text-lg font-medium">${l.name}</div>
+                  <div class="text-xs" style="color: var(--mm-muted);">${l.desc}</div>
+                </div>
+                <span class="text-xs font-semibold" style="color: var(--mm-accent);">${l.items.length} albums</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSettings() {
+      updateGlow(albums[currentIdx].tint);
+      return `
+        <div class="pt-4 space-y-4">
+          <h2 class="mm-serif text-3xl font-semibold">Settings</h2>
+          <div class="rounded-2xl p-4 space-y-3" style="background-color: var(--mm-surface); border: 1px solid var(--mm-outline);">
+            <div class="text-xs font-semibold uppercase tracking-wider" style="color: var(--mm-accent);">Appearance</div>
+            <div class="flex gap-2">
+              <button onclick="setTheme('dark')" class="px-3.5 py-2 rounded-xl text-xs font-medium border" style="border-color: ${theme === 'dark' ? 'var(--mm-accent)' : 'var(--mm-outline)'}; color: ${theme === 'dark' ? 'var(--mm-accent)' : 'var(--mm-text)'};">Vinyl Dark</button>
+              <button onclick="setTheme('light')" class="px-3.5 py-2 rounded-xl text-xs font-medium border" style="border-color: ${theme === 'light' ? 'var(--mm-accent)' : 'var(--mm-outline)'}; color: ${theme === 'light' ? 'var(--mm-accent)' : 'var(--mm-text)'};">Editorial Light</button>
+            </div>
+          </div>
+          <div class="rounded-2xl p-4 space-y-3" style="background-color: var(--mm-surface); border: 1px solid var(--mm-outline);">
+            <div class="flex items-center justify-between text-xs">
+              <div>
+                <div class="font-medium">Artwork tinting</div>
+                <div style="color: var(--mm-muted);">Subtle glow from album cover</div>
+              </div>
+              <input type="checkbox" ${tintEnabled ? 'checked' : ''} onchange="toggleTint(this.checked); document.getElementById('chkTint').checked=this.checked;" class="accent-amber-600" />
+            </div>
+            <div class="flex items-center justify-between text-xs pt-2 border-t" style="border-color: var(--mm-outline);">
+              <div>
+                <div class="font-medium">Vinyl crackle</div>
+                <div style="color: var(--mm-muted);">Warm needle texture in player</div>
+              </div>
+              <input type="checkbox" ${crackleEnabled ? 'checked' : ''} onchange="crackleEnabled = this.checked;" class="accent-amber-600" />
+            </div>
+          </div>
+          <div class="rounded-2xl p-4 text-xs" style="background-color: var(--mm-surface); border: 1px solid var(--mm-outline); color: var(--mm-muted);">
+            <div class="font-semibold mb-1" style="color: var(--mm-text);">About Music Mind</div>
+            Human-first album discovery · Revived v0.1.0<br/>
+            Package: com.raincoatmouse.musicmind
+          </div>
+        </div>
+      `;
+    }
+
+    function openAlbum(id) {
+      const a = albums.find(x => x.id === id) || albums[0];
+      const ov = document.getElementById('overlay');
+      ov.classList.remove('hidden');
+      ov.innerHTML = `
+        <div class="p-5 space-y-5">
+          <div class="flex items-center justify-between">
+            <button onclick="closeOverlay()" class="text-xs font-medium px-3 py-1.5 rounded-full border" style="border-color: var(--mm-outline);">← Back</button>
+            <button onclick="saveAlbum('${a.id}'); openAlbum('${a.id}');" class="text-xs font-semibold px-4 py-1.5 rounded-full" style="background-color: var(--mm-accent); color: var(--mm-on-accent);">${isSaved(a.id) ? '✓ Saved' : 'Save'}</button>
+          </div>
+          <div class="flex items-end gap-4">
+            <div class="w-28 h-28 rounded-2xl flex-shrink-0 shadow-xl" style="background: ${a.coverGrad};"></div>
+            <div>
+              <h2 class="mm-serif text-2xl font-semibold">${a.title}</h2>
+              <button onclick="openArtist('${a.id}')" class="text-xs underline mt-0.5" style="color: var(--mm-accent);">${a.artist}</button>
+              <div class="text-xs mt-1" style="color: var(--mm-muted);">${a.year}</div>
+            </div>
+          </div>
+          <p class="text-xs leading-relaxed" style="color: var(--mm-muted);">${a.note}</p>
+          <div class="space-y-2">
+            <div class="text-xs uppercase tracking-wider font-semibold" style="color: var(--mm-accent);">Tracklist (tap for lyrics)</div>
+            ${a.tracks.map(t => `
+              <div onclick="openLyrics('${a.id}', ${t.num})" class="flex items-center justify-between px-3 py-2.5 rounded-xl cursor-pointer transition hover:opacity-85" style="background-color: var(--mm-surface); border: 1px solid var(--mm-outline);">
+                <div class="flex items-center gap-3">
+                  <span class="text-xs font-mono w-4" style="color: var(--mm-muted);">${t.num}</span>
+                  <span class="text-xs font-medium">${t.title}</span>
+                </div>
+                <span class="text-xs font-mono" style="color: var(--mm-muted);">${t.dur}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="rounded-2xl p-4 space-y-2" style="background-color: var(--mm-surface); border: 1px solid var(--mm-outline);">
+            <div class="text-xs uppercase tracking-wider font-semibold" style="color: var(--mm-accent);">Credits</div>
+            ${a.credits.map(c => `
+              <div class="flex justify-between text-xs py-1 border-b last:border-b-0" style="border-color: var(--mm-outline);">
+                <span style="color: var(--mm-muted);">${c.role}</span>
+                <span class="font-medium">${c.name}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openArtist(albumId) {
+      const a = albums.find(x => x.id === albumId) || albums[0];
+      const ov = document.getElementById('overlay');
+      ov.classList.remove('hidden');
+      ov.innerHTML = `
+        <div class="p-5 space-y-5">
+          <button onclick="closeOverlay()" class="text-xs font-medium px-3 py-1.5 rounded-full border" style="border-color: var(--mm-outline);">← Back</button>
+          <div class="w-24 h-24 rounded-full" style="background: ${a.coverGrad};"></div>
+          <div>
+            <div class="text-[11px] uppercase tracking-widest font-semibold" style="color: var(--mm-accent);">Artist</div>
+            <h2 class="mm-serif text-3xl font-semibold mt-1">${a.artist}</h2>
+          </div>
+          <p class="text-sm leading-relaxed" style="color: var(--mm-muted);">${a.artistBio}</p>
+          <div class="flex gap-1.5 flex-wrap">
+            ${a.tags.map(t => `<span class="px-3 py-1 rounded-full text-xs" style="background-color: var(--mm-surface-var); color: var(--mm-muted);">${t}</span>`).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openLyrics(albumId, num) {
+      const a = albums.find(x => x.id === albumId) || albums[0];
+      const t = a.tracks.find(x => x.num === num) || a.tracks[0];
+      const ov = document.getElementById('overlay');
+      ov.classList.remove('hidden');
+      ov.innerHTML = `
+        <div class="p-6 flex flex-col justify-between h-full" style="background: radial-gradient(circle at 50% 0%, ${a.tint}40 0%, var(--mm-bg) 65%);">
+          <div class="flex items-center justify-between">
+            <button onclick="openAlbum('${a.id}')" class="text-xs font-medium px-3 py-1.5 rounded-full border" style="border-color: var(--mm-outline);">← Album</button>
+            <span class="text-[11px] tracking-widest uppercase" style="color: var(--mm-accent);">Lyrics</span>
+          </div>
+          <div class="my-auto py-8 space-y-4 text-center">
+            <div class="mm-serif text-2xl font-semibold">${t.title}</div>
+            <div class="text-xs" style="color: var(--mm-muted);">${a.artist} · ${a.title}</div>
+            <p class="mm-serif text-lg leading-loose whitespace-pre-line pt-4" style="color: var(--mm-text);">${t.lyrics}</p>
+          </div>
+          <div class="text-center text-[11px]" style="color: var(--mm-muted);">Source: LRCLIB (cached offline in Room)</div>
+        </div>
+      `;
+    }
+
+    function openVinylPlayer() {
+      const a = albums[currentIdx];
+      const ov = document.getElementById('overlay');
+      ov.classList.remove('hidden');
+      ov.innerHTML = `
+        <div class="p-6 flex flex-col justify-between h-full" style="background: radial-gradient(circle at 50% 15%, ${a.tint}45 0%, var(--mm-bg) 68%);">
+          <div>
+            <div class="w-10 h-1 rounded-full mx-auto mb-4" style="background-color: var(--mm-outline);"></div>
+            <div class="flex items-center justify-between">
+              <button onclick="closeOverlay()" class="text-xs px-3 py-1 rounded-full border" style="border-color: var(--mm-outline);">↓ Close</button>
+              <span class="text-[11px] font-semibold tracking-widest" style="color: var(--mm-text);">NOW SPINNING</span>
+              <span class="text-[10px] px-2.5 py-1 rounded-full border font-medium" style="border-color: var(--mm-accent); color: var(--mm-accent);">SOLO MODE</span>
+            </div>
+          </div>
+
+          <div class="relative flex items-center justify-center my-4">
+            <div id="vinylSpinner" class="vinyl-disc ${isPlaying ? '' : 'vinyl-paused'} w-60 h-60 rounded-full flex items-center justify-center relative">
+              <div class="w-24 h-24 rounded-full flex items-center justify-center text-center p-2 shadow-inner" style="background: ${a.coverGrad}; border: 2px solid #D99B52;">
+                <span class="mm-serif text-[11px] font-semibold text-white leading-tight">${a.title}</span>
+              </div>
+              <div class="w-3 h-3 rounded-full absolute" style="background-color: #D99B52;"></div>
+            </div>
+            <!-- Minimalist Brushed Brass Tonearm -->
+            <svg id="tonearmSvg" class="tonearm ${isPlaying ? 'tonearm-play' : 'tonearm-rest'} absolute right-3 top-0 w-24 h-52 pointer-events-none" viewBox="0 0 80 180">
+              <circle cx="58" cy="20" r="10" fill="#D99B52" />
+              <line x1="58" y1="20" x2="26" y2="148" stroke="#D99B52" stroke-width="4" stroke-linecap="round" />
+              <rect x="17" y="142" width="16" height="22" rx="3" transform="rotate(14 25 153)" fill="#D99B52" />
+            </svg>
+          </div>
+
+          <div class="space-y-5">
+            <div class="text-center">
+              <div class="mm-serif text-3xl font-semibold">${a.tracks[0].title}</div>
+              <div class="text-xs mt-1" style="color: var(--mm-muted);">${a.artist} · ${a.title}</div>
+            </div>
+            <div class="space-y-1.5">
+              <div class="w-full h-1 rounded-full" style="background-color: var(--mm-surface-var);">
+                <div class="w-1/3 h-1 rounded-full" style="background-color: var(--mm-accent);"></div>
+              </div>
+              <div class="flex justify-between text-[11px] font-mono" style="color: var(--mm-muted);">
+                <span>02:14</span><span>${a.tracks[0].dur}</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-center gap-7">
+              <button onclick="skipSpotlight(); openVinylPlayer();" class="text-lg" style="color: var(--mm-muted);">⏮</button>
+              <button id="ovPlayBtn" onclick="togglePlay();" class="w-16 h-16 rounded-full flex items-center justify-center text-xl font-bold shadow-lg" style="background-color: var(--mm-accent); color: var(--mm-on-accent);">
+                ${isPlaying ? '❚❚' : '▶'}
+              </button>
+              <button onclick="skipSpotlight(); openVinylPlayer();" class="text-lg" style="color: var(--mm-muted);">⏭</button>
+            </div>
+            <div class="flex items-center justify-center gap-3 text-[11px]">
+              <span class="px-3 py-1 rounded-full border" style="border-color: var(--mm-outline); color: var(--mm-muted);">Load File</span>
+              <button onclick="openLyrics('${a.id}', 1)" class="px-3 py-1 rounded-full border" style="border-color: var(--mm-outline); color: var(--mm-muted);">Lyrics</button>
+              <button onclick="crackleEnabled=!crackleEnabled; openVinylPlayer();" class="px-3 py-1 rounded-full border" style="border-color: ${crackleEnabled ? 'var(--mm-accent)' : 'var(--mm-outline)'}; color: ${crackleEnabled ? 'var(--mm-accent)' : 'var(--mm-muted)'};">Crackle ${crackleEnabled ? '●' : '○'}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      const miniBtn = document.getElementById('miniPlayBtn');
+      if (miniBtn) miniBtn.textContent = isPlaying ? '❚❚' : '▶';
+      const ovBtn = document.getElementById('ovPlayBtn');
+      if (ovBtn) ovBtn.textContent = isPlaying ? '❚❚' : '▶';
+      const disc = document.getElementById('vinylSpinner');
+      if (disc) disc.classList.toggle('vinyl-paused', !isPlaying);
+      const arm = document.getElementById('tonearmSvg');
+      if (arm) {
+        arm.classList.toggle('tonearm-play', isPlaying);
+        arm.classList.toggle('tonearm-rest', !isPlaying);
+      }
+    }
+
+    function closeOverlay() {
+      document.getElementById('overlay').classList.add('hidden');
+    }
+
+    function render() {
+      const a = albums[currentIdx];
+      document.getElementById('miniTitle').textContent = a.tracks[0].title;
+      document.getElementById('miniArtist').textContent = `${a.artist} · Local Vinyl`;
+      const container = document.getElementById('screenContent');
+      if (activeTab === 'spotlight') container.innerHTML = renderSpotlight();
+      if (activeTab === 'explore') container.innerHTML = renderExplore();
+      if (activeTab === 'lists') container.innerHTML = renderLists();
+      if (activeTab === 'settings') container.innerHTML = renderSettings();
+      updateNavHighlight();
+    }
+
+    updateThemeButtons();
+    render();
+  </script>
+</body>
+</html>
