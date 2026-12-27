@@ -9,40 +9,40 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import com.raincoatmouse.musicmind.domain.model.ThemeMode
 
-private val VinylDarkColorScheme = darkColorScheme(
-    primary = VinylPrimary,
-    onPrimary = VinylOnPrimary,
-    primaryContainer = VinylPrimaryContainer,
-    onPrimaryContainer = VinylOnPrimaryContainer,
-    secondary = VinylOnSurfaceVariant,
-    background = VinylBackground,
-    onBackground = VinylOnBackground,
-    surface = VinylSurface,
-    onSurface = VinylOnSurface,
-    surfaceVariant = VinylSurfaceVariant,
-    onSurfaceVariant = VinylOnSurfaceVariant,
-    outline = VinylOutline,
-    outlineVariant = VinylOutlineVariant,
-    error = VinylError,
-    onError = VinylOnError,
+private val ObsidianDarkColorScheme = darkColorScheme(
+    primary = ObsidianPrimary,
+    onPrimary = ObsidianOnPrimary,
+    primaryContainer = ObsidianPrimaryContainer,
+    onPrimaryContainer = ObsidianOnPrimaryContainer,
+    secondary = ObsidianOnSurfaceVariant,
+    background = ObsidianBackground,
+    onBackground = ObsidianOnBackground,
+    surface = ObsidianSurface,
+    onSurface = ObsidianOnSurface,
+    surfaceVariant = ObsidianSurfaceVariant,
+    onSurfaceVariant = ObsidianOnSurfaceVariant,
+    outline = ObsidianOutline,
+    outlineVariant = ObsidianOutlineVariant,
+    error = ObsidianError,
+    onError = ObsidianOnError,
 )
 
-private val EditorialLightColorScheme = lightColorScheme(
-    primary = PaperPrimary,
-    onPrimary = PaperOnPrimary,
-    primaryContainer = PaperPrimaryContainer,
-    onPrimaryContainer = PaperOnPrimaryContainer,
-    secondary = PaperOnSurfaceVariant,
-    background = PaperBackground,
-    onBackground = PaperOnBackground,
-    surface = PaperSurface,
-    onSurface = PaperOnSurface,
-    surfaceVariant = PaperSurfaceVariant,
-    onSurfaceVariant = PaperOnSurfaceVariant,
-    outline = PaperOutline,
-    outlineVariant = PaperOutlineVariant,
-    error = PaperError,
-    onError = PaperOnError,
+private val GalleryLightColorScheme = lightColorScheme(
+    primary = GalleryPrimary,
+    onPrimary = GalleryOnPrimary,
+    primaryContainer = GalleryPrimaryContainer,
+    onPrimaryContainer = GalleryOnPrimaryContainer,
+    secondary = GalleryOnSurfaceVariant,
+    background = GalleryBackground,
+    onBackground = GalleryOnBackground,
+    surface = GallerySurface,
+    onSurface = GalleryOnSurface,
+    surfaceVariant = GallerySurfaceVariant,
+    onSurfaceVariant = GalleryOnSurfaceVariant,
+    outline = GalleryOutline,
+    outlineVariant = GalleryOutlineVariant,
+    error = GalleryError,
+    onError = GalleryOnError,
 )
 
 object MusicMindTheme {
@@ -79,7 +79,7 @@ fun MusicMindTheme(
         LocalMusicMindTouch provides MusicMindTouch(),
     ) {
         MaterialTheme(
-            colorScheme = if (useDark) VinylDarkColorScheme else EditorialLightColorScheme,
+            colorScheme = if (useDark) ObsidianDarkColorScheme else GalleryLightColorScheme,
             typography = MusicMindTypography,
             content = content,
         )

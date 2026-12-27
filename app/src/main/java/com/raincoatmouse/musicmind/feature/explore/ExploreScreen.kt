@@ -1,24 +1,25 @@
 package com.raincoatmouse.musicmind.feature.explore
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
@@ -35,11 +36,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.raincoatmouse.musicmind.domain.model.SeedAlbum
-import com.raincoatmouse.musicmind.ui.components.EditorialDivider
-import com.raincoatmouse.musicmind.ui.components.GenreTagRow
+import com.raincoatmouse.musicmind.ui.components.localCoverResForAlbum
 import com.raincoatmouse.musicmind.ui.theme.MusicMindTheme
 
 @Composable
@@ -70,7 +73,7 @@ fun ExploreScreen(
         modifier = modifier
             .fillMaxSize()
             .padding(horizontal = spacing.lg)
-            .padding(top = spacing.md),
+            .padding(top = spacing.lg),
     ) {
         Text(
             text = "Explore",
@@ -94,7 +97,7 @@ fun ExploreScreen(
                 }
             },
             singleLine = true,
-            shape = RoundedCornerShape(radius.control),
+            shape = RoundedCornerShape(radius.card),
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = touch.listRowMin),
@@ -110,12 +113,12 @@ fun ExploreScreen(
                 verticalArrangement = Arrangement.spacedBy(spacing.xs),
             ) {
                 Text(
-                    text = "No matches found",
+                    text = "No matches",
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
                 Text(
-                    text = "Try another album title, artist name, or genre.",
+                    text = "Try another title, artist, or mood.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -129,55 +132,63 @@ fun ExploreScreen(
                 }
             }
         } else {
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
+            // 2-column visual album cover grid with bottom dark vignette
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(2),
+                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                verticalArrangement = Arrangement.spacedBy(spacing.sm),
+                contentPadding = PaddingValues(bottom = spacing.lg),
+                modifier = Modifier.fillMaxSize(),
+            ) {
                 items(filtered, key = { it.id }) { album ->
-                    Row(
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = touch.listRowMin)
-                            .clickable { onAlbumClick(album.id) }
-                            .padding(vertical = spacing.sm),
-                        verticalAlignment = Alignment.CenterVertically,
+                            .aspectRatio(1f)
+                            .clip(RoundedCornerShape(radius.coverHero))
+                            .clickable { onAlbumClick(album.id) },
                     ) {
+                        Image(
+                            painter = painterResource(
+                                id = localCoverResForAlbum(album.id, album.tags),
+                            ),
+                            contentDescription = album.title,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                        )
                         Box(
                             modifier = Modifier
-                                .size(56.dp)
-                                .clip(RoundedCornerShape(radius.control))
-                                .background(MaterialTheme.colorScheme.surfaceVariant),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Album,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(spacing.sm))
+                                .fillMaxSize()
+                                .background(
+                                    Brush.verticalGradient(
+                                        colors = listOf(
+                                            Color.Transparent,
+                                            Color.Black.copy(alpha = 0.78f),
+                                        ),
+                                        startY = 120f,
+                                    ),
+                                ),
+                        )
                         Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(spacing.xxs),
+                            modifier = Modifier
+                                .align(Alignment.BottomStart)
+                                .padding(spacing.sm),
                         ) {
                             Text(
                                 text = album.title,
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.onBackground,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = Color.White,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = "${album.artist} · ${album.year}",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                text = album.artist,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White.copy(alpha = 0.78f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            GenreTagRow(
-                                tags = album.tags.take(2),
-                                modifier = Modifier.padding(top = spacing.xxs),
-                            )
                         }
                     }
-                    EditorialDivider()
                 }
             }
         }

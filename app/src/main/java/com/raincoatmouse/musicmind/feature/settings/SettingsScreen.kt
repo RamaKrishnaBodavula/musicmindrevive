@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import com.raincoatmouse.musicmind.domain.model.ThemeMode
 import com.raincoatmouse.musicmind.domain.model.UserPreferences
 import com.raincoatmouse.musicmind.ui.components.EditorialDivider
+import com.raincoatmouse.musicmind.ui.components.GlassPanel
 import com.raincoatmouse.musicmind.ui.theme.MusicMindTheme
 
 @Composable
@@ -40,7 +41,8 @@ fun SettingsScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = spacing.lg)
-            .padding(top = spacing.md, bottom = spacing.xl),
+            .padding(top = spacing.lg, bottom = spacing.xl),
+        verticalArrangement = Arrangement.spacedBy(spacing.md),
     ) {
         Text(
             text = "Settings",
@@ -48,76 +50,66 @@ fun SettingsScreen(
             color = MaterialTheme.colorScheme.onBackground,
         )
 
-        Spacer(modifier = Modifier.height(spacing.xl))
-        Text(
-            text = "Appearance",
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
-        Spacer(modifier = Modifier.height(spacing.sm))
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            FilterChip(
-                selected = preferences.themeMode == ThemeMode.DARK_VINYL,
-                onClick = { onThemeModeChange(ThemeMode.DARK_VINYL) },
-                label = { Text("Vinyl Dark") },
-                modifier = Modifier.heightIn(min = touch.min),
-            )
-            FilterChip(
-                selected = preferences.themeMode == ThemeMode.LIGHT_EDITORIAL,
-                onClick = { onThemeModeChange(ThemeMode.LIGHT_EDITORIAL) },
-                label = { Text("Editorial") },
-                modifier = Modifier.heightIn(min = touch.min),
-            )
-            FilterChip(
-                selected = preferences.themeMode == ThemeMode.SYSTEM,
-                onClick = { onThemeModeChange(ThemeMode.SYSTEM) },
-                label = { Text("System") },
-                modifier = Modifier.heightIn(min = touch.min),
-            )
+        GlassPanel(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.padding(spacing.md),
+                verticalArrangement = Arrangement.spacedBy(spacing.sm),
+            ) {
+                Text(
+                    text = "Appearance",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    FilterChip(
+                        selected = preferences.themeMode == ThemeMode.DARK_VINYL,
+                        onClick = { onThemeModeChange(ThemeMode.DARK_VINYL) },
+                        label = { Text("Obsidian") },
+                        modifier = Modifier.heightIn(min = touch.min),
+                    )
+                    FilterChip(
+                        selected = preferences.themeMode == ThemeMode.LIGHT_EDITORIAL,
+                        onClick = { onThemeModeChange(ThemeMode.LIGHT_EDITORIAL) },
+                        label = { Text("Gallery Light") },
+                        modifier = Modifier.heightIn(min = touch.min),
+                    )
+                    FilterChip(
+                        selected = preferences.themeMode == ThemeMode.SYSTEM,
+                        onClick = { onThemeModeChange(ThemeMode.SYSTEM) },
+                        label = { Text("System") },
+                        modifier = Modifier.heightIn(min = touch.min),
+                    )
+                }
+            }
         }
 
-        Spacer(modifier = Modifier.height(spacing.lg))
-        EditorialDivider()
-        Spacer(modifier = Modifier.height(spacing.lg))
+        GlassPanel(modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.padding(horizontal = spacing.md)) {
+                SettingsToggleRow(
+                    title = "Atmospheric blur",
+                    subtitle = "Soft color wash from album art.",
+                    checked = preferences.dynamicArtworkTintEnabled,
+                    onCheckedChange = onDynamicTintChange,
+                )
+                EditorialDivider()
+                SettingsToggleRow(
+                    title = "Vinyl crackle",
+                    subtitle = "Warm surface texture in the local player.",
+                    checked = preferences.vinylCrackleEnabled,
+                    onCheckedChange = onVinylCrackleChange,
+                )
+            }
+        }
 
-        Text(
-            text = "Experience",
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
-        Spacer(modifier = Modifier.height(spacing.xs))
-
-        SettingsToggleRow(
-            title = "Artwork tinting",
-            subtitle = "Subtly tint backgrounds from cover art.",
-            checked = preferences.dynamicArtworkTintEnabled,
-            onCheckedChange = onDynamicTintChange,
-        )
-        EditorialDivider()
-        SettingsToggleRow(
-            title = "Vinyl crackle",
-            subtitle = "Ambient needle texture in the local player.",
-            checked = preferences.vinylCrackleEnabled,
-            onCheckedChange = onVinylCrackleChange,
-        )
-
-        Spacer(modifier = Modifier.height(spacing.lg))
-        EditorialDivider()
-        Spacer(modifier = Modifier.height(spacing.lg))
-
-        Text(
-            text = "About Music Mind",
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
         Spacer(modifier = Modifier.height(spacing.xs))
         Text(
-            text = "Human-first album discovery. Version 0.1.0",
-            style = MaterialTheme.typography.bodyMedium,
+            text = "Music Mind · Revived v0.1.0\ncom.raincoatmouse.musicmind",
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = spacing.xxs),
         )
     }
 }
@@ -149,7 +141,7 @@ private fun SettingsToggleRow(
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onBackground,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
                 text = subtitle,

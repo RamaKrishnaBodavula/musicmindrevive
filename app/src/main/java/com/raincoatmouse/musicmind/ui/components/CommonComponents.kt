@@ -1,5 +1,6 @@
 package com.raincoatmouse.musicmind.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,6 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.raincoatmouse.musicmind.ui.theme.MusicMindTheme
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -41,7 +44,7 @@ fun GenreTagRow(
         tags.forEach { tag ->
             Surface(
                 shape = RoundedCornerShape(MusicMindTheme.radius.pill),
-                color = MaterialTheme.colorScheme.surfaceVariant,
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f),
             ) {
                 Text(
                     text = tag,
@@ -51,7 +54,7 @@ fun GenreTagRow(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(
                         horizontal = MusicMindTheme.spacing.sm,
-                        vertical = MusicMindTheme.spacing.xxs + MusicMindTheme.spacing.xxs / 2,
+                        vertical = MusicMindTheme.spacing.xxs + 2.dp,
                     ),
                 )
             }
@@ -60,8 +63,23 @@ fun GenreTagRow(
 }
 
 /**
- * Editorial hairline divider — used instead of repetitive boxed cards.
+ * Translucent glass container mirroring prototype_v2.html surfaces.
  */
+@Composable
+fun GlassPanel(
+    modifier: Modifier = Modifier,
+    cornerRadius: Dp = MusicMindTheme.radius.card,
+    content: @Composable () -> Unit,
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(cornerRadius),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)),
+        content = content,
+    )
+}
+
 @Composable
 fun EditorialDivider(modifier: Modifier = Modifier) {
     HorizontalDivider(
@@ -70,9 +88,6 @@ fun EditorialDivider(modifier: Modifier = Modifier) {
     )
 }
 
-/**
- * Full-width tappable row with >= 56dp height for thumb ergonomics.
- */
 @Composable
 fun EditorialNavRow(
     title: String,
@@ -94,7 +109,7 @@ fun EditorialNavRow(
             Icon(
                 imageVector = leadingIcon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onBackground,
             )
             Spacer(modifier = Modifier.width(MusicMindTheme.spacing.sm))
         }

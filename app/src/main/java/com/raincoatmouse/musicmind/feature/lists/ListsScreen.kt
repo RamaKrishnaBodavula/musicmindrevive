@@ -1,17 +1,25 @@
 package com.raincoatmouse.musicmind.feature.lists
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -27,9 +35,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
+import com.raincoatmouse.musicmind.R
 import com.raincoatmouse.musicmind.domain.model.UserList
-import com.raincoatmouse.musicmind.ui.components.EditorialDivider
-import com.raincoatmouse.musicmind.ui.components.EditorialNavRow
+import com.raincoatmouse.musicmind.ui.components.GlassPanel
 import com.raincoatmouse.musicmind.ui.theme.MusicMindTheme
 
 @Composable
@@ -60,7 +74,7 @@ fun ListsScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(horizontal = spacing.lg)
-                .padding(top = spacing.md),
+                .padding(top = spacing.lg),
         ) {
             Text(
                 text = "Lists",
@@ -69,7 +83,7 @@ fun ListsScreen(
             )
             Spacer(modifier = Modifier.height(spacing.xxs))
             Text(
-                text = "Saved albums and personal crates.",
+                text = "Your saved albums and crates.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -95,17 +109,48 @@ fun ListsScreen(
                     )
                 }
             } else {
-                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(spacing.sm),
+                    modifier = Modifier.fillMaxSize(),
+                ) {
                     items(lists, key = { it.id }) { list ->
                         val countLabel = if (list.itemCount == 1) "1 album" else "${list.itemCount} albums"
-                        EditorialNavRow(
-                            title = list.name,
-                            subtitle = list.description.takeIf { it.isNotBlank() },
-                            leadingIcon = if (list.isDefault) Icons.Rounded.Bookmark else Icons.Rounded.LibraryMusic,
-                            trailingText = countLabel,
-                            onClick = { /* List detail opens in next iteration */ },
-                        )
-                        EditorialDivider()
+                        GlassPanel(modifier = Modifier.fillMaxWidth()) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(spacing.sm),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                // Stacked peeking record sleeves
+                                StackedSleeveThumb(isDefault = list.isDefault)
+                                Spacer(modifier = Modifier.width(spacing.md))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = list.name,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = listOfNotNull(
+                                            list.description.takeIf { it.isNotBlank() },
+                                            countLabel,
+                                        ).joinToString(" · "),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -115,12 +160,12 @@ fun ListsScreen(
     if (showCreateDialog) {
         AlertDialog(
             onDismissRequest = { showCreateDialog = false },
-            title = { Text("New list") },
+            title = { Text("New crate") },
             text = {
                 OutlinedTextField(
                     value = newListName,
                     onValueChange = { newListName = it },
-                    placeholder = { Text("Late night jazz, Rainy Sundays") },
+                    placeholder = { Text("After Midnight, Rainy Sundays") },
                     singleLine = true,
                 )
             },
@@ -143,5 +188,41 @@ fun ListsScreen(
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun StackedSleeveThumb(isDefault: Boolean) {
+    val drawables = if (isDefault) {
+        listOf(
+            R.drawable.cover_warm_indie,
+            R.drawable.cover_midnight_jazz,
+            R.drawable.cover_coastal_folk,
+        )
+    } else {
+        listOf(
+            R.drawable.cover_midnight_jazz,
+            R.drawable.cover_coastal_folk,
+        )
+    }
+
+    Box(modifier = Modifier.size(width = 68.dp, height = 52.dp)) {
+        drawables.forEachIndexed { index, res ->
+            Image(
+                painter = painterResource(id = res),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(48.dp)
+                    .offset(x = (index * 9).dp, y = 2.dp)
+                    .zIndex((drawables.size - index).toFloat())
+                    .clip(RoundedCornerShape(10.dp))
+                    .border(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
+                        shape = RoundedCornerShape(10.dp),
+                    ),
+            )
+        }
     }
 }

@@ -4,9 +4,9 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Bookmarks
-import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -49,8 +49,8 @@ private data class TopLevelTab(
 )
 
 private val topLevelTabs = listOf(
-    TopLevelTab("Spotlight", Icons.Rounded.AutoAwesome, MusicMindRoute.Spotlight),
-    TopLevelTab("Explore", Icons.Rounded.Explore, MusicMindRoute.Explore),
+    TopLevelTab("Spotlight", Icons.Rounded.Album, MusicMindRoute.Spotlight),
+    TopLevelTab("Explore", Icons.Rounded.Search, MusicMindRoute.Explore),
     TopLevelTab("Lists", Icons.Rounded.Bookmarks, MusicMindRoute.Lists),
     TopLevelTab("Settings", Icons.Rounded.Settings, MusicMindRoute.Settings),
 )
@@ -94,7 +94,7 @@ fun MusicMindApp(
         bottomBar = {
             if (showBottomBar) {
                 NavigationBar(
-                    containerColor = MaterialTheme.colorScheme.surface,
+                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
                     contentColor = MaterialTheme.colorScheme.onSurface,
                 ) {
                     topLevelTabs.forEach { tab ->
@@ -111,8 +111,8 @@ fun MusicMindApp(
                             icon = { Icon(tab.icon, contentDescription = tab.label) },
                             label = { Text(tab.label) },
                             colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                selectedIconColor = MaterialTheme.colorScheme.onBackground,
+                                selectedTextColor = MaterialTheme.colorScheme.onBackground,
                                 indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                                 unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                 unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -131,6 +131,7 @@ fun MusicMindApp(
             composable<MusicMindRoute.Spotlight> {
                 SpotlightScreen(
                     album = todaySpotlight,
+                    rotationAlbums = seedAlbums,
                     isLoading = isSpotlightLoading,
                     onSkipClick = {
                         val current = todaySpotlight ?: return@SpotlightScreen
