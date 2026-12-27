@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Icon
@@ -13,7 +14,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import com.raincoatmouse.musicmind.ui.components.EditorialDivider
+import com.raincoatmouse.musicmind.ui.theme.MusicMindTheme
 
 @Composable
 fun ArtistDetailScreen(
@@ -21,20 +23,30 @@ fun ArtistDetailScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val spacing = MusicMindTheme.spacing
+    val touch = MusicMindTheme.touch
+
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 20.dp, vertical = 16.dp),
+            .padding(horizontal = spacing.lg)
+            .padding(top = spacing.xs),
     ) {
-        IconButton(onClick = onBack) {
+        IconButton(
+            onClick = onBack,
+            modifier = Modifier.size(touch.min),
+        ) {
             Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
         }
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(spacing.sm))
         Text(
             text = artistName,
             style = MaterialTheme.typography.displaySmall,
+            color = MaterialTheme.colorScheme.onBackground,
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(spacing.lg))
+        EditorialDivider()
+        Spacer(modifier = Modifier.height(spacing.lg))
         Text(
             text = "Artist bio, genre tags, key albums, and similar artists (Last.fm + MusicBrainz) will live here.",
             style = MaterialTheme.typography.bodyLarge,

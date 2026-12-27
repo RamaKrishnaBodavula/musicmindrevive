@@ -1,6 +1,7 @@
 package com.raincoatmouse.musicmind.feature.spotlight
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,17 +11,19 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -31,9 +34,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextOverflow
 import com.raincoatmouse.musicmind.domain.model.Album
+import com.raincoatmouse.musicmind.ui.components.EditorialDivider
+import com.raincoatmouse.musicmind.ui.components.EditorialNavRow
 import com.raincoatmouse.musicmind.ui.components.GenreTagRow
+import com.raincoatmouse.musicmind.ui.theme.MusicMindTheme
 
 @Composable
 fun SpotlightScreen(
@@ -45,10 +51,14 @@ fun SpotlightScreen(
     onOpenArtist: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val spacing = MusicMindTheme.spacing
+    val radius = MusicMindTheme.radius
+    val touch = MusicMindTheme.touch
+
     Box(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 20.dp),
+            .padding(horizontal = spacing.lg),
     ) {
         when {
             isLoading -> {
@@ -56,12 +66,26 @@ fun SpotlightScreen(
             }
 
             album == null -> {
-                Text(
-                    text = "Loading today's Spotlight...",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.align(Alignment.Center),
-                )
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .padding(horizontal = spacing.xl),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(spacing.sm),
+                ) {
+                    Text(
+                        text = "No album lined up yet",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        textAlign = TextAlign.Center,
+                    )
+                    Text(
+                        text = "Your daily pick will appear once the catalog finishes loading.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
 
             else -> {
@@ -69,57 +93,54 @@ fun SpotlightScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
-                        .padding(vertical = 20.dp),
+                        .padding(top = spacing.md, bottom = spacing.xl),
                 ) {
-                    Text(
-                        text = "TODAY'S SPOTLIGHT",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    // Editorial hero cover art placeholder (ready for Coil + Palette tinting)
+                    // Sleeve hero leads directly — no kicker or eyebrow above title
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .aspectRatio(1f)
-                            .clip(RoundedCornerShape(20.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant),
+                            .clip(RoundedCornerShape(radius.coverHero))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .clickable { onOpenAlbum(album.id) },
                         contentAlignment = Alignment.Center,
                     ) {
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.padding(24.dp),
+                            verticalArrangement = Arrangement.spacedBy(spacing.sm),
+                            modifier = Modifier.padding(spacing.xl),
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.GraphicEq,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                             )
-                            Spacer(modifier = Modifier.height(12.dp))
                             Text(
                                 text = album.title,
                                 style = MaterialTheme.typography.headlineMedium,
                                 color = MaterialTheme.colorScheme.onBackground,
                                 textAlign = TextAlign.Center,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
                             )
-                            Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = album.artistName,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(spacing.lg))
 
                     Text(
                         text = album.title,
                         style = MaterialTheme.typography.displaySmall,
                         color = MaterialTheme.colorScheme.onBackground,
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(spacing.xxs))
                     Text(
                         text = listOfNotNull(album.artistName, album.releaseYear?.toString())
                             .joinToString(" · "),
@@ -127,80 +148,78 @@ fun SpotlightScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(spacing.sm))
                     GenreTagRow(tags = album.genres)
 
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(spacing.lg))
+                    // Thumb-friendly primary CTAs (>= 50dp height, >= 8dp gap)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                     ) {
                         Button(
                             onClick = onSaveClick,
-                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(radius.pill),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = touch.primaryButtonHeight),
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.BookmarkBorder,
                                 contentDescription = null,
                             )
-                            Spacer(modifier = Modifier.padding(start = 6.dp))
+                            Spacer(modifier = Modifier.width(spacing.xs))
                             Text("Save")
                         }
                         OutlinedButton(
                             onClick = onSkipClick,
-                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(radius.pill),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = touch.primaryButtonHeight),
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.SkipNext,
                                 contentDescription = null,
                             )
-                            Spacer(modifier = Modifier.padding(start = 6.dp))
+                            Spacer(modifier = Modifier.width(spacing.xs))
                             Text("Skip")
                         }
                     }
 
                     if (!album.curatorNote.isNullOrBlank()) {
-                        Spacer(modifier = Modifier.height(24.dp))
-                        Card(
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surface,
-                            ),
-                            shape = RoundedCornerShape(16.dp),
-                        ) {
-                            Column(modifier = Modifier.padding(16.dp)) {
-                                Text(
-                                    text = "About the album",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    text = album.curatorNote,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
+                        Spacer(modifier = Modifier.height(spacing.xl))
+                        EditorialDivider()
+                        Spacer(modifier = Modifier.height(spacing.lg))
+                        Text(
+                            text = "About the album",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                        Spacer(modifier = Modifier.height(spacing.xs))
+                        Text(
+                            text = album.curatorNote,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
 
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        OutlinedButton(
-                            onClick = { onOpenAlbum(album.id) },
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Text("Album & credits")
-                        }
-                        OutlinedButton(
-                            onClick = { onOpenArtist(album.artistName) },
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            Text("About artist")
-                        }
-                    }
+                    Spacer(modifier = Modifier.height(spacing.lg))
+                    EditorialDivider()
+                    EditorialNavRow(
+                        title = "Tracklist & credits",
+                        subtitle = "Songs, producers, engineers, and liner details",
+                        leadingIcon = Icons.Rounded.Album,
+                        onClick = { onOpenAlbum(album.id) },
+                    )
+                    EditorialDivider()
+                    EditorialNavRow(
+                        title = album.artistName,
+                        subtitle = "Bio, discography, and related artists",
+                        leadingIcon = Icons.Rounded.Person,
+                        onClick = { onOpenArtist(album.artistName) },
+                    )
+                    EditorialDivider()
                 }
             }
         }

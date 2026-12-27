@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Music Mind — Interactive UI Prototype</title>
+  <title>Music Mind — Refined Prototype</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     .mm-phone {
@@ -15,34 +15,40 @@
       display: flex;
       flex-direction: column;
       position: relative;
-      transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
     .mm-dark {
-      --mm-bg: #14110F;
-      --mm-surface: #1E1A17;
-      --mm-surface-var: #2B2520;
-      --mm-text: #F5EFE6;
-      --mm-muted: #C4B8A8;
-      --mm-accent: #D99B52;
-      --mm-on-accent: #281705;
-      --mm-outline: #473E36;
-      --mm-nav: rgba(20, 17, 15, 0.94);
+      --mm-bg: #12100E;
+      --mm-on-bg: #F4EDE2;
+      --mm-surface: #1A1613;
+      --mm-surface-var: #26211D;
+      --mm-muted: #BEB2A2;
+      --mm-primary: #D89A52;
+      --mm-on-primary: #241404;
+      --mm-primary-container: #3A2815;
+      --mm-on-primary-container: #F5D8B3;
+      --mm-outline: #4A4037;
+      --mm-divider: #2E2722;
     }
     .mm-light {
-      --mm-bg: #FAF7F2;
-      --mm-surface: #FFFFFF;
-      --mm-surface-var: #EDE6DA;
-      --mm-text: #1D1916;
-      --mm-muted: #63584E;
-      --mm-accent: #9A5B1F;
-      --mm-on-accent: #FFF8F1;
-      --mm-outline: #D6CCBF;
-      --mm-nav: rgba(250, 247, 242, 0.96);
+      --mm-bg: #F8F4ED;
+      --mm-on-bg: #1C1814;
+      --mm-surface: #FFFCF7;
+      --mm-surface-var: #ECE5D9;
+      --mm-muted: #5F554B;
+      --mm-primary: #8F511A;
+      --mm-on-primary: #FFF9F2;
+      --mm-primary-container: #F2DEC6;
+      --mm-on-primary-container: #3B2007;
+      --mm-outline: #C7BCB0;
+      --mm-divider: #E1D9CD;
     }
     .mm-serif { font-family: Georgia, "Times New Roman", serif; }
     .mm-sans { font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
     .mm-scroll { overflow-y: auto; scrollbar-width: none; }
     .mm-scroll::-webkit-scrollbar { display: none; }
+    .mm-row { border-bottom: 1px solid var(--mm-divider); }
+    .mm-tap { min-height: 48px; }
 
     @keyframes spinVinyl {
       from { transform: rotate(0deg); }
@@ -50,30 +56,15 @@
     }
     .vinyl-disc {
       background:
-        repeating-radial-gradient(
-          circle at center,
-          rgba(255,255,255,0.035) 0px,
-          rgba(255,255,255,0.035) 1px,
-          transparent 2px,
-          transparent 5px
-        ),
-        conic-gradient(
-          from 40deg,
-          #0d0b0a 0deg,
-          #25211e 48deg,
-          #0f0d0c 110deg,
-          #1d1917 195deg,
-          #0c0a09 260deg,
-          #26211e 315deg,
-          #0d0b0a 360deg
-        );
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 0 0 3px #D99B5240;
-      animation: spinVinyl 9s linear infinite;
+        repeating-radial-gradient(circle at center, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 1px, transparent 2px, transparent 5px),
+        conic-gradient(from 40deg, #0d0b0a 0deg, #241f1c 50deg, #0e0c0b 115deg, #1d1917 200deg, #0c0a09 265deg, #241f1c 320deg, #0d0b0a 360deg);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.5);
+      animation: spinVinyl 10s linear infinite;
     }
     .vinyl-paused { animation-play-state: paused; }
     .tonearm {
       transform-origin: 58px 20px;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .tonearm-rest { transform: rotate(-18deg); }
     .tonearm-play { transform: rotate(4deg); }
@@ -82,103 +73,101 @@
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-6 mm-sans">
   <div class="max-w-5xl mx-auto flex flex-col lg:flex-row items-center lg:items-start justify-center gap-8">
 
-    <!-- Side control & info panel -->
     <aside class="w-full lg:w-80 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-5">
       <div>
-        <div class="text-xs uppercase tracking-widest text-[var(--muted-foreground)] font-medium">Music Mind · Revived</div>
-        <h1 class="text-xl font-semibold mt-1 mm-serif">Interactive UI Prototype</h1>
+        <h1 class="text-xl font-semibold mm-serif">Music Mind</h1>
         <p class="text-xs text-[var(--muted-foreground)] mt-1.5 leading-relaxed">
-          Click through Spotlight, Explore, Lists, Settings, Album Detail, Credits, Lyrics, and the Solo Vinyl Player. Stored under <code class="text-[var(--foreground)]">docs/design/</code> in Git.
+          Refined using <code class="text-[var(--foreground)]">ui-ux-pro-max</code>, <code class="text-[var(--foreground)]">impeccable</code>, and <code class="text-[var(--foreground)]">mobile-design</code>: flat editorial hierarchy, zero eyebrows, hairline dividers, vector SVG icons, and 48px+ touch targets.
         </p>
       </div>
-
       <div class="border-t border-[var(--card-border)] pt-4 space-y-3">
-        <div class="text-xs font-medium text-[var(--foreground)]">Quick Theme Preview</div>
+        <div class="text-xs font-medium text-[var(--foreground)]">Theme</div>
         <div class="grid grid-cols-2 gap-2">
-          <button id="btnThemeDark" onclick="setTheme('dark')" class="px-3 py-2 rounded-xl text-xs font-medium border transition">
-            Vinyl Dark
-          </button>
-          <button id="btnThemeLight" onclick="setTheme('light')" class="px-3 py-2 rounded-xl text-xs font-medium border transition">
-            Editorial Light
-          </button>
+          <button id="btnThemeDark" onclick="setTheme('dark')" class="mm-tap px-3 rounded-xl text-xs font-medium border transition">Vinyl Dark</button>
+          <button id="btnThemeLight" onclick="setTheme('light')" class="mm-tap px-3 rounded-xl text-xs font-medium border transition">Editorial Light</button>
         </div>
-        <label class="flex items-center justify-between text-xs text-[var(--muted-foreground)] pt-1 cursor-pointer">
-          <span>Artwork-driven tint</span>
-          <input id="chkTint" type="checkbox" checked onchange="toggleTint(this.checked)" class="accent-amber-600" />
+        <label class="flex items-center justify-between text-xs text-[var(--muted-foreground)] cursor-pointer mm-tap">
+          <span>Artwork tinting</span>
+          <input id="chkTint" type="checkbox" checked onchange="toggleTint(this.checked)" class="accent-amber-600 w-4 h-4" />
         </label>
       </div>
-
       <div class="border-t border-[var(--card-border)] pt-4 space-y-2">
-        <div class="text-xs font-medium text-[var(--foreground)]">Jump to Screen</div>
-        <div class="flex flex-wrap gap-1.5">
-          <button onclick="goTab('spotlight')" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--card-border)] hover:opacity-80">Spotlight</button>
-          <button onclick="goTab('explore')" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--card-border)] hover:opacity-80">Explore</button>
-          <button onclick="goTab('lists')" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--card-border)] hover:opacity-80">Lists</button>
-          <button onclick="goTab('settings')" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--card-border)] hover:opacity-80">Settings</button>
-          <button onclick="openAlbum(albums[currentIdx].id)" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--card-border)] hover:opacity-80">Album Detail</button>
-          <button onclick="openVinylPlayer()" class="px-2.5 py-1 rounded-lg text-xs border border-[var(--card-border)] hover:opacity-80">Vinyl Player</button>
+        <div class="text-xs font-medium text-[var(--foreground)]">Screens</div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="goTab('spotlight')" class="mm-tap px-3 rounded-xl text-xs border border-[var(--card-border)]">Spotlight</button>
+          <button onclick="goTab('explore')" class="mm-tap px-3 rounded-xl text-xs border border-[var(--card-border)]">Explore</button>
+          <button onclick="goTab('lists')" class="mm-tap px-3 rounded-xl text-xs border border-[var(--card-border)]">Lists</button>
+          <button onclick="goTab('settings')" class="mm-tap px-3 rounded-xl text-xs border border-[var(--card-border)]">Settings</button>
+          <button onclick="openAlbum(albums[currentIdx].id)" class="mm-tap px-3 rounded-xl text-xs border border-[var(--card-border)]">Album Detail</button>
+          <button onclick="openVinylPlayer()" class="mm-tap px-3 rounded-xl text-xs border border-[var(--card-border)]">Vinyl Player</button>
         </div>
-      </div>
-
-      <div class="border-t border-[var(--card-border)] pt-4 text-xs text-[var(--muted-foreground)] space-y-1">
-        <div class="font-medium text-[var(--foreground)]">Design Tokens (1:1 Compose)</div>
-        <div>Dark: <span class="font-mono">#14110F / #1E1A17 / #D99B52</span></div>
-        <div>Light: <span class="font-mono">#FAF7F2 / #FFFFFF / #9A5B1F</span></div>
-        <div>Type: <span class="font-mono">Fraunces + Inter</span></div>
       </div>
     </aside>
 
-    <!-- Phone Preview -->
-    <div id="phone" class="mm-phone mm-dark border border-[var(--border)] shadow-2xl" style="background-color: var(--mm-bg); color: var(--mm-text);">
-      <!-- Ambient artwork tint layer -->
-      <div id="ambientGlow" class="pointer-events-none absolute inset-x-0 top-0 h-80 transition-all duration-700"></div>
+    <div id="phone" class="mm-phone mm-dark border border-[var(--border)] shadow-2xl" style="background-color: var(--mm-bg); color: var(--mm-on-bg);">
+      <div id="ambientGlow" class="pointer-events-none absolute inset-x-0 top-0 h-72 transition-all duration-700"></div>
 
       <!-- Status bar -->
-      <div class="relative z-10 flex items-center justify-between px-6 pt-3 pb-1 text-xs" style="color: var(--mm-muted);">
+      <div class="relative z-10 flex items-center justify-between px-6 pt-3 pb-2 text-xs" style="color: var(--mm-muted);">
         <span>10:24</span>
-        <span class="tracking-widest font-semibold text-[11px]" style="color: var(--mm-accent);">MUSIC MIND</span>
-        <span>5G 100%</span>
+        <span>5G</span>
       </div>
 
-      <!-- Main Screen Area -->
+      <!-- Active Screen -->
       <main id="screenContent" class="relative z-10 flex-1 mm-scroll px-5 pb-4"></main>
 
-      <!-- Floating Mini-Player Bar -->
-      <div id="miniPlayer" onclick="openVinylPlayer()" class="relative z-20 mx-3 mb-2 px-3.5 py-2.5 rounded-2xl flex items-center justify-between cursor-pointer shadow-lg transition hover:opacity-95" style="background-color: var(--mm-surface); border: 1px solid var(--mm-outline);">
+      <!-- Slim Mini Player -->
+      <div id="miniPlayer" onclick="openVinylPlayer()" class="relative z-20 flex items-center justify-between px-5 py-2.5 cursor-pointer border-t" style="background-color: var(--mm-surface); border-color: var(--mm-divider); min-height: 58px;">
         <div class="flex items-center gap-3 min-w-0">
-          <div id="miniDisc" class="w-8 h-8 rounded-full flex-shrink-0 border border-amber-500/40" style="background: radial-gradient(circle, #3B6E8C 0 32%, #111 33% 100%);"></div>
+          <div class="w-9 h-9 rounded-full flex-shrink-0" style="background: radial-gradient(circle, #2D6187 0 32%, #111 33% 100%);"></div>
           <div class="min-w-0">
-            <div id="miniTitle" class="text-xs font-semibold truncate">So What</div>
-            <div id="miniArtist" class="text-[11px] truncate" style="color: var(--mm-muted);">Miles Davis · Local Vinyl</div>
+            <div id="miniTitle" class="text-sm font-semibold truncate">So What</div>
+            <div id="miniArtist" class="text-xs truncate" style="color: var(--mm-muted);">Miles Davis</div>
           </div>
         </div>
-        <button onclick="event.stopPropagation(); togglePlay();" id="miniPlayBtn" class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0" style="background-color: var(--mm-accent); color: var(--mm-on-accent);">
-          ❚❚
-        </button>
+        <button onclick="event.stopPropagation(); togglePlay();" id="miniPlayBtn" aria-label="Play or Pause" class="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0" style="color: var(--mm-primary);"></button>
       </div>
 
       <!-- Bottom Navigation Bar -->
-      <nav id="bottomNav" class="relative z-20 grid grid-cols-4 px-2 pt-2 pb-4 border-t" style="background-color: var(--mm-nav); border-color: var(--mm-outline);">
-        <button onclick="goTab('spotlight')" data-tab="spotlight" class="nav-btn flex flex-col items-center gap-1 py-1 text-xs">
-          <span class="nav-pill px-3 py-0.5 rounded-full text-sm">✦</span><span>Spotlight</span>
+      <nav id="bottomNav" class="relative z-20 grid grid-cols-4 px-2 pt-2 pb-4 border-t" style="background-color: var(--mm-surface); border-color: var(--mm-divider);">
+        <button onclick="goTab('spotlight')" data-tab="spotlight" class="nav-btn mm-tap flex flex-col items-center justify-center gap-1 text-xs">
+          <span class="nav-pill px-4 py-1 rounded-full flex items-center justify-center" id="icon-spotlight"></span><span>Spotlight</span>
         </button>
-        <button onclick="goTab('explore')" data-tab="explore" class="nav-btn flex flex-col items-center gap-1 py-1 text-xs">
-          <span class="nav-pill px-3 py-0.5 rounded-full text-sm">◎</span><span>Explore</span>
+        <button onclick="goTab('explore')" data-tab="explore" class="nav-btn mm-tap flex flex-col items-center justify-center gap-1 text-xs">
+          <span class="nav-pill px-4 py-1 rounded-full flex items-center justify-center" id="icon-explore"></span><span>Explore</span>
         </button>
-        <button onclick="goTab('lists')" data-tab="lists" class="nav-btn flex flex-col items-center gap-1 py-1 text-xs">
-          <span class="nav-pill px-3 py-0.5 rounded-full text-sm">☰</span><span>Lists</span>
+        <button onclick="goTab('lists')" data-tab="lists" class="nav-btn mm-tap flex flex-col items-center justify-center gap-1 text-xs">
+          <span class="nav-pill px-4 py-1 rounded-full flex items-center justify-center" id="icon-lists"></span><span>Lists</span>
         </button>
-        <button onclick="goTab('settings')" data-tab="settings" class="nav-btn flex flex-col items-center gap-1 py-1 text-xs">
-          <span class="nav-pill px-3 py-0.5 rounded-full text-sm">⚙</span><span>Settings</span>
+        <button onclick="goTab('settings')" data-tab="settings" class="nav-btn mm-tap flex flex-col items-center justify-center gap-1 text-xs">
+          <span class="nav-pill px-4 py-1 rounded-full flex items-center justify-center" id="icon-settings"></span><span>Settings</span>
         </button>
       </nav>
 
-      <!-- Full-screen Overlay (Vinyl Player / Credits / Lyrics) -->
+      <!-- Detail / Player Overlay -->
       <div id="overlay" class="hidden absolute inset-0 z-30 flex flex-col mm-scroll" style="background-color: var(--mm-bg);"></div>
     </div>
   </div>
 
   <script>
+    const svg = {
+      spark: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>',
+      explore: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+      lists: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4V4z"/></svg>',
+      settings: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M4.9 4.9l2.1 2.1m10 10l2.1 2.1M2 12h3m14 0h3M4.9 19.1L7 17m10-10l2.1-2.1"/></svg>',
+      save: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4V4z"/></svg>',
+      skip: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>',
+      play: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 5 19 12 7 19 7 5"/></svg>',
+      pause: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+      prev: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>',
+      next: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>',
+      chev: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+      back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>',
+      album: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>',
+      person: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/></svg>',
+      close: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+    };
+
     const albums = [
       {
         id: 'kind-of-blue',
@@ -186,22 +175,20 @@
         artist: 'Miles Davis',
         year: 1959,
         tint: '#2D6187',
-        coverGrad: 'linear-gradient(145deg, #10253A 0%, #2D6187 55%, #C99756 100%)',
+        coverGrad: 'linear-gradient(145deg, #10253A 0%, #2D6187 58%, #C99756 100%)',
         tags: ['jazz', 'modal-jazz', 'late-night'],
-        note: 'Recorded over two historic sessions in 1959. Unrushed, spacious, and endlessly replayable — the blueprint for quiet late-night focus.',
-        artistBio: 'Bandleader, trumpeter, and restless innovator who reshaped jazz across four decades — from cool jazz to modal explorations and electric fusion.',
+        note: 'Recorded over two sessions in 1959. Unrushed, spacious, and endlessly replayable — the blueprint for quiet late-night listening.',
+        artistBio: 'Bandleader, trumpeter, and restless innovator who reshaped jazz across four decades, from cool jazz to modal explorations and electric fusion.',
         tracks: [
           { num: 1, title: 'So What', dur: '9:22', lyrics: '(Instrumental — listen for Paul Chambers\' opening bass motif and Bill Evans\' floating chords.)' },
           { num: 2, title: 'Freddie Freeloader', dur: '9:46', lyrics: '(Instrumental — Wynton Kelly opens on piano with a relaxed blues swing.)' },
           { num: 3, title: 'Blue in Green', dur: '5:37', lyrics: '(Instrumental — muted trumpet drifts over circular harmonic tension.)' },
-          { num: 4, title: 'All Blues', dur: '11:33', lyrics: '(Instrumental — hypnotic 6/8 sway anchored by Jimmy Cobb\'s brush work.)' },
-          { num: 5, title: 'Flamenco Sketches', dur: '9:26', lyrics: '(Instrumental — five scales played freely, moving only when each soloist feels ready.)' }
+          { num: 4, title: 'All Blues', dur: '11:33', lyrics: '(Instrumental — hypnotic 6/8 sway anchored by Jimmy Cobb\'s brush work.)' }
         ],
         credits: [
           { role: 'Producer', name: 'Irving Townsend' },
           { role: 'Trumpet', name: 'Miles Davis' },
           { role: 'Tenor Saxophone', name: 'John Coltrane' },
-          { role: 'Alto Saxophone', name: 'Julian "Cannonball" Adderley' },
           { role: 'Piano', name: 'Bill Evans / Wynton Kelly' },
           { role: 'Double Bass', name: 'Paul Chambers' },
           { role: 'Drums', name: 'Jimmy Cobb' }
@@ -218,10 +205,10 @@
         note: 'Every track feels like it is breathing right in the room with you. Intimate guitar textures paired with deeply human songwriting.',
         artistBio: 'Oxfordshire five-piece known for pairing emotional vulnerability with inventive production and fearless sonic shifts.',
         tracks: [
-          { num: 1, title: '15 Step', dur: '3:57', lyrics: 'How come I end up where I started?\nHow come I end up where I went wrong?\n(Excerpt — full lyrics fetched live via LRCLIB.)' },
-          { num: 2, title: 'Nude', dur: '4:15', lyrics: 'Don\'t get any big ideas...\n(Excerpt — full lyrics fetched live via LRCLIB.)' },
-          { num: 3, title: 'Weird Fishes / Arpeggi', dur: '5:18', lyrics: 'In the deepest ocean, the bottom of the sea...\n(Excerpt — full lyrics fetched live via LRCLIB.)' },
-          { num: 4, title: 'Reckoner', dur: '4:50', lyrics: 'You can\'t take it with you...\n(Excerpt — full lyrics fetched live via LRCLIB.)' }
+          { num: 1, title: '15 Step', dur: '3:57', lyrics: 'Full lyrics are loaded on demand via LRCLIB and cached offline.' },
+          { num: 2, title: 'Nude', dur: '4:15', lyrics: 'Full lyrics are loaded on demand via LRCLIB and cached offline.' },
+          { num: 3, title: 'Weird Fishes / Arpeggi', dur: '5:18', lyrics: 'Full lyrics are loaded on demand via LRCLIB and cached offline.' },
+          { num: 4, title: 'Reckoner', dur: '4:50', lyrics: 'Full lyrics are loaded on demand via LRCLIB and cached offline.' }
         ],
         credits: [
           { role: 'Producer', name: 'Nigel Godrich' },
@@ -237,14 +224,14 @@
         year: 1971,
         tint: '#1C539E',
         coverGrad: 'linear-gradient(145deg, #0D274D 0%, #1C539E 60%, #7BA7DB 100%)',
-        tags: ['folk', 'intimate', 'singer-songwriter'],
+        tags: ['folk', 'intimate', 'acoustic'],
         note: 'Unfiltered honesty and luminous acoustic arrangements. Feels less like listening to an album and more like reading a handwritten letter.',
         artistBio: 'Canadian singer-songwriter and painter celebrated for poetic lyricism, open tunings, and genre-crossing craftsmanship.',
         tracks: [
-          { num: 1, title: 'All I Want', dur: '3:32', lyrics: '(Full lyrics loaded on demand via LRCLIB in the Android app.)' },
-          { num: 2, title: 'Little Green', dur: '3:25', lyrics: '(Full lyrics loaded on demand via LRCLIB in the Android app.)' },
-          { num: 3, title: 'River', dur: '4:00', lyrics: '(Full lyrics loaded on demand via LRCLIB in the Android app.)' },
-          { num: 4, title: 'A Case of You', dur: '4:20', lyrics: '(Full lyrics loaded on demand via LRCLIB in the Android app.)' }
+          { num: 1, title: 'All I Want', dur: '3:32', lyrics: 'Full lyrics are loaded on demand via LRCLIB and cached offline.' },
+          { num: 2, title: 'Little Green', dur: '3:25', lyrics: 'Full lyrics are loaded on demand via LRCLIB and cached offline.' },
+          { num: 3, title: 'River', dur: '4:00', lyrics: 'Full lyrics are loaded on demand via LRCLIB and cached offline.' },
+          { num: 4, title: 'A Case of You', dur: '4:20', lyrics: 'Full lyrics are loaded on demand via LRCLIB and cached offline.' }
         ],
         credits: [
           { role: 'Producer', name: 'Joni Mitchell' },
@@ -266,6 +253,11 @@
       { id: 2, name: 'Late Night Vinyl', desc: 'Warm records for after midnight.', isDefault: false, items: ['kind-of-blue'] }
     ];
 
+    document.getElementById('icon-spotlight').innerHTML = svg.spark;
+    document.getElementById('icon-explore').innerHTML = svg.explore;
+    document.getElementById('icon-lists').innerHTML = svg.lists;
+    document.getElementById('icon-settings').innerHTML = svg.settings;
+
     function setTheme(next) {
       theme = next;
       const phone = document.getElementById('phone');
@@ -276,10 +268,8 @@
     }
 
     function updateThemeButtons() {
-      const darkBtn = document.getElementById('btnThemeDark');
-      const lightBtn = document.getElementById('btnThemeLight');
-      darkBtn.style.borderColor = theme === 'dark' ? '#D99B52' : 'var(--card-border)';
-      lightBtn.style.borderColor = theme === 'light' ? '#9A5B1F' : 'var(--card-border)';
+      document.getElementById('btnThemeDark').style.borderColor = theme === 'dark' ? '#D89A52' : 'var(--card-border)';
+      document.getElementById('btnThemeLight').style.borderColor = theme === 'light' ? '#8F511A' : 'var(--card-border)';
     }
 
     function toggleTint(val) {
@@ -289,20 +279,18 @@
 
     function updateGlow(hex) {
       const glow = document.getElementById('ambientGlow');
-      if (!tintEnabled) {
-        glow.style.background = 'none';
-        return;
-      }
-      const opacity = theme === 'dark' ? '55' : '30';
-      glow.style.background = `radial-gradient(ellipse at 50% 20%, ${hex}${opacity} 0%, transparent 72%)`;
+      if (!tintEnabled) { glow.style.background = 'none'; return; }
+      const alpha = theme === 'dark' ? '38' : '22';
+      glow.style.background = `radial-gradient(ellipse at 50% 18%, ${hex}${alpha} 0%, transparent 72%)`;
     }
 
     function updateNavHighlight() {
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const isActive = btn.dataset.tab === activeTab;
-        btn.style.color = isActive ? 'var(--mm-accent)' : 'var(--mm-muted)';
+        btn.style.color = isActive ? 'var(--mm-primary)' : 'var(--mm-muted)';
         const pill = btn.querySelector('.nav-pill');
-        pill.style.backgroundColor = isActive ? 'color-mix(in srgb, var(--mm-accent) 20%, transparent)' : 'transparent';
+        pill.style.backgroundColor = isActive ? 'var(--mm-primary-container)' : 'transparent';
+        pill.style.color = isActive ? 'var(--mm-on-primary-container)' : 'var(--mm-muted)';
       });
     }
 
@@ -319,9 +307,7 @@
 
     function saveAlbum(albumId) {
       const saved = lists.find(l => l.isDefault);
-      if (saved && !saved.items.includes(albumId)) {
-        saved.items.push(albumId);
-      }
+      if (saved && !saved.items.includes(albumId)) saved.items.push(albumId);
       render();
     }
 
@@ -342,46 +328,54 @@
       updateGlow(a.tint);
       const saved = isSaved(a.id);
       return `
-        <div class="pt-3 space-y-5">
-          <div class="text-center text-[11px] font-semibold tracking-widest" style="color: var(--mm-accent);">
-            TODAY'S SPOTLIGHT · <span style="color: var(--mm-muted);">DEC 27</span>
-          </div>
-
-          <div onclick="openAlbum('${a.id}')" class="aspect-square w-full max-w-[270px] mx-auto rounded-[20px] p-6 flex flex-col justify-between shadow-2xl cursor-pointer transition hover:scale-[1.01]" style="background: ${a.coverGrad};">
-            <div class="text-[11px] uppercase tracking-widest text-white/80 font-medium">${a.artist}</div>
+        <div class="pt-2 space-y-5">
+          <div onclick="openAlbum('${a.id}')" class="aspect-square w-full rounded-[20px] p-6 flex flex-col justify-between cursor-pointer transition hover:opacity-95" style="background: ${a.coverGrad}; box-shadow: 0 18px 42px rgba(0,0,0,0.35);">
+            <span class="text-xs text-white/85 font-medium">${a.artist}</span>
             <div>
               <div class="mm-serif text-3xl text-white font-semibold leading-tight">${a.title}</div>
               <div class="text-xs text-white/80 mt-1">${a.year}</div>
             </div>
           </div>
 
-          <div class="text-center space-y-1.5">
-            <h2 class="mm-serif text-3xl font-semibold">${a.title}</h2>
-            <p class="text-sm" style="color: var(--mm-muted);">${a.artist} · ${a.year}</p>
-            <div class="flex flex-wrap justify-center gap-1.5 pt-1.5">
-              ${a.tags.map(t => `<span class="px-3 py-1 rounded-full text-[11px] font-medium" style="background-color: var(--mm-surface-var); color: var(--mm-muted);">${t}</span>`).join('')}
+          <div class="space-y-1">
+            <h2 class="mm-serif text-3xl font-semibold tracking-tight">${a.title}</h2>
+            <p class="text-base font-medium" style="color: var(--mm-muted);">${a.artist} · ${a.year}</p>
+            <div class="flex flex-wrap gap-2 pt-2">
+              ${a.tags.map(t => `<span class="px-3 py-1 rounded-full text-xs font-medium" style="background-color: var(--mm-surface-var); color: var(--mm-muted);">${t}</span>`).join('')}
             </div>
           </div>
 
-          <div class="flex items-center justify-center gap-2.5">
-            <button onclick="saveAlbum('${a.id}')" class="px-6 py-2.5 rounded-full text-xs font-semibold transition hover:opacity-90" style="background-color: var(--mm-accent); color: var(--mm-on-accent);">
-              ${saved ? '✓ Saved' : 'Bookmark · Save'}
+          <div class="flex items-center gap-3">
+            <button onclick="saveAlbum('${a.id}')" style="background-color: var(--mm-primary); color: var(--mm-on-primary); min-height: 50px;" class="flex-1 rounded-full text-sm font-semibold flex items-center justify-center gap-2 transition hover:opacity-90">
+              ${svg.save}<span>${saved ? 'Saved' : 'Save'}</span>
             </button>
-            <button onclick="skipSpotlight()" class="px-5 py-2.5 rounded-full text-xs font-medium border transition hover:opacity-80" style="border-color: var(--mm-outline); color: var(--mm-text);">
-              Skip ↻
-            </button>
-            <button onclick="openAlbum('${a.id}')" title="Details & Credits" class="w-9 h-9 rounded-full border flex items-center justify-center text-xs" style="border-color: var(--mm-outline); color: var(--mm-text);">
-              ↗
+            <button onclick="skipSpotlight()" style="border: 1px solid var(--mm-outline); color: var(--mm-on-bg); min-height: 50px;" class="flex-1 rounded-full text-sm font-semibold flex items-center justify-center gap-2 transition hover:opacity-80">
+              ${svg.skip}<span>Skip</span>
             </button>
           </div>
 
-          <div class="rounded-2xl p-4 space-y-1.5" style="background-color: var(--mm-surface); border: 1px solid var(--mm-outline);">
-            <div class="text-xs uppercase tracking-wider font-semibold" style="color: var(--mm-accent);">About the album</div>
-            <p class="text-xs leading-relaxed" style="color: var(--mm-muted);">${a.note}</p>
-            <div class="pt-2 flex gap-3 text-xs font-medium" style="color: var(--mm-accent);">
-              <button onclick="openAlbum('${a.id}')">Tracklist & credits →</button>
-              <button onclick="openArtist('${a.id}')">About artist →</button>
-            </div>
+          <div class="pt-4 mm-row pb-5 space-y-2" style="border-top: 1px solid var(--mm-divider);">
+            <h3 class="mm-serif text-xl font-medium">About the album</h3>
+            <p class="text-sm leading-relaxed" style="color: var(--mm-muted);">${a.note}</p>
+          </div>
+
+          <div>
+            <button onclick="openAlbum('${a.id}')" class="mm-row w-full flex items-center gap-3 py-3 text-left" style="min-height: 56px;">
+              <span style="color: var(--mm-primary);">${svg.album}</span>
+              <span class="flex-1 min-w-0">
+                <span class="block text-base font-semibold">Tracklist & credits</span>
+                <span class="block text-xs" style="color: var(--mm-muted);">Songs, producers, engineers, and lyrics</span>
+              </span>
+              <span style="color: var(--mm-muted);">${svg.chev}</span>
+            </button>
+            <button onclick="openArtist('${a.id}')" class="w-full flex items-center gap-3 py-3 text-left" style="min-height: 56px;">
+              <span style="color: var(--mm-primary);">${svg.person}</span>
+              <span class="flex-1 min-w-0">
+                <span class="block text-base font-semibold">${a.artist}</span>
+                <span class="block text-xs" style="color: var(--mm-muted);">Bio, discography, and related artists</span>
+              </span>
+              <span style="color: var(--mm-muted);">${svg.chev}</span>
+            </button>
           </div>
         </div>
       `;
@@ -394,30 +388,39 @@
         !q || a.title.toLowerCase().includes(q) || a.artist.toLowerCase().includes(q) || a.tags.some(t => t.includes(q))
       );
       return `
-        <div class="pt-4 space-y-4">
+        <div class="pt-3 space-y-4">
           <h2 class="mm-serif text-3xl font-semibold">Explore</h2>
-          <input
-            type="text"
-            value="${searchQuery}"
-            oninput="searchQuery = this.value; render();"
-            placeholder="Search albums, artists, genres..."
-            class="w-full px-4 py-2.5 rounded-2xl text-xs outline-none"
-            style="background-color: var(--mm-surface-var); color: var(--mm-text); border: 1px solid var(--mm-outline);"
-          />
-          <div class="space-y-3">
-            ${filtered.map(a => `
-              <div onclick="openAlbum('${a.id}')" class="rounded-2xl p-3 flex items-center gap-3.5 cursor-pointer transition hover:opacity-90" style="background-color: var(--mm-surface); border: 1px solid var(--mm-outline);">
-                <div class="w-16 h-16 rounded-xl flex-shrink-0" style="background: ${a.coverGrad};"></div>
-                <div class="min-w-0 flex-1">
-                  <div class="mm-serif text-lg font-medium truncate">${a.title}</div>
-                  <div class="text-xs" style="color: var(--mm-muted);">${a.artist} · ${a.year}</div>
-                  <div class="flex gap-1 mt-1.5 flex-wrap">
-                    ${a.tags.slice(0, 2).map(t => `<span class="px-2 py-0.5 rounded-full text-[10px]" style="background-color: var(--mm-surface-var); color: var(--mm-muted);">${t}</span>`).join('')}
-                  </div>
-                </div>
-              </div>
-            `).join('')}
+          <div class="relative">
+            <input
+              type="text"
+              value="${searchQuery}"
+              oninput="searchQuery = this.value; render();"
+              placeholder="Albums, artists, or genres"
+              style="background-color: var(--mm-surface-var); color: var(--mm-on-bg); border: 1px solid var(--mm-outline); min-height: 50px;"
+              class="w-full px-4 pr-12 rounded-2xl text-sm outline-none"
+            />
+            ${searchQuery ? `<button onclick="searchQuery=''; render();" aria-label="Clear search" class="w-12 h-12 absolute right-0 top-0 flex items-center justify-center" style="color: var(--mm-muted);">${svg.close}</button>` : ''}
           </div>
+          ${filtered.length === 0 ? `
+            <div class="py-16 text-center space-y-2">
+              <div class="mm-serif text-xl font-medium">No matches found</div>
+              <p class="text-sm" style="color: var(--mm-muted);">Try another album title, artist name, or genre.</p>
+              <button onclick="searchQuery=''; render();" class="mm-tap px-4 text-sm font-medium" style="color: var(--mm-primary);">Clear search</button>
+            </div>
+          ` : `
+            <div>
+              ${filtered.map(a => `
+                <button onclick="openAlbum('${a.id}')" class="mm-row w-full flex items-center gap-3.5 py-3 text-left" style="min-height: 72px;">
+                  <div class="w-14 h-14 rounded-xl flex-shrink-0" style="background: ${a.coverGrad};"></div>
+                  <div class="min-w-0 flex-1">
+                    <div class="mm-serif text-lg font-medium truncate">${a.title}</div>
+                    <div class="text-sm truncate" style="color: var(--mm-muted);">${a.artist} · ${a.year}</div>
+                  </div>
+                  <span style="color: var(--mm-muted);">${svg.chev}</span>
+                </button>
+              `).join('')}
+            </div>
+          `}
         </div>
       `;
     }
@@ -425,23 +428,26 @@
     function renderLists() {
       updateGlow(albums[currentIdx].tint);
       return `
-        <div class="pt-4 space-y-4">
+        <div class="pt-3 space-y-4">
           <div>
             <h2 class="mm-serif text-3xl font-semibold">Lists</h2>
-            <p class="text-xs mt-1" style="color: var(--mm-muted);">Saved albums and personal crates.</p>
+            <p class="text-sm mt-1" style="color: var(--mm-muted);">Saved albums and personal crates.</p>
           </div>
           <div class="flex gap-2">
-            <input id="newListInput" type="text" placeholder="New crate name..." class="flex-1 px-3.5 py-2 rounded-xl text-xs outline-none" style="background-color: var(--mm-surface-var); color: var(--mm-text); border: 1px solid var(--mm-outline);" />
-            <button onclick="createCustomList()" class="px-4 py-2 rounded-xl text-xs font-semibold" style="background-color: var(--mm-accent); color: var(--mm-on-accent);">+ Add</button>
+            <input id="newListInput" type="text" placeholder="New list name..." style="background-color: var(--mm-surface-var); color: var(--mm-on-bg); border: 1px solid var(--mm-outline); min-height: 48px;" class="flex-1 px-4 rounded-xl text-sm outline-none" />
+            <button onclick="createCustomList()" style="background-color: var(--mm-primary); color: var(--mm-on-primary); min-height: 48px;" class="px-4 rounded-xl text-sm font-semibold">Add</button>
           </div>
-          <div class="space-y-3">
+          <div>
             ${lists.map(l => `
-              <div class="rounded-2xl p-4 flex items-center justify-between" style="background-color: var(--mm-surface); border: 1px solid ${l.isDefault ? 'var(--mm-accent)' : 'var(--mm-outline)'};">
-                <div>
-                  <div class="mm-serif text-lg font-medium">${l.name}</div>
-                  <div class="text-xs" style="color: var(--mm-muted);">${l.desc}</div>
+              <div class="mm-row flex items-center justify-between py-3.5" style="min-height: 64px;">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span style="color: var(--mm-primary);">${l.isDefault ? svg.save : svg.lists}</span>
+                  <div class="min-w-0">
+                    <div class="mm-serif text-lg font-medium truncate">${l.name}</div>
+                    <div class="text-xs truncate" style="color: var(--mm-muted);">${l.desc}</div>
+                  </div>
                 </div>
-                <span class="text-xs font-semibold" style="color: var(--mm-accent);">${l.items.length} albums</span>
+                <span class="text-xs font-medium flex-shrink-0 pl-3" style="color: var(--mm-muted);">${l.items.length} ${l.items.length === 1 ? 'album' : 'albums'}</span>
               </div>
             `).join('')}
           </div>
@@ -452,35 +458,35 @@
     function renderSettings() {
       updateGlow(albums[currentIdx].tint);
       return `
-        <div class="pt-4 space-y-4">
+        <div class="pt-3 space-y-6">
           <h2 class="mm-serif text-3xl font-semibold">Settings</h2>
-          <div class="rounded-2xl p-4 space-y-3" style="background-color: var(--mm-surface); border: 1px solid var(--mm-outline);">
-            <div class="text-xs font-semibold uppercase tracking-wider" style="color: var(--mm-accent);">Appearance</div>
-            <div class="flex gap-2">
-              <button onclick="setTheme('dark')" class="px-3.5 py-2 rounded-xl text-xs font-medium border" style="border-color: ${theme === 'dark' ? 'var(--mm-accent)' : 'var(--mm-outline)'}; color: ${theme === 'dark' ? 'var(--mm-accent)' : 'var(--mm-text)'};">Vinyl Dark</button>
-              <button onclick="setTheme('light')" class="px-3.5 py-2 rounded-xl text-xs font-medium border" style="border-color: ${theme === 'light' ? 'var(--mm-accent)' : 'var(--mm-outline)'}; color: ${theme === 'light' ? 'var(--mm-accent)' : 'var(--mm-text)'};">Editorial Light</button>
+          <div class="space-y-3">
+            <h3 class="mm-serif text-xl font-medium">Appearance</h3>
+            <div class="flex gap-2 flex-wrap">
+              <button onclick="setTheme('dark')" class="mm-tap px-4 rounded-full text-sm font-medium border" style="border-color: ${theme === 'dark' ? 'var(--mm-primary)' : 'var(--mm-outline)'}; color: ${theme === 'dark' ? 'var(--mm-primary)' : 'var(--mm-on-bg)'};">Vinyl Dark</button>
+              <button onclick="setTheme('light')" class="mm-tap px-4 rounded-full text-sm font-medium border" style="border-color: ${theme === 'light' ? 'var(--mm-primary)' : 'var(--mm-outline)'}; color: ${theme === 'light' ? 'var(--mm-primary)' : 'var(--mm-on-bg)'};">Editorial Light</button>
             </div>
           </div>
-          <div class="rounded-2xl p-4 space-y-3" style="background-color: var(--mm-surface); border: 1px solid var(--mm-outline);">
-            <div class="flex items-center justify-between text-xs">
+          <div style="border-top: 1px solid var(--mm-divider);" class="pt-5 space-y-1">
+            <h3 class="mm-serif text-xl font-medium mb-2">Experience</h3>
+            <label class="mm-row flex items-center justify-between py-3 cursor-pointer" style="min-height: 60px;">
               <div>
-                <div class="font-medium">Artwork tinting</div>
-                <div style="color: var(--mm-muted);">Subtle glow from album cover</div>
+                <div class="text-base font-medium">Artwork tinting</div>
+                <div class="text-xs" style="color: var(--mm-muted);">Subtly tint backgrounds from cover art.</div>
               </div>
-              <input type="checkbox" ${tintEnabled ? 'checked' : ''} onchange="toggleTint(this.checked); document.getElementById('chkTint').checked=this.checked;" class="accent-amber-600" />
-            </div>
-            <div class="flex items-center justify-between text-xs pt-2 border-t" style="border-color: var(--mm-outline);">
+              <input type="checkbox" ${tintEnabled ? 'checked' : ''} onchange="toggleTint(this.checked); document.getElementById('chkTint').checked=this.checked;" class="accent-amber-600 w-5 h-5" />
+            </label>
+            <label class="mm-row flex items-center justify-between py-3 cursor-pointer" style="min-height: 60px;">
               <div>
-                <div class="font-medium">Vinyl crackle</div>
-                <div style="color: var(--mm-muted);">Warm needle texture in player</div>
+                <div class="text-base font-medium">Vinyl crackle</div>
+                <div class="text-xs" style="color: var(--mm-muted);">Ambient needle texture in the local player.</div>
               </div>
-              <input type="checkbox" ${crackleEnabled ? 'checked' : ''} onchange="crackleEnabled = this.checked;" class="accent-amber-600" />
-            </div>
+              <input type="checkbox" ${crackleEnabled ? 'checked' : ''} onchange="crackleEnabled = this.checked;" class="accent-amber-600 w-5 h-5" />
+            </label>
           </div>
-          <div class="rounded-2xl p-4 text-xs" style="background-color: var(--mm-surface); border: 1px solid var(--mm-outline); color: var(--mm-muted);">
-            <div class="font-semibold mb-1" style="color: var(--mm-text);">About Music Mind</div>
-            Human-first album discovery · Revived v0.1.0<br/>
-            Package: com.raincoatmouse.musicmind
+          <div class="space-y-1">
+            <h3 class="mm-serif text-xl font-medium">About Music Mind</h3>
+            <p class="text-sm" style="color: var(--mm-muted);">Human-first album discovery. Version 0.1.0</p>
           </div>
         </div>
       `;
@@ -491,36 +497,36 @@
       const ov = document.getElementById('overlay');
       ov.classList.remove('hidden');
       ov.innerHTML = `
-        <div class="p-5 space-y-5">
+        <div class="p-5 space-y-6">
           <div class="flex items-center justify-between">
-            <button onclick="closeOverlay()" class="text-xs font-medium px-3 py-1.5 rounded-full border" style="border-color: var(--mm-outline);">← Back</button>
-            <button onclick="saveAlbum('${a.id}'); openAlbum('${a.id}');" class="text-xs font-semibold px-4 py-1.5 rounded-full" style="background-color: var(--mm-accent); color: var(--mm-on-accent);">${isSaved(a.id) ? '✓ Saved' : 'Save'}</button>
+            <button onclick="closeOverlay()" aria-label="Back" class="w-12 h-12 flex items-center justify-center rounded-full" style="color: var(--mm-on-bg);">${svg.back}</button>
+            <button onclick="saveAlbum('${a.id}'); openAlbum('${a.id}');" style="background-color: var(--mm-primary); color: var(--mm-on-primary); min-height: 44px;" class="px-5 rounded-full text-sm font-semibold">${isSaved(a.id) ? 'Saved' : 'Save'}</button>
           </div>
           <div class="flex items-end gap-4">
-            <div class="w-28 h-28 rounded-2xl flex-shrink-0 shadow-xl" style="background: ${a.coverGrad};"></div>
+            <div class="w-28 h-28 rounded-2xl flex-shrink-0" style="background: ${a.coverGrad}; box-shadow: 0 12px 30px rgba(0,0,0,0.3);"></div>
             <div>
               <h2 class="mm-serif text-2xl font-semibold">${a.title}</h2>
-              <button onclick="openArtist('${a.id}')" class="text-xs underline mt-0.5" style="color: var(--mm-accent);">${a.artist}</button>
+              <button onclick="openArtist('${a.id}')" class="text-sm underline mt-1" style="color: var(--mm-primary);">${a.artist}</button>
               <div class="text-xs mt-1" style="color: var(--mm-muted);">${a.year}</div>
             </div>
           </div>
-          <p class="text-xs leading-relaxed" style="color: var(--mm-muted);">${a.note}</p>
-          <div class="space-y-2">
-            <div class="text-xs uppercase tracking-wider font-semibold" style="color: var(--mm-accent);">Tracklist (tap for lyrics)</div>
+          <p class="text-sm leading-relaxed" style="color: var(--mm-muted);">${a.note}</p>
+          <div>
+            <h3 class="mm-serif text-xl font-medium mb-2">Tracklist</h3>
             ${a.tracks.map(t => `
-              <div onclick="openLyrics('${a.id}', ${t.num})" class="flex items-center justify-between px-3 py-2.5 rounded-xl cursor-pointer transition hover:opacity-85" style="background-color: var(--mm-surface); border: 1px solid var(--mm-outline);">
-                <div class="flex items-center gap-3">
-                  <span class="text-xs font-mono w-4" style="color: var(--mm-muted);">${t.num}</span>
-                  <span class="text-xs font-medium">${t.title}</span>
-                </div>
-                <span class="text-xs font-mono" style="color: var(--mm-muted);">${t.dur}</span>
-              </div>
+              <button onclick="openLyrics('${a.id}', ${t.num})" class="mm-row w-full flex items-center justify-between py-3 text-left" style="min-height: 52px;">
+                <span class="flex items-center gap-3 min-w-0">
+                  <span class="text-xs w-5 tabular-nums" style="color: var(--mm-muted);">${t.num}</span>
+                  <span class="text-sm font-medium truncate">${t.title}</span>
+                </span>
+                <span class="text-xs tabular-nums pl-3" style="color: var(--mm-muted);">${t.dur}</span>
+              </button>
             `).join('')}
           </div>
-          <div class="rounded-2xl p-4 space-y-2" style="background-color: var(--mm-surface); border: 1px solid var(--mm-outline);">
-            <div class="text-xs uppercase tracking-wider font-semibold" style="color: var(--mm-accent);">Credits</div>
+          <div>
+            <h3 class="mm-serif text-xl font-medium mb-2">Credits</h3>
             ${a.credits.map(c => `
-              <div class="flex justify-between text-xs py-1 border-b last:border-b-0" style="border-color: var(--mm-outline);">
+              <div class="mm-row flex justify-between text-sm py-2.5">
                 <span style="color: var(--mm-muted);">${c.role}</span>
                 <span class="font-medium">${c.name}</span>
               </div>
@@ -536,14 +542,11 @@
       ov.classList.remove('hidden');
       ov.innerHTML = `
         <div class="p-5 space-y-5">
-          <button onclick="closeOverlay()" class="text-xs font-medium px-3 py-1.5 rounded-full border" style="border-color: var(--mm-outline);">← Back</button>
+          <button onclick="closeOverlay()" aria-label="Back" class="w-12 h-12 flex items-center justify-center rounded-full" style="color: var(--mm-on-bg);">${svg.back}</button>
           <div class="w-24 h-24 rounded-full" style="background: ${a.coverGrad};"></div>
-          <div>
-            <div class="text-[11px] uppercase tracking-widest font-semibold" style="color: var(--mm-accent);">Artist</div>
-            <h2 class="mm-serif text-3xl font-semibold mt-1">${a.artist}</h2>
-          </div>
-          <p class="text-sm leading-relaxed" style="color: var(--mm-muted);">${a.artistBio}</p>
-          <div class="flex gap-1.5 flex-wrap">
+          <h2 class="mm-serif text-3xl font-semibold">${a.artist}</h2>
+          <p class="text-base leading-relaxed" style="color: var(--mm-muted);">${a.artistBio}</p>
+          <div class="flex gap-2 flex-wrap">
             ${a.tags.map(t => `<span class="px-3 py-1 rounded-full text-xs" style="background-color: var(--mm-surface-var); color: var(--mm-muted);">${t}</span>`).join('')}
           </div>
         </div>
@@ -556,17 +559,14 @@
       const ov = document.getElementById('overlay');
       ov.classList.remove('hidden');
       ov.innerHTML = `
-        <div class="p-6 flex flex-col justify-between h-full" style="background: radial-gradient(circle at 50% 0%, ${a.tint}40 0%, var(--mm-bg) 65%);">
-          <div class="flex items-center justify-between">
-            <button onclick="openAlbum('${a.id}')" class="text-xs font-medium px-3 py-1.5 rounded-full border" style="border-color: var(--mm-outline);">← Album</button>
-            <span class="text-[11px] tracking-widest uppercase" style="color: var(--mm-accent);">Lyrics</span>
-          </div>
+        <div class="p-6 flex flex-col justify-between h-full" style="background: radial-gradient(circle at 50% 0%, ${a.tint}32 0%, var(--mm-bg) 65%);">
+          <button onclick="openAlbum('${a.id}')" aria-label="Back to album" class="w-12 h-12 flex items-center justify-center rounded-full" style="color: var(--mm-on-bg);">${svg.back}</button>
           <div class="my-auto py-8 space-y-4 text-center">
-            <div class="mm-serif text-2xl font-semibold">${t.title}</div>
-            <div class="text-xs" style="color: var(--mm-muted);">${a.artist} · ${a.title}</div>
-            <p class="mm-serif text-lg leading-loose whitespace-pre-line pt-4" style="color: var(--mm-text);">${t.lyrics}</p>
+            <h2 class="mm-serif text-2xl font-semibold">${t.title}</h2>
+            <div class="text-sm" style="color: var(--mm-muted);">${a.artist} · ${a.title}</div>
+            <p class="mm-serif text-lg leading-loose pt-4" style="color: var(--mm-on-bg);">${t.lyrics}</p>
           </div>
-          <div class="text-center text-[11px]" style="color: var(--mm-muted);">Source: LRCLIB (cached offline in Room)</div>
+          <div class="text-center text-xs" style="color: var(--mm-muted);">Cached offline via LRCLIB</div>
         </div>
       `;
     }
@@ -576,55 +576,47 @@
       const ov = document.getElementById('overlay');
       ov.classList.remove('hidden');
       ov.innerHTML = `
-        <div class="p-6 flex flex-col justify-between h-full" style="background: radial-gradient(circle at 50% 15%, ${a.tint}45 0%, var(--mm-bg) 68%);">
-          <div>
-            <div class="w-10 h-1 rounded-full mx-auto mb-4" style="background-color: var(--mm-outline);"></div>
-            <div class="flex items-center justify-between">
-              <button onclick="closeOverlay()" class="text-xs px-3 py-1 rounded-full border" style="border-color: var(--mm-outline);">↓ Close</button>
-              <span class="text-[11px] font-semibold tracking-widest" style="color: var(--mm-text);">NOW SPINNING</span>
-              <span class="text-[10px] px-2.5 py-1 rounded-full border font-medium" style="border-color: var(--mm-accent); color: var(--mm-accent);">SOLO MODE</span>
-            </div>
+        <div class="p-6 flex flex-col justify-between h-full" style="background: radial-gradient(circle at 50% 18%, ${a.tint}35 0%, var(--mm-bg) 68%);">
+          <div class="flex items-center justify-between">
+            <button onclick="closeOverlay()" aria-label="Close player" class="w-12 h-12 flex items-center justify-center rounded-full" style="color: var(--mm-on-bg);">${svg.close}</button>
+            <span class="text-xs font-medium px-3 py-1 rounded-full" style="background-color: var(--mm-surface-var); color: var(--mm-muted);">Solo Mode</span>
           </div>
 
           <div class="relative flex items-center justify-center my-4">
             <div id="vinylSpinner" class="vinyl-disc ${isPlaying ? '' : 'vinyl-paused'} w-60 h-60 rounded-full flex items-center justify-center relative">
-              <div class="w-24 h-24 rounded-full flex items-center justify-center text-center p-2 shadow-inner" style="background: ${a.coverGrad}; border: 2px solid #D99B52;">
-                <span class="mm-serif text-[11px] font-semibold text-white leading-tight">${a.title}</span>
+              <div class="w-24 h-24 rounded-full flex items-center justify-center text-center p-2" style="background: ${a.coverGrad}; border: 2px solid var(--mm-primary);">
+                <span class="mm-serif text-xs font-semibold text-white leading-tight">${a.title}</span>
               </div>
-              <div class="w-3 h-3 rounded-full absolute" style="background-color: #D99B52;"></div>
+              <div class="w-3 h-3 rounded-full absolute" style="background-color: var(--mm-primary);"></div>
             </div>
-            <!-- Minimalist Brushed Brass Tonearm -->
             <svg id="tonearmSvg" class="tonearm ${isPlaying ? 'tonearm-play' : 'tonearm-rest'} absolute right-3 top-0 w-24 h-52 pointer-events-none" viewBox="0 0 80 180">
-              <circle cx="58" cy="20" r="10" fill="#D99B52" />
-              <line x1="58" y1="20" x2="26" y2="148" stroke="#D99B52" stroke-width="4" stroke-linecap="round" />
-              <rect x="17" y="142" width="16" height="22" rx="3" transform="rotate(14 25 153)" fill="#D99B52" />
+              <circle cx="58" cy="20" r="10" fill="#D89A52" />
+              <line x1="58" y1="20" x2="26" y2="148" stroke="#D89A52" stroke-width="4" stroke-linecap="round" />
+              <rect x="17" y="142" width="16" height="22" rx="3" transform="rotate(14 25 153)" fill="#D89A52" />
             </svg>
           </div>
 
           <div class="space-y-5">
             <div class="text-center">
               <div class="mm-serif text-3xl font-semibold">${a.tracks[0].title}</div>
-              <div class="text-xs mt-1" style="color: var(--mm-muted);">${a.artist} · ${a.title}</div>
+              <div class="text-sm mt-1" style="color: var(--mm-muted);">${a.artist} · ${a.title}</div>
             </div>
-            <div class="space-y-1.5">
+            <div class="space-y-2">
               <div class="w-full h-1 rounded-full" style="background-color: var(--mm-surface-var);">
-                <div class="w-1/3 h-1 rounded-full" style="background-color: var(--mm-accent);"></div>
+                <div class="w-1/3 h-1 rounded-full" style="background-color: var(--mm-primary);"></div>
               </div>
-              <div class="flex justify-between text-[11px] font-mono" style="color: var(--mm-muted);">
+              <div class="flex justify-between text-xs tabular-nums" style="color: var(--mm-muted);">
                 <span>02:14</span><span>${a.tracks[0].dur}</span>
               </div>
             </div>
-            <div class="flex items-center justify-center gap-7">
-              <button onclick="skipSpotlight(); openVinylPlayer();" class="text-lg" style="color: var(--mm-muted);">⏮</button>
-              <button id="ovPlayBtn" onclick="togglePlay();" class="w-16 h-16 rounded-full flex items-center justify-center text-xl font-bold shadow-lg" style="background-color: var(--mm-accent); color: var(--mm-on-accent);">
-                ${isPlaying ? '❚❚' : '▶'}
-              </button>
-              <button onclick="skipSpotlight(); openVinylPlayer();" class="text-lg" style="color: var(--mm-muted);">⏭</button>
+            <div class="flex items-center justify-center gap-6">
+              <button onclick="skipSpotlight(); openVinylPlayer();" aria-label="Previous" class="w-12 h-12 flex items-center justify-center rounded-full" style="color: var(--mm-muted);">${svg.prev}</button>
+              <button id="ovPlayBtn" onclick="togglePlay();" aria-label="Play or Pause" class="w-16 h-16 rounded-full flex items-center justify-center shadow-lg" style="background-color: var(--mm-primary); color: var(--mm-on-primary);">${isPlaying ? svg.pause : svg.play}</button>
+              <button onclick="skipSpotlight(); openVinylPlayer();" aria-label="Next" class="w-12 h-12 flex items-center justify-center rounded-full" style="color: var(--mm-muted);">${svg.next}</button>
             </div>
-            <div class="flex items-center justify-center gap-3 text-[11px]">
-              <span class="px-3 py-1 rounded-full border" style="border-color: var(--mm-outline); color: var(--mm-muted);">Load File</span>
-              <button onclick="openLyrics('${a.id}', 1)" class="px-3 py-1 rounded-full border" style="border-color: var(--mm-outline); color: var(--mm-muted);">Lyrics</button>
-              <button onclick="crackleEnabled=!crackleEnabled; openVinylPlayer();" class="px-3 py-1 rounded-full border" style="border-color: ${crackleEnabled ? 'var(--mm-accent)' : 'var(--mm-outline)'}; color: ${crackleEnabled ? 'var(--mm-accent)' : 'var(--mm-muted)'};">Crackle ${crackleEnabled ? '●' : '○'}</button>
+            <div class="flex items-center justify-center gap-3">
+              <button onclick="openLyrics('${a.id}', 1)" class="mm-tap px-4 rounded-full border text-xs font-medium" style="border-color: var(--mm-outline); color: var(--mm-on-bg);">Lyrics</button>
+              <button onclick="crackleEnabled=!crackleEnabled; openVinylPlayer();" class="mm-tap px-4 rounded-full border text-xs font-medium" style="border-color: ${crackleEnabled ? 'var(--mm-primary)' : 'var(--mm-outline)'}; color: ${crackleEnabled ? 'var(--mm-primary)' : 'var(--mm-muted)'};">Crackle ${crackleEnabled ? 'On' : 'Off'}</button>
             </div>
           </div>
         </div>
@@ -634,9 +626,9 @@
     function togglePlay() {
       isPlaying = !isPlaying;
       const miniBtn = document.getElementById('miniPlayBtn');
-      if (miniBtn) miniBtn.textContent = isPlaying ? '❚❚' : '▶';
+      if (miniBtn) miniBtn.innerHTML = isPlaying ? svg.pause : svg.play;
       const ovBtn = document.getElementById('ovPlayBtn');
-      if (ovBtn) ovBtn.textContent = isPlaying ? '❚❚' : '▶';
+      if (ovBtn) ovBtn.innerHTML = isPlaying ? svg.pause : svg.play;
       const disc = document.getElementById('vinylSpinner');
       if (disc) disc.classList.toggle('vinyl-paused', !isPlaying);
       const arm = document.getElementById('tonearmSvg');
@@ -653,7 +645,8 @@
     function render() {
       const a = albums[currentIdx];
       document.getElementById('miniTitle').textContent = a.tracks[0].title;
-      document.getElementById('miniArtist').textContent = `${a.artist} · Local Vinyl`;
+      document.getElementById('miniArtist').textContent = a.artist;
+      document.getElementById('miniPlayBtn').innerHTML = isPlaying ? svg.pause : svg.play;
       const container = document.getElementById('screenContent');
       if (activeTab === 'spotlight') container.innerHTML = renderSpotlight();
       if (activeTab === 'explore') container.innerHTML = renderExplore();

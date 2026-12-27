@@ -1,14 +1,18 @@
 package com.raincoatmouse.musicmind.ui.navigation
 
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bookmarks
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +32,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.raincoatmouse.musicmind.di.AppContainer
+import com.raincoatmouse.musicmind.domain.model.UserPreferences
 import com.raincoatmouse.musicmind.feature.album.AlbumDetailScreen
 import com.raincoatmouse.musicmind.feature.artist.ArtistDetailScreen
 import com.raincoatmouse.musicmind.feature.explore.ExploreScreen
@@ -65,7 +70,7 @@ fun MusicMindApp(
     val userLists by appContainer.userListRepository.observeLists()
         .collectAsStateWithLifecycle(initialValue = emptyList())
     val preferences by appContainer.preferencesDataStore.preferences
-        .collectAsStateWithLifecycle(initialValue = com.raincoatmouse.musicmind.domain.model.UserPreferences())
+        .collectAsStateWithLifecycle(initialValue = UserPreferences())
 
     var isSpotlightLoading by remember { mutableStateOf(true) }
 
@@ -84,9 +89,14 @@ fun MusicMindApp(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets.safeDrawing,
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar {
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ) {
                     topLevelTabs.forEach { tab ->
                         val selected = currentDestination?.hasRoute(tab.route::class) == true
                         NavigationBarItem(
@@ -100,6 +110,13 @@ fun MusicMindApp(
                             },
                             icon = { Icon(tab.icon, contentDescription = tab.label) },
                             label = { Text(tab.label) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                selectedTextColor = MaterialTheme.colorScheme.primary,
+                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            ),
                         )
                     }
                 }
