@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Music Mind</string>
+    <string name="tab_spotlight">Spotlight</string>
+    <string name="tab_explore">Explore</string>
+    <string name="tab_lists">Lists</string>
+    <string name="tab_settings">Settings</string>
+</resources>

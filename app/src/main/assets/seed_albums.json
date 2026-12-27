@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-27",
+  "albums": [
+    {
+      "id": "8e8a594f-f585-38c7-a809-8499f77e1b2d",
+      "title": "Kind of Blue",
+      "artist": "Miles Davis",
+      "year": 1959,
+      "tags": ["jazz", "modal-jazz", "late-night"],
+      "curatorNote": "Unrushed, spacious, and endlessly replayable — the blueprint for quiet focus."
+    },
+    {
+      "id": "c9f7e1c2-5c41-3e2e-9421-383e2a628e60",
+      "title": "In Rainbows",
+      "artist": "Radiohead",
+      "year": 2007,
+      "tags": ["alternative", "art-rock", "warm"],
+      "curatorNote": "Every track feels like it's breathing right in the room with you."
+    },
+    {
+      "id": "a7f24d4e-789c-39e5-82bb-b2a19d821a73",
+      "title": "Songs in the Key of Life",
+      "artist": "Stevie Wonder",
+      "year": 1976,
+      "tags": ["soul", "funk", "essential"],
+      "curatorNote": "A sprawling, joyful universe of melody, rhythm, and human warmth."
+    },
+    {
+      "id": "d21a8e41-2d8a-3e94-942f-10f0d1b0a1d4",
+      "title": "Blonde",
+      "artist": "Frank Ocean",
+      "year": 2016,
+      "tags": ["rnb", "introspective", "late-night"],
+      "curatorNote": "Memory, nostalgia, and fragile vocal textures stitched together like a diary."
+    },
+    {
+      "id": "e41f8b12-91e4-3c0f-9a51-f9a82b5c0c95",
+      "title": "Rumours",
+      "artist": "Fleetwood Mac",
+      "year": 1977,
+      "tags": ["rock", "classic", "pop-rock"],
+      "curatorNote": "Emotional tension transformed into effortless, timeless songwriting."
+    },
+    {
+      "id": "b1a7490c-73b2-3221-85b6-1d862a1d32a1",
+      "title": "Selected Ambient Works 85-92",
+      "artist": "Aphex Twin",
+      "year": 1992,
+      "tags": ["ambient", "electronic", "calm"],
+      "curatorNote": "Hazy, nostalgic electronics that turn any rainy evening into a film."
+    },
+    {
+      "id": "f329a21b-54d0-394c-b41d-c0d98e62f128",
+      "title": "What's Going On",
+      "artist": "Marvin Gaye",
+      "year": 1971,
+      "tags": ["soul", "classic", "storytelling"],
+      "curatorNote": "Flows like a single continuous conversation — urgent yet deeply tender."
+    },
+    {
+      "id": "a08c7a3e-1a5f-3b31-93e4-57d9d14319b0",
+      "title": "Heaven or Las Vegas",
+      "artist": "Cocteau Twins",
+      "year": 1990,
+      "tags": ["dream-pop", "shoegaze", "lush"],
+      "curatorNote": "Pure shimmer and feeling — you don't need to catch every word to feel it."
+    },
+    {
+      "id": "c30f1a4b-82de-35c9-b0f4-7c8d2a9e4102",
+      "title": "A Love Supreme",
+      "artist": "John Coltrane",
+      "year": 1965,
+      "tags": ["jazz", "spiritual", "essential"],
+      "curatorNote": "A four-part meditation played with total conviction from first note to last."
+    },
+    {
+      "id": "d8e71a92-45c1-3f02-a18c-94b21d6f8015",
+      "title": "Blue",
+      "artist": "Joni Mitchell",
+      "year": 1971,
+      "tags": ["folk", "singer-songwriter", "intimate"],
+      "curatorNote": "Unfiltered honesty and luminous acoustic arrangements that never age."
+    }
+  ]
+}

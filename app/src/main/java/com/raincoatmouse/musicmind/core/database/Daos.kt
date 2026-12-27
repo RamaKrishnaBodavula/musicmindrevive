@@ -1,0 +1,101 @@
+package com.raincoatmouse.musicmind.core.database
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface SeedAlbumDao {
+    @Query("SELECT * FROM seed_albums ORDER BY year ASC")
+    fun observeAll(): Flow<List<SeedAlbumEntity>>
+
+    @Query("SELECT * FROM seed_albums")
+    suspend fun getAll(): List<SeedAlbumEntity>
+
+    @Query("SELECT * FROM seed_albums WHERE id = :id LIMIT 1")
+    suspend fun getById(id: String): SeedAlbumEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(items: List<SeedAlbumEntity>)
+}
+
+@Dao
+interface SpotlightDao {
+    @Query(
+        """
+        SELECT * FROM spotlight_history
+        WHERE date_key = :dateKey AND status = 'ACTIVE'
+        ORDER BY updated_at DESC
+        LIMIT 1
+        """,
+    )
+    fun observeActiveForDate(dateKey: String): Flow<SpotlightHistoryEntity?>
+
+    @Query("SELECT album_id FROM spotlight_history WHERE date_key = :dateKey")
+    suspend fun getSeenAlbumIdsForDate(dateKey: String): List<String>
+
+    @Query("SELECT * FROM spotlight_history WHERE date_key = :dateKey AND status = 'ACTIVE' LIMIT 1")
+    suspend fun getActiveForDate(dateKey: String): SpotlightHistoryEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(entry: SpotlightHistoryEntity)
+
+    @Query(
+        """
+        UPDATE spotlight_history
+        SET status = :status, updated_at = :updatedAt
+        WHERE date_key = :dateKey AND album_id = :albumId
+        """,
+    )
+    suspend fun updateStatus(dateKey: String, albumId: String, status: String, updatedAt: Long)
+}
+
+@Dao
+interface UserListDao {
+    @Query(
+        """
+        SELECT l.*, COUNT(i.album_id) AS item_count
+        FROM user_lists l
+        LEFT JOIN user_list_items i ON l.id = i.list_id
+        GROUP BY l.id
+        ORDER BY l.is_default DESC, l.updated_at DESC
+        """,
+    )
+    fun observeListsWithCount(): Flow<List<UserListWithCount>>
+
+    @Query("SELECT * FROM user_lists WHERE is_default = 1 LIMIT 1")
+    suspend fun getDefaultList(): UserListEntity?
+
+    @Query("SELECT album_id FROM user_list_items WHERE list_id = :listId ORDER BY position ASC, added_at DESC")
+    fun observeAlbumIdsInList(listId: Long): Flow<List<String>>
+
+    @Query("SELECT COUNT(*) FROM user_list_items WHERE list_id = :listId")
+    suspend fun countItemsInList(listId: Long): Int
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertList(list: UserListEntity): Long
+
+    @Query("UPDATE user_lists SET name = :name, updated_at = :updatedAt WHERE id = :listId")
+    suspend fun renameList(listId: Long, name: String, updatedAt: Long)
+
+    @Query("DELETE FROM user_lists WHERE id = :listId AND is_default = 0")
+    suspend fun deleteCustomList(listId: Long)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertItem(item: UserListItemEntity)
+
+    @Query("DELETE FROM user_list_items WHERE list_id = :listId AND album_id = :albumId")
+    suspend fun removeItem(listId: Long, albumId: String)
+}
+
+data class UserListWithCount(
+    val id: Long,
+    val name: String,
+    val description: String,
+    @androidx.room.ColumnInfo(name = "is_default") val isDefault: Boolean,
+    @androidx.room.ColumnInfo(name = "created_at") val createdAt: Long,
+    @androidx.room.ColumnInfo(name = "updated_at") val updatedAt: Long,
+    @androidx.room.ColumnInfo(name = "item_count") val itemCount: Int,
+)

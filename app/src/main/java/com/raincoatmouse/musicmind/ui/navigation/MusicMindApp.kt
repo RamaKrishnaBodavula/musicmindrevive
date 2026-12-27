@@ -1,0 +1,192 @@
+package com.raincoatmouse.musicmind.ui.navigation
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Bookmarks
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import com.raincoatmouse.musicmind.di.AppContainer
+import com.raincoatmouse.musicmind.feature.album.AlbumDetailScreen
+import com.raincoatmouse.musicmind.feature.artist.ArtistDetailScreen
+import com.raincoatmouse.musicmind.feature.explore.ExploreScreen
+import com.raincoatmouse.musicmind.feature.lists.ListsScreen
+import com.raincoatmouse.musicmind.feature.settings.SettingsScreen
+import com.raincoatmouse.musicmind.feature.spotlight.SpotlightScreen
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+
+private data class TopLevelTab(
+    val label: String,
+    val icon: ImageVector,
+    val route: MusicMindRoute,
+)
+
+private val topLevelTabs = listOf(
+    TopLevelTab("Spotlight", Icons.Rounded.AutoAwesome, MusicMindRoute.Spotlight),
+    TopLevelTab("Explore", Icons.Rounded.Explore, MusicMindRoute.Explore),
+    TopLevelTab("Lists", Icons.Rounded.Bookmarks, MusicMindRoute.Lists),
+    TopLevelTab("Settings", Icons.Rounded.Settings, MusicMindRoute.Settings),
+)
+
+@Composable
+fun MusicMindApp(
+    appContainer: AppContainer,
+) {
+    val navController = rememberNavController()
+    val scope = rememberCoroutineScope()
+    val todayKey = remember { LocalDate.now().toString() }
+
+    val seedAlbums by appContainer.seedCatalogRepository.observeSeedAlbums()
+        .collectAsStateWithLifecycle(initialValue = emptyList())
+    val todaySpotlight by appContainer.spotlightRepository.observeTodaySpotlight(todayKey)
+        .collectAsStateWithLifecycle(initialValue = null)
+    val userLists by appContainer.userListRepository.observeLists()
+        .collectAsStateWithLifecycle(initialValue = emptyList())
+    val preferences by appContainer.preferencesDataStore.preferences
+        .collectAsStateWithLifecycle(initialValue = com.raincoatmouse.musicmind.domain.model.UserPreferences())
+
+    var isSpotlightLoading by remember { mutableStateOf(true) }
+
+    LaunchedEffect(Unit) {
+        appContainer.userListRepository.ensureDefaultSavedList()
+        appContainer.seedCatalogRepository.refreshCatalog()
+        appContainer.spotlightRepository.ensureDailySpotlight(todayKey)
+        isSpotlightLoading = false
+    }
+
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentDestination = navBackStackEntry?.destination
+
+    val showBottomBar = topLevelTabs.any { tab ->
+        currentDestination?.hasRoute(tab.route::class) == true
+    }
+
+    Scaffold(
+        bottomBar = {
+            if (showBottomBar) {
+                NavigationBar {
+                    topLevelTabs.forEach { tab ->
+                        val selected = currentDestination?.hasRoute(tab.route::class) == true
+                        NavigationBarItem(
+                            selected = selected,
+                            onClick = {
+                                navController.navigate(tab.route) {
+                                    popUpTo<MusicMindRoute.Spotlight> { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                            icon = { Icon(tab.icon, contentDescription = tab.label) },
+                            label = { Text(tab.label) },
+                        )
+                    }
+                }
+            }
+        },
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = MusicMindRoute.Spotlight,
+            modifier = Modifier.padding(innerPadding),
+        ) {
+            composable<MusicMindRoute.Spotlight> {
+                SpotlightScreen(
+                    album = todaySpotlight,
+                    isLoading = isSpotlightLoading,
+                    onSkipClick = {
+                        val current = todaySpotlight ?: return@SpotlightScreen
+                        scope.launch {
+                            appContainer.spotlightRepository.skipCurrentSpotlight(todayKey, current.id)
+                        }
+                    },
+                    onSaveClick = {
+                        val current = todaySpotlight ?: return@SpotlightScreen
+                        scope.launch {
+                            val savedList = appContainer.userListRepository.ensureDefaultSavedList()
+                            appContainer.userListRepository.addAlbumToList(savedList.id, current.id)
+                        }
+                    },
+                    onOpenAlbum = { albumId ->
+                        navController.navigate(MusicMindRoute.AlbumDetail(albumId))
+                    },
+                    onOpenArtist = { artistName ->
+                        navController.navigate(MusicMindRoute.ArtistDetail(artistName))
+                    },
+                )
+            }
+
+            composable<MusicMindRoute.Explore> {
+                ExploreScreen(
+                    albums = seedAlbums,
+                    onAlbumClick = { albumId ->
+                        navController.navigate(MusicMindRoute.AlbumDetail(albumId))
+                    },
+                )
+            }
+
+            composable<MusicMindRoute.Lists> {
+                ListsScreen(
+                    lists = userLists,
+                    onCreateList = { name ->
+                        scope.launch {
+                            appContainer.userListRepository.createList(name)
+                        }
+                    },
+                )
+            }
+
+            composable<MusicMindRoute.Settings> {
+                SettingsScreen(
+                    preferences = preferences,
+                    onThemeModeChange = { mode ->
+                        scope.launch { appContainer.preferencesDataStore.setThemeMode(mode) }
+                    },
+                    onDynamicTintChange = { enabled ->
+                        scope.launch { appContainer.preferencesDataStore.setDynamicArtworkTint(enabled) }
+                    },
+                    onVinylCrackleChange = { enabled ->
+                        scope.launch { appContainer.preferencesDataStore.setVinylCrackle(enabled) }
+                    },
+                )
+            }
+
+            composable<MusicMindRoute.AlbumDetail> { backStackEntry ->
+                val route = backStackEntry.toRoute<MusicMindRoute.AlbumDetail>()
+                AlbumDetailScreen(
+                    albumId = route.albumId,
+                    onBack = { navController.popBackStack() },
+                )
+            }
+
+            composable<MusicMindRoute.ArtistDetail> { backStackEntry ->
+                val route = backStackEntry.toRoute<MusicMindRoute.ArtistDetail>()
+                ArtistDetailScreen(
+                    artistName = route.artistName,
+                    onBack = { navController.popBackStack() },
+                )
+            }
+        }
+    }
+}

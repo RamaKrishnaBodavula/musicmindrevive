@@ -1,0 +1,28 @@
+package com.raincoatmouse.musicmind.domain.repository
+
+import com.raincoatmouse.musicmind.domain.model.Album
+import com.raincoatmouse.musicmind.domain.model.SeedAlbum
+import com.raincoatmouse.musicmind.domain.model.UserList
+import kotlinx.coroutines.flow.Flow
+
+interface SeedCatalogRepository {
+    suspend fun refreshCatalog(): Result<List<SeedAlbum>>
+    fun observeSeedAlbums(): Flow<List<SeedAlbum>>
+}
+
+interface SpotlightRepository {
+    fun observeTodaySpotlight(dateKey: String): Flow<Album?>
+    suspend fun ensureDailySpotlight(dateKey: String): Result<Album?>
+    suspend fun skipCurrentSpotlight(dateKey: String, currentAlbumId: String): Result<Album?>
+}
+
+interface UserListRepository {
+    fun observeLists(): Flow<List<UserList>>
+    fun observeAlbumIdsInList(listId: Long): Flow<List<String>>
+    suspend fun ensureDefaultSavedList(): UserList
+    suspend fun createList(name: String, description: String = ""): Long
+    suspend fun renameList(listId: Long, newName: String)
+    suspend fun deleteList(listId: Long)
+    suspend fun addAlbumToList(listId: Long, albumId: String, personalNote: String? = null)
+    suspend fun removeAlbumFromList(listId: Long, albumId: String)
+}
