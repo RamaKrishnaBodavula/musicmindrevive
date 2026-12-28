@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -143,7 +142,7 @@ fun ArtistDetailScreen(
                     verticalArrangement = Arrangement.spacedBy(spacing.xs),
                 ) {
                     Text(
-                        text = "Why they belong here",
+                        text = "About the artist",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
@@ -159,7 +158,7 @@ fun ArtistDetailScreen(
         if (artistAlbums.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
                 Text(
-                    text = "In Music Mind",
+                    text = "Work",
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
@@ -178,36 +177,6 @@ fun ArtistDetailScreen(
                 }
             }
         }
-
-        if (relatedAlbums.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                Text(
-                    text = "If you like this, try",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-                GlassPanel(modifier = Modifier.fillMaxWidth()) {
-                    Column(modifier = Modifier.padding(horizontal = spacing.md)) {
-                        relatedAlbums.forEachIndexed { index, album ->
-                            ArtistAlbumRow(
-                                album = album,
-                                onClick = { onAlbumClick(album.id) },
-                            )
-                            if (index < relatedAlbums.lastIndex) {
-                                EditorialDivider()
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(spacing.xs))
-        Text(
-            text = "Optional Last.fm bio & similar artists connect automatically once an API key is added to local.properties.",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

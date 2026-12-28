@@ -1,6 +1,7 @@
 package com.raincoatmouse.musicmind.ui.components
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
@@ -53,7 +54,6 @@ fun AlbumCoverImage(
     coverUrl: String? = null,
     contentScale: ContentScale = ContentScale.Crop,
 ) {
-    val fallbackRes = localCoverResForAlbum(albumId, tags)
     val isUuid =
         Regex("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", RegexOption.IGNORE_CASE)
             .matches(albumId)
@@ -68,9 +68,9 @@ fun AlbumCoverImage(
                 .crossfade(true)
                 .build(),
         contentDescription = contentDescription,
-        placeholder = painterResource(id = fallbackRes),
-        error = painterResource(id = fallbackRes),
+        placeholder = painterResource(id = R.drawable.ic_launcher_foreground),
+        error = painterResource(id = R.drawable.ic_launcher_foreground),
         contentScale = contentScale,
-        modifier = modifier,
+        modifier = modifier.background(androidx.compose.ui.graphics.Color(0xFF0A0A0C)),
     )
 }

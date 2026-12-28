@@ -182,7 +182,7 @@ fun LinerNotesPanel(
             val highlights =
                 listOfNotNull(
                     listenFor?.takeIf { it.isNotBlank() }?.let { "Listen for" to it },
-                    bestMoment?.takeIf { it.isNotBlank() }?.let { "Best moment" to it },
+                    bestMoment?.takeIf { it.isNotBlank() }?.let { "When to play" to it },
                     recordedAt?.takeIf { it.isNotBlank() }?.let { "Recorded" to it },
                 )
 

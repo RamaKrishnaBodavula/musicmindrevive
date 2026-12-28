@@ -63,6 +63,7 @@ fun SpotlightScreen(
     onPreviousClick: () -> Unit,
     onSkipClick: () -> Unit,
     onSaveClick: () -> Unit,
+    onCoverClick: (Album) -> Unit = {},
     onOpenAlbum: (String) -> Unit,
     onOpenArtist: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -134,7 +135,7 @@ fun SpotlightScreen(
                                 Modifier
                                     .fillMaxWidth()
                                     .height(380.dp)
-                                    .clickable { onOpenAlbum(current.id) },
+                                    .clickable { onCoverClick(current) },
                         ) {
                             AlbumCoverImage(
                                 albumId = current.id,

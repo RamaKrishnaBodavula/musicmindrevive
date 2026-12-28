@@ -329,8 +329,7 @@ fun VinylPlayerOverlay(
                 .pointerInput(Unit) {
                     detectVerticalDragGestures(
                         onDragEnd = {
-                            if (dragOffsetY > 220f) {
-                                dragOffsetY = 0f
+                            if (dragOffsetY > 180f) {
                                 onClose()
                             } else {
                                 dragOffsetY = 0f
@@ -806,7 +805,7 @@ private fun SyncedLyricsPanel(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(horizontal = spacing.lg, vertical = spacing.md),
+                    .padding(horizontal = spacing.xl, vertical = spacing.lg),
             contentAlignment = Alignment.Center,
         ) {
             when {
@@ -827,7 +826,8 @@ private fun SyncedLyricsPanel(
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(spacing.sm),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = spacing.lg),
+                        verticalArrangement = Arrangement.spacedBy(spacing.md),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         itemsIndexed(syncedLines) { idx, line ->
@@ -836,18 +836,18 @@ private fun SyncedLyricsPanel(
                                 text = line.text,
                                 style =
                                     if (isCurrent) {
-                                        MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold)
+                                        MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
                                     } else {
-                                        MaterialTheme.typography.bodyLarge
+                                        MaterialTheme.typography.bodyMedium
                                     },
                                 color =
                                     if (isCurrent) {
                                         MaterialTheme.colorScheme.onBackground
                                     } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
                                     },
                                 textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.xs),
                             )
                         }
                     }

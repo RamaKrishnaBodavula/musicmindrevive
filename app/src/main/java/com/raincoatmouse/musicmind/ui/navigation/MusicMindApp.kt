@@ -120,6 +120,7 @@ fun MusicMindApp(
     var streamingLinks by remember { mutableStateOf<List<StreamingLink>>(emptyList()) }
     var streamingLoading by remember { mutableStateOf(false) }
     var saveToListAlbumId by remember { mutableStateOf<String?>(null) }
+    var viewerAlbum by remember { mutableStateOf<Album?>(null) }
 
     // In-session Spotlight history stack for smooth Previous / Next browsing
     val spotlightHistory = remember { mutableStateListOf<Album>() }
@@ -263,6 +264,9 @@ fun MusicMindApp(
                         onSaveClick = {
                             val current = displayedSpotlight ?: return@SpotlightScreen
                             saveToListAlbumId = current.id
+                        },
+                        onCoverClick = { album ->
+                            viewerAlbum = album
                         },
                         onOpenAlbum = { albumId ->
                             navController.navigate(MusicMindRoute.AlbumDetail(albumId))
@@ -436,6 +440,17 @@ fun MusicMindApp(
                 },
                 onClose = { isPlayerExpanded = false },
                 albumRepository = appContainer.albumRepository,
+            )
+        }
+
+        viewerAlbum?.let { target ->
+            com.raincoatmouse.musicmind.ui.components.CoverArtViewerDialog(
+                albumId = target.id,
+                albumTitle = target.title,
+                artistName = target.artistName,
+                tags = target.genres,
+                coverUrl = target.coverUrl,
+                onDismiss = { viewerAlbum = null },
             )
         }
 
