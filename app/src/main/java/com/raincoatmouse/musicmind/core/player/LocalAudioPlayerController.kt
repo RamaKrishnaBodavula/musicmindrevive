@@ -36,28 +36,29 @@ class LocalAudioPlayerController(
     private val _state = MutableStateFlow(VinylPlayerState())
     val state: StateFlow<VinylPlayerState> = _state.asStateFlow()
 
-    private val playerListener = object : Player.Listener {
-        override fun onIsPlayingChanged(isPlaying: Boolean) {
-            _state.update { it.copy(isPlaying = isPlaying) }
-            if (isPlaying) startProgressLoop() else stopProgressLoop()
-        }
+    private val playerListener =
+        object : Player.Listener {
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                _state.update { it.copy(isPlaying = isPlaying) }
+                if (isPlaying) startProgressLoop() else stopProgressLoop()
+            }
 
-        override fun onPlaybackStateChanged(playbackState: Int) {
-            if (playbackState == Player.STATE_READY) {
-                val dur = exoPlayer.duration.coerceAtLeast(0L)
-                _state.update { it.copy(durationMs = dur, errorMessage = null) }
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_READY) {
+                    val dur = exoPlayer.duration.coerceAtLeast(0L)
+                    _state.update { it.copy(durationMs = dur, errorMessage = null) }
+                }
+            }
+
+            override fun onPlayerError(error: PlaybackException) {
+                _state.update {
+                    it.copy(
+                        isPlaying = false,
+                        errorMessage = error.localizedMessage ?: "Couldn't play this audio file.",
+                    )
+                }
             }
         }
-
-        override fun onPlayerError(error: PlaybackException) {
-            _state.update {
-                it.copy(
-                    isPlaying = false,
-                    errorMessage = error.localizedMessage ?: "Couldn't play this audio file.",
-                )
-            }
-        }
-    }
 
     private val exoPlayer: ExoPlayer by lazy {
         ExoPlayer.Builder(context.applicationContext).build().apply {
@@ -101,24 +102,26 @@ class LocalAudioPlayerController(
     }
 
     fun skipRelative(deltaMs: Long) {
-        val target = (exoPlayer.currentPosition + deltaMs)
-            .coerceIn(0L, _state.value.durationMs.coerceAtLeast(0L))
+        val target =
+            (exoPlayer.currentPosition + deltaMs)
+                .coerceIn(0L, _state.value.durationMs.coerceAtLeast(0L))
         seekTo(target)
     }
 
     private fun startProgressLoop() {
         progressJob?.cancel()
-        progressJob = scope.launch {
-            while (isActive) {
-                _state.update {
-                    it.copy(
-                        positionMs = exoPlayer.currentPosition.coerceAtLeast(0L),
-                        durationMs = exoPlayer.duration.takeIf { d -> d > 0L } ?: it.durationMs,
-                    )
+        progressJob =
+            scope.launch {
+                while (isActive) {
+                    _state.update {
+                        it.copy(
+                            positionMs = exoPlayer.currentPosition.coerceAtLeast(0L),
+                            durationMs = exoPlayer.duration.takeIf { d -> d > 0L } ?: it.durationMs,
+                        )
+                    }
+                    delay(250L)
                 }
-                delay(250L)
             }
-        }
     }
 
     private fun stopProgressLoop() {
@@ -145,10 +148,11 @@ class LocalAudioPlayerController(
         }
         runCatching { retriever.release() }
 
-        val fallbackName = queryDisplayName(uri)
-            ?.substringBeforeLast('.')
-            ?.takeIf { it.isNotBlank() }
-            ?: "Local Record"
+        val fallbackName =
+            queryDisplayName(uri)
+                ?.substringBeforeLast('.')
+                ?.takeIf { it.isNotBlank() }
+                ?: "Local Record"
 
         return LocalTrack(
             uriString = uri.toString(),
@@ -160,12 +164,13 @@ class LocalAudioPlayerController(
         )
     }
 
-    private fun queryDisplayName(uri: Uri): String? = runCatching {
-        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-            ?.use { cursor ->
-                if (cursor.moveToFirst()) cursor.getString(0) else null
-            }
-    }.getOrNull()
+    private fun queryDisplayName(uri: Uri): String? =
+        runCatching {
+            context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+                ?.use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getString(0) else null
+                }
+        }.getOrNull()
 
     fun release() {
         stopProgressLoop()

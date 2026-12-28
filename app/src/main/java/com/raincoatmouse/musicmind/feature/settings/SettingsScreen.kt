@@ -38,11 +38,12 @@ fun SettingsScreen(
     val touch = MusicMindTheme.touch
 
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = spacing.lg)
-            .padding(top = spacing.lg, bottom = spacing.xl),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = spacing.lg)
+                .padding(top = spacing.lg, bottom = spacing.xl),
         verticalArrangement = Arrangement.spacedBy(spacing.md),
     ) {
         Text(
@@ -161,18 +162,20 @@ private fun SettingsToggleRow(
     val touch = MusicMindTheme.touch
 
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = touch.listRowMin)
-            .clickable { onCheckedChange(!checked) }
-            .padding(vertical = spacing.sm),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = touch.listRowMin)
+                .clickable { onCheckedChange(!checked) }
+                .padding(vertical = spacing.sm),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = spacing.md),
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .padding(end = spacing.md),
         ) {
             Text(
                 text = title,

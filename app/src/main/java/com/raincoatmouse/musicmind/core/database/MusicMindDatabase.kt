@@ -23,25 +23,29 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 )
 abstract class MusicMindDatabase : RoomDatabase() {
     abstract fun seedAlbumDao(): SeedAlbumDao
+
     abstract fun spotlightDao(): SpotlightDao
+
     abstract fun userListDao(): UserListDao
+
     abstract fun albumCacheDao(): AlbumCacheDao
 
     companion object {
         private const val DB_NAME = "music_mind.db"
 
-        val MIGRATION_1_2 = object : Migration(1, 2) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL("ALTER TABLE seed_albums ADD COLUMN story TEXT")
-                db.execSQL("ALTER TABLE seed_albums ADD COLUMN listen_for TEXT")
-                db.execSQL("ALTER TABLE seed_albums ADD COLUMN best_moment TEXT")
-                db.execSQL("ALTER TABLE seed_albums ADD COLUMN recorded_at TEXT")
-                db.execSQL("ALTER TABLE albums ADD COLUMN story TEXT")
-                db.execSQL("ALTER TABLE albums ADD COLUMN listen_for TEXT")
-                db.execSQL("ALTER TABLE albums ADD COLUMN best_moment TEXT")
-                db.execSQL("ALTER TABLE albums ADD COLUMN recorded_at TEXT")
+        val MIGRATION_1_2 =
+            object : Migration(1, 2) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE seed_albums ADD COLUMN story TEXT")
+                    db.execSQL("ALTER TABLE seed_albums ADD COLUMN listen_for TEXT")
+                    db.execSQL("ALTER TABLE seed_albums ADD COLUMN best_moment TEXT")
+                    db.execSQL("ALTER TABLE seed_albums ADD COLUMN recorded_at TEXT")
+                    db.execSQL("ALTER TABLE albums ADD COLUMN story TEXT")
+                    db.execSQL("ALTER TABLE albums ADD COLUMN listen_for TEXT")
+                    db.execSQL("ALTER TABLE albums ADD COLUMN best_moment TEXT")
+                    db.execSQL("ALTER TABLE albums ADD COLUMN recorded_at TEXT")
+                }
             }
-        }
 
         fun create(context: Context): MusicMindDatabase =
             Room.databaseBuilder(

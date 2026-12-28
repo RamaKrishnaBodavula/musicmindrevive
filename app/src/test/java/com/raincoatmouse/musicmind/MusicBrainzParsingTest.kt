@@ -7,12 +7,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class MusicBrainzParsingTest {
-
     private val json = Json { ignoreUnknownKeys = true }
 
     @Test
     fun parsesReleaseTracksAndCredits() {
-        val sampleJson = """
+        val sampleJson =
+            """
             {
               "id": "rel-1",
               "title": "Kind of Blue",
@@ -31,7 +31,7 @@ class MusicBrainzParsingTest {
                 }
               ]
             }
-        """.trimIndent()
+            """.trimIndent()
 
         val release = json.decodeFromString<MusicBrainzReleaseResponse>(sampleJson)
 

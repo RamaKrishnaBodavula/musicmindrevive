@@ -49,7 +49,12 @@ interface SpotlightDao {
         WHERE date_key = :dateKey AND album_id = :albumId
         """,
     )
-    suspend fun updateStatus(dateKey: String, albumId: String, status: String, updatedAt: Long)
+    suspend fun updateStatus(
+        dateKey: String,
+        albumId: String,
+        status: String,
+        updatedAt: Long,
+    )
 }
 
 @Dao
@@ -78,7 +83,11 @@ interface UserListDao {
     suspend fun insertList(list: UserListEntity): Long
 
     @Query("UPDATE user_lists SET name = :name, updated_at = :updatedAt WHERE id = :listId")
-    suspend fun renameList(listId: Long, name: String, updatedAt: Long)
+    suspend fun renameList(
+        listId: Long,
+        name: String,
+        updatedAt: Long,
+    )
 
     @Query("DELETE FROM user_lists WHERE id = :listId AND is_default = 0")
     suspend fun deleteCustomList(listId: Long)
@@ -87,7 +96,10 @@ interface UserListDao {
     suspend fun upsertItem(item: UserListItemEntity)
 
     @Query("DELETE FROM user_list_items WHERE list_id = :listId AND album_id = :albumId")
-    suspend fun removeItem(listId: Long, albumId: String)
+    suspend fun removeItem(
+        listId: Long,
+        albumId: String,
+    )
 }
 
 data class UserListWithCount(

@@ -60,17 +60,16 @@ private data class TopLevelTab(
     val route: MusicMindRoute,
 )
 
-private val topLevelTabs = listOf(
-    TopLevelTab("Spotlight", Icons.Rounded.Album, MusicMindRoute.Spotlight),
-    TopLevelTab("Explore", Icons.Rounded.Search, MusicMindRoute.Explore),
-    TopLevelTab("Lists", Icons.Rounded.Bookmarks, MusicMindRoute.Lists),
-    TopLevelTab("Settings", Icons.Rounded.Settings, MusicMindRoute.Settings),
-)
+private val topLevelTabs =
+    listOf(
+        TopLevelTab("Spotlight", Icons.Rounded.Album, MusicMindRoute.Spotlight),
+        TopLevelTab("Explore", Icons.Rounded.Search, MusicMindRoute.Explore),
+        TopLevelTab("Lists", Icons.Rounded.Bookmarks, MusicMindRoute.Lists),
+        TopLevelTab("Settings", Icons.Rounded.Settings, MusicMindRoute.Settings),
+    )
 
 @Composable
-fun MusicMindApp(
-    appContainer: AppContainer,
-) {
+fun MusicMindApp(appContainer: AppContainer) {
     val navController = rememberNavController()
     val scope = rememberCoroutineScope()
     val todayKey = remember { LocalDate.now().toString() }
@@ -94,14 +93,15 @@ fun MusicMindApp(
     var saveToListAlbumId by remember { mutableStateOf<String?>(null) }
     val context = androidx.compose.ui.platform.LocalContext.current
 
-    val audioFilePicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument(),
-    ) { uri ->
-        if (uri != null) {
-            appContainer.localAudioPlayer.loadLocalUri(uri)
-            isPlayerExpanded = true
+    val audioFilePicker =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.OpenDocument(),
+        ) { uri ->
+            if (uri != null) {
+                appContainer.localAudioPlayer.loadLocalUri(uri)
+                isPlayerExpanded = true
+            }
         }
-    }
 
     LaunchedEffect(Unit) {
         appContainer.userListRepository.ensureDefaultSavedList()
@@ -113,9 +113,10 @@ fun MusicMindApp(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
 
-    val showBottomBar = topLevelTabs.any { tab ->
-        currentDestination?.hasRoute(tab.route::class) == true
-    }
+    val showBottomBar =
+        topLevelTabs.any { tab ->
+            currentDestination?.hasRoute(tab.route::class) == true
+        }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
@@ -147,13 +148,14 @@ fun MusicMindApp(
                                     },
                                     icon = { Icon(tab.icon, contentDescription = tab.label) },
                                     label = { Text(tab.label) },
-                                    colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = MaterialTheme.colorScheme.onBackground,
-                                        selectedTextColor = MaterialTheme.colorScheme.onBackground,
-                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    ),
+                                    colors =
+                                        NavigationBarItemDefaults.colors(
+                                            selectedIconColor = MaterialTheme.colorScheme.onBackground,
+                                            selectedTextColor = MaterialTheme.colorScheme.onBackground,
+                                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        ),
                                 )
                             }
                         }
@@ -175,16 +177,18 @@ fun MusicMindApp(
                             scope.launch {
                                 val resolved = appContainer.albumRepository.resolveStreamingLinks(album)
                                 val preferred = preferences.preferredStreamingPlatform
-                                val direct = if (preferred != com.raincoatmouse.musicmind.domain.model.StreamingPlatform.ASK) {
-                                    resolved.firstOrNull { it.platform == preferred }
-                                } else {
-                                    null
-                                }
+                                val direct =
+                                    if (preferred != com.raincoatmouse.musicmind.domain.model.StreamingPlatform.ASK) {
+                                        resolved.firstOrNull { it.platform == preferred }
+                                    } else {
+                                        null
+                                    }
                                 if (direct != null) {
-                                    val intent = android.content.Intent(
-                                        android.content.Intent.ACTION_VIEW,
-                                        android.net.Uri.parse(direct.url),
-                                    )
+                                    val intent =
+                                        android.content.Intent(
+                                            android.content.Intent.ACTION_VIEW,
+                                            android.net.Uri.parse(direct.url),
+                                        )
                                     runCatching { context.startActivity(intent) }
                                 } else {
                                     streamingDialogAlbum = album
@@ -235,10 +239,11 @@ fun MusicMindApp(
                         },
                         onBuildCrate = { name, albums ->
                             scope.launch {
-                                val listId = appContainer.userListRepository.createList(
-                                    name = name,
-                                    description = "Built from your picks",
-                                )
+                                val listId =
+                                    appContainer.userListRepository.createList(
+                                        name = name,
+                                        description = "Built from your picks",
+                                    )
                                 albums.forEach { album ->
                                     appContainer.userListRepository.addAlbumToList(listId, album.id)
                                 }

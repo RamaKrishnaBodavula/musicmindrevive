@@ -9,15 +9,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StreamingLinksTest {
-
     @Test
     fun mapsOdesliLinksInExpectedOrder() {
-        val response = OdesliResponse(
-            linksByPlatform = mapOf(
-                "appleMusic" to OdesliPlatformLink("https://music.apple.com/album/123"),
-                "spotify" to OdesliPlatformLink("https://open.spotify.com/album/abc"),
-            ),
-        )
+        val response =
+            OdesliResponse(
+                linksByPlatform =
+                    mapOf(
+                        "appleMusic" to OdesliPlatformLink("https://music.apple.com/album/123"),
+                        "spotify" to OdesliPlatformLink("https://open.spotify.com/album/abc"),
+                    ),
+            )
         val links = StreamingLinkResolver.mapOdesliLinks(response)
 
         assertEquals(2, links.size)

@@ -14,21 +14,24 @@ class SpotlightRepositoryImpl(
     private val seedAlbumDao: SeedAlbumDao,
     private val spotlightDao: SpotlightDao,
 ) : SpotlightRepository {
-
     override fun observeTodaySpotlight(dateKey: String): Flow<Album?> =
         spotlightDao.observeActiveForDate(dateKey).map { entry ->
             entry?.let { seedAlbumDao.getById(it.albumId)?.toSpotlightAlbum() }
         }
 
-    override suspend fun ensureDailySpotlight(dateKey: String): Result<Album?> = runCatching {
-        val existing = spotlightDao.getActiveForDate(dateKey)
-        if (existing != null) {
-            return@runCatching seedAlbumDao.getById(existing.albumId)?.toSpotlightAlbum()
+    override suspend fun ensureDailySpotlight(dateKey: String): Result<Album?> =
+        runCatching {
+            val existing = spotlightDao.getActiveForDate(dateKey)
+            if (existing != null) {
+                return@runCatching seedAlbumDao.getById(existing.albumId)?.toSpotlightAlbum()
+            }
+            pickNextSpotlight(dateKey)
         }
-        pickNextSpotlight(dateKey)
-    }
 
-    override suspend fun skipCurrentSpotlight(dateKey: String, currentAlbumId: String): Result<Album?> =
+    override suspend fun skipCurrentSpotlight(
+        dateKey: String,
+        currentAlbumId: String,
+    ): Result<Album?> =
         runCatching {
             spotlightDao.updateStatus(
                 dateKey = dateKey,
@@ -58,16 +61,17 @@ class SpotlightRepositoryImpl(
         return chosen.toSpotlightAlbum()
     }
 
-    private fun SeedAlbumEntity.toSpotlightAlbum(): Album = Album(
-        id = id,
-        title = title,
-        artistName = artist,
-        releaseYear = year,
-        genres = tagsCsv.split(",").map(String::trim).filter(String::isNotEmpty),
-        curatorNote = curatorNote,
-        story = story,
-        listenFor = listenFor,
-        bestMoment = bestMoment,
-        recordedAt = recordedAt,
-    )
+    private fun SeedAlbumEntity.toSpotlightAlbum(): Album =
+        Album(
+            id = id,
+            title = title,
+            artistName = artist,
+            releaseYear = year,
+            genres = tagsCsv.split(",").map(String::trim).filter(String::isNotEmpty),
+            curatorNote = curatorNote,
+            story = story,
+            listenFor = listenFor,
+            bestMoment = bestMoment,
+            recordedAt = recordedAt,
+        )
 }

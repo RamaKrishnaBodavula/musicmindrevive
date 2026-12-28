@@ -52,10 +52,11 @@ fun GenreTagRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(
-                        horizontal = MusicMindTheme.spacing.sm,
-                        vertical = MusicMindTheme.spacing.xxs + 2.dp,
-                    ),
+                    modifier =
+                        Modifier.padding(
+                            horizontal = MusicMindTheme.spacing.sm,
+                            vertical = MusicMindTheme.spacing.xxs + 2.dp,
+                        ),
                 )
             }
         }
@@ -98,11 +99,12 @@ fun EditorialNavRow(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .heightIn(min = MusicMindTheme.touch.listRowMin)
-            .clickable(onClick = onClick)
-            .padding(vertical = MusicMindTheme.spacing.sm),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .heightIn(min = MusicMindTheme.touch.listRowMin)
+                .clickable(onClick = onClick)
+                .padding(vertical = MusicMindTheme.spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leadingIcon != null) {
@@ -183,11 +185,12 @@ fun LinerNotesPanel(
                 )
             }
 
-            val highlights = listOfNotNull(
-                listenFor?.takeIf { it.isNotBlank() }?.let { "Listen for" to it },
-                bestMoment?.takeIf { it.isNotBlank() }?.let { "Best moment" to it },
-                recordedAt?.takeIf { it.isNotBlank() }?.let { "Recorded" to it },
-            )
+            val highlights =
+                listOfNotNull(
+                    listenFor?.takeIf { it.isNotBlank() }?.let { "Listen for" to it },
+                    bestMoment?.takeIf { it.isNotBlank() }?.let { "Best moment" to it },
+                    recordedAt?.takeIf { it.isNotBlank() }?.let { "Recorded" to it },
+                )
 
             if (highlights.isNotEmpty()) {
                 EditorialDivider()

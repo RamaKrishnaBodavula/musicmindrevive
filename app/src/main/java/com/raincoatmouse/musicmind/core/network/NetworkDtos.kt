@@ -78,6 +78,5 @@ data class LrcLibResponse(
 )
 
 object CoverArtUrls {
-    fun releaseGroupFront500(releaseGroupMbid: String): String =
-        "https://coverartarchive.org/release-group/$releaseGroupMbid/front-500"
+    fun releaseGroupFront500(releaseGroupMbid: String): String = "https://coverartarchive.org/release-group/$releaseGroupMbid/front-500"
 }

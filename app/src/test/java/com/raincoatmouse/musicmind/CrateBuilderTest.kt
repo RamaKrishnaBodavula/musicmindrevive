@@ -8,13 +8,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CrateBuilderTest {
-
-    private val sampleCatalog = listOf(
-        SeedAlbum("1", "Kind of Blue", "Miles Davis", 1959, listOf("jazz", "late-night")),
-        SeedAlbum("2", "Loveless", "My Bloody Valentine", 1991, listOf("shoegaze", "lush")),
-        SeedAlbum("3", "Souvlaki", "Slowdive", 1993, listOf("shoegaze", "late-night")),
-        SeedAlbum("4", "Blonde", "Frank Ocean", 2016, listOf("rnb", "late-night")),
-    )
+    private val sampleCatalog =
+        listOf(
+            SeedAlbum("1", "Kind of Blue", "Miles Davis", 1959, listOf("jazz", "late-night")),
+            SeedAlbum("2", "Loveless", "My Bloody Valentine", 1991, listOf("shoegaze", "lush")),
+            SeedAlbum("3", "Souvlaki", "Slowdive", 1993, listOf("shoegaze", "late-night")),
+            SeedAlbum("4", "Blonde", "Frank Ocean", 2016, listOf("rnb", "late-night")),
+        )
 
     @Test
     fun filtersByTagAndEra() {

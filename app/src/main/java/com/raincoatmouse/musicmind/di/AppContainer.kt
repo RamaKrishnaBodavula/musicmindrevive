@@ -25,82 +25,91 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
  * Manual DI container scoped to the application lifecycle.
  */
 class AppContainer(context: Context) {
-
-    private val json: Json = Json {
-        ignoreUnknownKeys = true
-        isLenient = true
-    }
+    private val json: Json =
+        Json {
+            ignoreUnknownKeys = true
+            isLenient = true
+        }
 
     private val jsonMediaType = "application/json".toMediaType()
 
-    private val baseOkHttpClient: OkHttpClient = OkHttpClient.Builder()
-        .apply {
-            if (BuildConfig.DEBUG) {
-                addInterceptor(
-                    HttpLoggingInterceptor().apply {
-                        level = HttpLoggingInterceptor.Level.BASIC
-                    },
-                )
+    private val baseOkHttpClient: OkHttpClient =
+        OkHttpClient.Builder()
+            .apply {
+                if (BuildConfig.DEBUG) {
+                    addInterceptor(
+                        HttpLoggingInterceptor().apply {
+                            level = HttpLoggingInterceptor.Level.BASIC
+                        },
+                    )
+                }
             }
-        }
-        .build()
+            .build()
 
-    private val musicBrainzOkHttpClient: OkHttpClient = baseOkHttpClient.newBuilder()
-        .addInterceptor(
-            RateLimiterInterceptor(
-                minIntervalMs = 1_100L,
-                userAgent = BuildConfig.MUSICBRAINZ_USER_AGENT,
-            ),
-        )
-        .build()
+    private val musicBrainzOkHttpClient: OkHttpClient =
+        baseOkHttpClient.newBuilder()
+            .addInterceptor(
+                RateLimiterInterceptor(
+                    minIntervalMs = 1_100L,
+                    userAgent = BuildConfig.MUSICBRAINZ_USER_AGENT,
+                ),
+            )
+            .build()
 
-    private val seedCatalogApi: SeedCatalogApi = Retrofit.Builder()
-        .baseUrl("https://raw.githubusercontent.com/")
-        .client(baseOkHttpClient)
-        .addConverterFactory(json.asConverterFactory(jsonMediaType))
-        .build()
-        .create(SeedCatalogApi::class.java)
+    private val seedCatalogApi: SeedCatalogApi =
+        Retrofit.Builder()
+            .baseUrl("https://raw.githubusercontent.com/")
+            .client(baseOkHttpClient)
+            .addConverterFactory(json.asConverterFactory(jsonMediaType))
+            .build()
+            .create(SeedCatalogApi::class.java)
 
-    val musicBrainzApi: MusicBrainzApi = Retrofit.Builder()
-        .baseUrl("https://musicbrainz.org/ws/2/")
-        .client(musicBrainzOkHttpClient)
-        .addConverterFactory(json.asConverterFactory(jsonMediaType))
-        .build()
-        .create(MusicBrainzApi::class.java)
+    val musicBrainzApi: MusicBrainzApi =
+        Retrofit.Builder()
+            .baseUrl("https://musicbrainz.org/ws/2/")
+            .client(musicBrainzOkHttpClient)
+            .addConverterFactory(json.asConverterFactory(jsonMediaType))
+            .build()
+            .create(MusicBrainzApi::class.java)
 
-    val lrcLibApi: LrcLibApi = Retrofit.Builder()
-        .baseUrl("https://lrclib.net/")
-        .client(baseOkHttpClient)
-        .addConverterFactory(json.asConverterFactory(jsonMediaType))
-        .build()
-        .create(LrcLibApi::class.java)
+    val lrcLibApi: LrcLibApi =
+        Retrofit.Builder()
+            .baseUrl("https://lrclib.net/")
+            .client(baseOkHttpClient)
+            .addConverterFactory(json.asConverterFactory(jsonMediaType))
+            .build()
+            .create(LrcLibApi::class.java)
 
     val database: MusicMindDatabase = MusicMindDatabase.create(context)
     val preferencesDataStore: UserPreferencesDataStore = UserPreferencesDataStore(context)
 
-    val seedCatalogRepository: SeedCatalogRepository = SeedCatalogRepositoryImpl(
-        context = context,
-        seedAlbumDao = database.seedAlbumDao(),
-        seedCatalogApi = seedCatalogApi,
-        remoteCatalogUrl = BuildConfig.SEED_CATALOG_URL,
-        json = json,
-    )
+    val seedCatalogRepository: SeedCatalogRepository =
+        SeedCatalogRepositoryImpl(
+            context = context,
+            seedAlbumDao = database.seedAlbumDao(),
+            seedCatalogApi = seedCatalogApi,
+            remoteCatalogUrl = BuildConfig.SEED_CATALOG_URL,
+            json = json,
+        )
 
-    val spotlightRepository: SpotlightRepository = SpotlightRepositoryImpl(
-        seedAlbumDao = database.seedAlbumDao(),
-        spotlightDao = database.spotlightDao(),
-    )
+    val spotlightRepository: SpotlightRepository =
+        SpotlightRepositoryImpl(
+            seedAlbumDao = database.seedAlbumDao(),
+            spotlightDao = database.spotlightDao(),
+        )
 
-    val userListRepository: UserListRepository = UserListRepositoryImpl(
-        userListDao = database.userListDao(),
-    )
+    val userListRepository: UserListRepository =
+        UserListRepositoryImpl(
+            userListDao = database.userListDao(),
+        )
 
-    val odesliApi: com.raincoatmouse.musicmind.core.network.OdesliApi = Retrofit.Builder()
-        .baseUrl("https://api.song.link/")
-        .client(baseOkHttpClient)
-        .addConverterFactory(json.asConverterFactory(jsonMediaType))
-        .build()
-        .create(com.raincoatmouse.musicmind.core.network.OdesliApi::class.java)
+    val odesliApi: com.raincoatmouse.musicmind.core.network.OdesliApi =
+        Retrofit.Builder()
+            .baseUrl("https://api.song.link/")
+            .client(baseOkHttpClient)
+            .addConverterFactory(json.asConverterFactory(jsonMediaType))
+            .build()
+            .create(com.raincoatmouse.musicmind.core.network.OdesliApi::class.java)
 
     val albumRepository: com.raincoatmouse.musicmind.domain.repository.AlbumRepository =
         com.raincoatmouse.musicmind.data.repository.AlbumRepositoryImpl(

@@ -20,52 +20,54 @@ class SeedCatalogRepositoryImpl(
     private val remoteCatalogUrl: String,
     private val json: Json,
 ) : SeedCatalogRepository {
+    override fun observeSeedAlbums(): Flow<List<SeedAlbum>> = seedAlbumDao.observeAll().map { entities -> entities.map { it.toDomain() } }
 
-    override fun observeSeedAlbums(): Flow<List<SeedAlbum>> =
-        seedAlbumDao.observeAll().map { entities -> entities.map { it.toDomain() } }
-
-    override suspend fun refreshCatalog(): Result<List<SeedAlbum>> = withContext(Dispatchers.IO) {
-        runCatching {
-            val catalog = runCatching {
-                seedCatalogApi.fetchCatalog(remoteCatalogUrl)
-            }.getOrElse {
-                loadBundledFallback()
+    override suspend fun refreshCatalog(): Result<List<SeedAlbum>> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val catalog =
+                    runCatching {
+                        seedCatalogApi.fetchCatalog(remoteCatalogUrl)
+                    }.getOrElse {
+                        loadBundledFallback()
+                    }
+                seedAlbumDao.upsertAll(catalog.albums.map { it.toEntity() })
+                catalog.albums
             }
-            seedAlbumDao.upsertAll(catalog.albums.map { it.toEntity() })
-            catalog.albums
         }
-    }
 
     private fun loadBundledFallback(): SeedCatalog {
         val raw = context.assets.open("seed_albums.json").bufferedReader().use { it.readText() }
         return json.decodeFromString<SeedCatalog>(raw)
     }
 
-    private fun SeedAlbumEntity.toDomain(): SeedAlbum = SeedAlbum(
-        id = id,
-        title = title,
-        artist = artist,
-        year = year,
-        tags = tagsCsv.split(",").map(String::trim).filter(String::isNotEmpty),
-        curatorNote = curatorNote,
-        story = story,
-        listenFor = listenFor,
-        bestMoment = bestMoment,
-        recordedAt = recordedAt,
-        streamingUrl = streamingUrl,
-    )
+    private fun SeedAlbumEntity.toDomain(): SeedAlbum =
+        SeedAlbum(
+            id = id,
+            title = title,
+            artist = artist,
+            year = year,
+            tags = tagsCsv.split(",").map(String::trim).filter(String::isNotEmpty),
+            curatorNote = curatorNote,
+            story = story,
+            listenFor = listenFor,
+            bestMoment = bestMoment,
+            recordedAt = recordedAt,
+            streamingUrl = streamingUrl,
+        )
 
-    private fun SeedAlbum.toEntity(): SeedAlbumEntity = SeedAlbumEntity(
-        id = id,
-        title = title,
-        artist = artist,
-        year = year,
-        tagsCsv = tags.joinToString(","),
-        curatorNote = curatorNote,
-        story = story,
-        listenFor = listenFor,
-        bestMoment = bestMoment,
-        recordedAt = recordedAt,
-        streamingUrl = streamingUrl,
-    )
+    private fun SeedAlbum.toEntity(): SeedAlbumEntity =
+        SeedAlbumEntity(
+            id = id,
+            title = title,
+            artist = artist,
+            year = year,
+            tagsCsv = tags.joinToString(","),
+            curatorNote = curatorNote,
+            story = story,
+            listenFor = listenFor,
+            bestMoment = bestMoment,
+            recordedAt = recordedAt,
+            streamingUrl = streamingUrl,
+        )
 }

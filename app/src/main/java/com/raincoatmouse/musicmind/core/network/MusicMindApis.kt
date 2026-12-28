@@ -8,15 +8,21 @@ import retrofit2.http.Url
 
 interface SeedCatalogApi {
     @GET
-    suspend fun fetchCatalog(@Url url: String): SeedCatalog
+    suspend fun fetchCatalog(
+        @Url url: String,
+    ): SeedCatalog
 }
 
 interface MusicBrainzApi {
     @GET("release-group/{id}?fmt=json&inc=artist-credits+releases+tags")
-    suspend fun getReleaseGroup(@Path("id") mbid: String): MusicBrainzReleaseGroupResponse
+    suspend fun getReleaseGroup(
+        @Path("id") mbid: String,
+    ): MusicBrainzReleaseGroupResponse
 
     @GET("release/{id}?fmt=json&inc=recordings+artist-credits+artist-rels")
-    suspend fun getRelease(@Path("id") releaseId: String): MusicBrainzReleaseResponse
+    suspend fun getRelease(
+        @Path("id") releaseId: String,
+    ): MusicBrainzReleaseResponse
 }
 
 interface LrcLibApi {

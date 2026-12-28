@@ -28,19 +28,22 @@ class UserPreferencesDataStore(
         val LAST_SPOTLIGHT_DATE = stringPreferencesKey("last_spotlight_date")
     }
 
-    val preferences: Flow<UserPreferences> = context.userPreferencesDataStore.data.map { prefs ->
-        UserPreferences(
-            themeMode = prefs[Keys.THEME_MODE]
-                ?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() }
-                ?: ThemeMode.DARK_VINYL,
-            preferredStreamingPlatform = prefs[Keys.PREFERRED_STREAMING]
-                ?.let { runCatching { StreamingPlatform.valueOf(it) }.getOrNull() }
-                ?: StreamingPlatform.ASK,
-            dynamicArtworkTintEnabled = prefs[Keys.DYNAMIC_ARTWORK_TINT] ?: true,
-            vinylCrackleEnabled = prefs[Keys.VINYL_CRACKLE] ?: false,
-            lastSpotlightDate = prefs[Keys.LAST_SPOTLIGHT_DATE],
-        )
-    }
+    val preferences: Flow<UserPreferences> =
+        context.userPreferencesDataStore.data.map { prefs ->
+            UserPreferences(
+                themeMode =
+                    prefs[Keys.THEME_MODE]
+                        ?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() }
+                        ?: ThemeMode.DARK_VINYL,
+                preferredStreamingPlatform =
+                    prefs[Keys.PREFERRED_STREAMING]
+                        ?.let { runCatching { StreamingPlatform.valueOf(it) }.getOrNull() }
+                        ?: StreamingPlatform.ASK,
+                dynamicArtworkTintEnabled = prefs[Keys.DYNAMIC_ARTWORK_TINT] ?: true,
+                vinylCrackleEnabled = prefs[Keys.VINYL_CRACKLE] ?: false,
+                lastSpotlightDate = prefs[Keys.LAST_SPOTLIGHT_DATE],
+            )
+        }
 
     suspend fun setThemeMode(mode: ThemeMode) {
         context.userPreferencesDataStore.edit { it[Keys.THEME_MODE] = mode.name }

@@ -45,9 +45,10 @@ fun StreamingLinksDialog(
         text = {
             if (isLoading) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = spacing.lg),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = spacing.lg),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

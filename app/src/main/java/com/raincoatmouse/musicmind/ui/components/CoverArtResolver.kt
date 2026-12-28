@@ -16,14 +16,19 @@ import com.raincoatmouse.musicmind.core.network.CoverArtUrls
  * is offline or has no release-group artwork yet.
  */
 @DrawableRes
-fun localCoverResForAlbum(albumId: String, tags: List<String> = emptyList()): Int {
+fun localCoverResForAlbum(
+    albumId: String,
+    tags: List<String> = emptyList(),
+): Int {
     val lowered = tags.map { it.lowercase() }
     return when {
         lowered.any { it.contains("jazz") || it.contains("soul") || it.contains("funk") } ->
             R.drawable.cover_midnight_jazz
         lowered.any { it.contains("folk") || it.contains("acoustic") || it.contains("intimate") } ->
             R.drawable.cover_coastal_folk
-        lowered.any { it.contains("rock") || it.contains("indie") || it.contains("dream") || it.contains("ambient") || it.contains("alternative") } ->
+        lowered.any {
+            it.contains("rock") || it.contains("indie") || it.contains("dream") || it.contains("ambient") || it.contains("alternative")
+        } ->
             R.drawable.cover_warm_indie
         else -> {
             when (kotlin.math.abs(albumId.hashCode()) % 3) {
@@ -49,14 +54,16 @@ fun AlbumCoverImage(
     contentScale: ContentScale = ContentScale.Crop,
 ) {
     val fallbackRes = localCoverResForAlbum(albumId, tags)
-    val resolvedUrl = coverUrl?.takeIf { it.isNotBlank() }
-        ?: CoverArtUrls.releaseGroupFront500(albumId)
+    val resolvedUrl =
+        coverUrl?.takeIf { it.isNotBlank() }
+            ?: CoverArtUrls.releaseGroupFront500(albumId)
 
     AsyncImage(
-        model = ImageRequest.Builder(LocalContext.current)
-            .data(resolvedUrl)
-            .crossfade(true)
-            .build(),
+        model =
+            ImageRequest.Builder(LocalContext.current)
+                .data(resolvedUrl)
+                .crossfade(true)
+                .build(),
         contentDescription = contentDescription,
         placeholder = painterResource(id = fallbackRes),
         error = painterResource(id = fallbackRes),

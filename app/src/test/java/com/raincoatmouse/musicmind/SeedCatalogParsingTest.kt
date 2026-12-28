@@ -7,12 +7,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SeedCatalogParsingTest {
-
     private val json = Json { ignoreUnknownKeys = true }
 
     @Test
     fun parsesSeedCatalogJsonCorrectly() {
-        val sampleJson = """
+        val sampleJson =
+            """
             {
               "version": 1,
               "updatedAt": "2026-12-27",
@@ -27,7 +27,7 @@ class SeedCatalogParsingTest {
                 }
               ]
             }
-        """.trimIndent()
+            """.trimIndent()
 
         val catalog = json.decodeFromString<SeedCatalog>(sampleJson)
 

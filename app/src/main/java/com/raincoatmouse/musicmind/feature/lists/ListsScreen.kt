@@ -75,11 +75,12 @@ fun ListsScreen(
         },
     ) { innerPadding ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = spacing.lg)
-                .padding(top = spacing.lg),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(horizontal = spacing.lg)
+                    .padding(top = spacing.lg),
         ) {
             Text(
                 text = "Lists",
@@ -103,9 +104,10 @@ fun ListsScreen(
 
             if (lists.isEmpty()) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(top = spacing.xxl),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(top = spacing.xxl),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(spacing.xs),
                 ) {
@@ -129,10 +131,11 @@ fun ListsScreen(
                         val countLabel = if (list.itemCount == 1) "1 album" else "${list.itemCount} albums"
                         GlassPanel(modifier = Modifier.fillMaxWidth()) {
                             Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { onListClick(list.id) }
-                                    .padding(spacing.sm),
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .clickable { onListClick(list.id) }
+                                        .padding(spacing.sm),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 // Stacked peeking record sleeves
@@ -147,10 +150,11 @@ fun ListsScreen(
                                         overflow = TextOverflow.Ellipsis,
                                     )
                                     Text(
-                                        text = listOfNotNull(
-                                            list.description.takeIf { it.isNotBlank() },
-                                            countLabel,
-                                        ).joinToString(" · "),
+                                        text =
+                                            listOfNotNull(
+                                                list.description.takeIf { it.isNotBlank() },
+                                                countLabel,
+                                            ).joinToString(" · "),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,
@@ -214,18 +218,19 @@ fun ListsScreen(
 
 @Composable
 private fun StackedSleeveThumb(isDefault: Boolean) {
-    val drawables = if (isDefault) {
-        listOf(
-            R.drawable.cover_warm_indie,
-            R.drawable.cover_midnight_jazz,
-            R.drawable.cover_coastal_folk,
-        )
-    } else {
-        listOf(
-            R.drawable.cover_midnight_jazz,
-            R.drawable.cover_coastal_folk,
-        )
-    }
+    val drawables =
+        if (isDefault) {
+            listOf(
+                R.drawable.cover_warm_indie,
+                R.drawable.cover_midnight_jazz,
+                R.drawable.cover_coastal_folk,
+            )
+        } else {
+            listOf(
+                R.drawable.cover_midnight_jazz,
+                R.drawable.cover_coastal_folk,
+            )
+        }
 
     Box(modifier = Modifier.size(width = 68.dp, height = 52.dp)) {
         drawables.forEachIndexed { index, res ->
@@ -233,16 +238,17 @@ private fun StackedSleeveThumb(isDefault: Boolean) {
                 painter = painterResource(id = res),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(48.dp)
-                    .offset(x = (index * 9).dp, y = 2.dp)
-                    .zIndex((drawables.size - index).toFloat())
-                    .clip(RoundedCornerShape(10.dp))
-                    .border(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
-                        shape = RoundedCornerShape(10.dp),
-                    ),
+                modifier =
+                    Modifier
+                        .size(48.dp)
+                        .offset(x = (index * 9).dp, y = 2.dp)
+                        .zIndex((drawables.size - index).toFloat())
+                        .clip(RoundedCornerShape(10.dp))
+                        .border(
+                            width = 1.dp,
+                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
+                            shape = RoundedCornerShape(10.dp),
+                        ),
             )
         }
     }

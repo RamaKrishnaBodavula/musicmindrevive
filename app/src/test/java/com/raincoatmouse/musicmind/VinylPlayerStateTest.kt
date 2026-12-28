@@ -6,7 +6,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class VinylPlayerStateTest {
-
     @Test
     fun progressClampsSafely() {
         assertEquals(0f, VinylPlayerState(positionMs = 1000L, durationMs = 0L).progress, 0.001f)

@@ -1,6 +1,5 @@
 package com.raincoatmouse.musicmind.feature.spotlight
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -40,15 +39,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.raincoatmouse.musicmind.domain.model.Album
 import com.raincoatmouse.musicmind.domain.model.SeedAlbum
 import com.raincoatmouse.musicmind.ui.components.AlbumCoverImage
 import com.raincoatmouse.musicmind.ui.components.GenreTagRow
-import com.raincoatmouse.musicmind.ui.components.GlassPanel
 import com.raincoatmouse.musicmind.ui.theme.MusicMindTheme
 
 @Composable
@@ -69,9 +65,10 @@ fun SpotlightScreen(
     val bgColor = MaterialTheme.colorScheme.background
 
     Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(bgColor),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .background(bgColor),
     ) {
         when {
             isLoading -> {
@@ -80,9 +77,10 @@ fun SpotlightScreen(
 
             album == null -> {
                 Column(
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(horizontal = spacing.xl),
+                    modifier =
+                        Modifier
+                            .align(Alignment.Center)
+                            .padding(horizontal = spacing.xl),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(spacing.xs),
                 ) {
@@ -101,17 +99,19 @@ fun SpotlightScreen(
 
             else -> {
                 Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(bottom = spacing.xl),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(bottom = spacing.xl),
                 ) {
                     // Full-bleed edge-to-edge hero cover dissolving cleanly into canvas
                     Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(390.dp)
-                            .clickable { onOpenAlbum(album.id) },
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .height(390.dp)
+                                .clickable { onOpenAlbum(album.id) },
                     ) {
                         AlbumCoverImage(
                             albumId = album.id,
@@ -122,24 +122,27 @@ fun SpotlightScreen(
                         )
                         // Atmospheric dissolve into background
                         Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(220.dp)
-                                .align(Alignment.BottomCenter)
-                                .background(
-                                    Brush.verticalGradient(
-                                        colors = listOf(
-                                            Color.Transparent,
-                                            bgColor.copy(alpha = 0.65f),
-                                            bgColor,
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(220.dp)
+                                    .align(Alignment.BottomCenter)
+                                    .background(
+                                        Brush.verticalGradient(
+                                            colors =
+                                                listOf(
+                                                    Color.Transparent,
+                                                    bgColor.copy(alpha = 0.65f),
+                                                    bgColor,
+                                                ),
                                         ),
                                     ),
-                                ),
                         )
                         Column(
-                            modifier = Modifier
-                                .align(Alignment.BottomStart)
-                                .padding(horizontal = spacing.lg, vertical = spacing.sm),
+                            modifier =
+                                Modifier
+                                    .align(Alignment.BottomStart)
+                                    .padding(horizontal = spacing.lg, vertical = spacing.sm),
                             verticalArrangement = Arrangement.spacedBy(spacing.xxs),
                         ) {
                             Text(
@@ -150,8 +153,9 @@ fun SpotlightScreen(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = listOfNotNull(album.artistName, album.releaseYear?.toString())
-                                    .joinToString(" · "),
+                                text =
+                                    listOfNotNull(album.artistName, album.releaseYear?.toString())
+                                        .joinToString(" · "),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
@@ -173,13 +177,15 @@ fun SpotlightScreen(
                             Button(
                                 onClick = { onListenClick(album) },
                                 shape = RoundedCornerShape(radius.pill),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.primary,
-                                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                                ),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(min = touch.primaryButtonHeight),
+                                colors =
+                                    ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                                    ),
+                                modifier =
+                                    Modifier
+                                        .weight(1f)
+                                        .heightIn(min = touch.primaryButtonHeight),
                             ) {
                                 Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                                 Spacer(modifier = Modifier.width(spacing.xxs))
@@ -268,18 +274,20 @@ fun SpotlightScreen(
                         ) {
                             items(rotationAlbums.take(8), key = { it.id }) { item ->
                                 Column(
-                                    modifier = Modifier
-                                        .width(120.dp)
-                                        .clickable { onOpenAlbum(item.id) },
+                                    modifier =
+                                        Modifier
+                                            .width(120.dp)
+                                            .clickable { onOpenAlbum(item.id) },
                                     verticalArrangement = Arrangement.spacedBy(spacing.xxs),
                                 ) {
                                     AlbumCoverImage(
                                         albumId = item.id,
                                         tags = item.tags,
                                         contentDescription = item.title,
-                                        modifier = Modifier
-                                            .size(120.dp)
-                                            .clip(RoundedCornerShape(radius.control)),
+                                        modifier =
+                                            Modifier
+                                                .size(120.dp)
+                                                .clip(RoundedCornerShape(radius.control)),
                                     )
                                     Text(
                                         text = item.title,

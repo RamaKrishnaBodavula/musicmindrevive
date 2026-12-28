@@ -67,17 +67,19 @@ fun ListDetailScreen(
     var renameInput by remember(userList?.name) { mutableStateOf(userList?.name.orEmpty()) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
-    val albumsInList = remember(albumIds, catalogAlbums) {
-        val byId = catalogAlbums.associateBy { it.id }
-        albumIds.mapNotNull { id -> byId[id] }
-    }
+    val albumsInList =
+        remember(albumIds, catalogAlbums) {
+            val byId = catalogAlbums.associateBy { it.id }
+            albumIds.mapNotNull { id -> byId[id] }
+        }
 
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = spacing.lg)
-            .padding(top = spacing.sm),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .padding(horizontal = spacing.lg)
+                .padding(top = spacing.sm),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -141,10 +143,11 @@ fun ListDetailScreen(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        val meta = listOfNotNull(
-            userList?.description?.takeIf { it.isNotBlank() },
-            if (albumIds.size == 1) "1 album" else "${albumIds.size} albums",
-        ).joinToString(" · ")
+        val meta =
+            listOfNotNull(
+                userList?.description?.takeIf { it.isNotBlank() },
+                if (albumIds.size == 1) "1 album" else "${albumIds.size} albums",
+            ).joinToString(" · ")
         if (meta.isNotBlank()) {
             Spacer(modifier = Modifier.height(spacing.xxs))
             Text(
@@ -158,9 +161,10 @@ fun ListDetailScreen(
 
         if (albumIds.isEmpty()) {
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = spacing.xxl),
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(top = spacing.xxl),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(spacing.xs),
             ) {
@@ -180,20 +184,22 @@ fun ListDetailScreen(
                 LazyColumn(modifier = Modifier.padding(horizontal = spacing.md)) {
                     items(albumsInList, key = { it.id }) { album ->
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = touch.listRowMin)
-                                .clickable { onAlbumClick(album.id) }
-                                .padding(vertical = spacing.sm),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = touch.listRowMin)
+                                    .clickable { onAlbumClick(album.id) }
+                                    .padding(vertical = spacing.sm),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             AlbumCoverImage(
                                 albumId = album.id,
                                 tags = album.tags,
                                 contentDescription = album.title,
-                                modifier = Modifier
-                                    .size(52.dp)
-                                    .clip(RoundedCornerShape(radius.control)),
+                                modifier =
+                                    Modifier
+                                        .size(52.dp)
+                                        .clip(RoundedCornerShape(radius.control)),
                             )
                             Spacer(modifier = Modifier.width(spacing.sm))
                             Column(modifier = Modifier.weight(1f)) {

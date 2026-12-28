@@ -43,7 +43,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -116,9 +115,10 @@ fun AlbumDetailScreen(
     }
 
     Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(bgColor),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .background(bgColor),
     ) {
         when {
             isLoading && album == null -> {
@@ -127,9 +127,10 @@ fun AlbumDetailScreen(
 
             errorMessage != null && album == null -> {
                 Column(
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(horizontal = spacing.xl),
+                    modifier =
+                        Modifier
+                            .align(Alignment.Center)
+                            .padding(horizontal = spacing.xl),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(spacing.sm),
                 ) {
@@ -158,16 +159,18 @@ fun AlbumDetailScreen(
                 val fallbackRes = localCoverResForAlbum(currentAlbum.id, currentAlbum.genres)
 
                 Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(bottom = spacing.xxl),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(bottom = spacing.xxl),
                 ) {
                     // Top blurred cover header + floating back button + crisp cover
                     Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(320.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .height(320.dp),
                     ) {
                         if (!currentAlbum.coverUrl.isNullOrBlank()) {
                             AsyncImage(
@@ -188,23 +191,26 @@ fun AlbumDetailScreen(
                         }
 
                         Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(
-                                    Brush.verticalGradient(
-                                        colors = listOf(
-                                            Color.Black.copy(alpha = 0.35f),
-                                            bgColor.copy(alpha = 0.72f),
-                                            bgColor,
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Brush.verticalGradient(
+                                            colors =
+                                                listOf(
+                                                    Color.Black.copy(alpha = 0.35f),
+                                                    bgColor.copy(alpha = 0.72f),
+                                                    bgColor,
+                                                ),
                                         ),
                                     ),
-                                ),
                         )
 
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = spacing.md, vertical = spacing.sm),
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = spacing.md, vertical = spacing.sm),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -239,9 +245,10 @@ fun AlbumDetailScreen(
                         }
 
                         Column(
-                            modifier = Modifier
-                                .align(Alignment.BottomStart)
-                                .padding(horizontal = spacing.lg, vertical = spacing.sm),
+                            modifier =
+                                Modifier
+                                    .align(Alignment.BottomStart)
+                                    .padding(horizontal = spacing.lg, vertical = spacing.sm),
                             verticalArrangement = Arrangement.spacedBy(spacing.xxs),
                         ) {
                             Text(
@@ -252,10 +259,11 @@ fun AlbumDetailScreen(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = listOfNotNull(
-                                    currentAlbum.artistName,
-                                    currentAlbum.releaseYear?.toString(),
-                                ).joinToString(" · "),
+                                text =
+                                    listOfNotNull(
+                                        currentAlbum.artistName,
+                                        currentAlbum.releaseYear?.toString(),
+                                    ).joinToString(" · "),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.clickable { onOpenArtist(currentAlbum.artistName) },
@@ -274,13 +282,15 @@ fun AlbumDetailScreen(
                             Button(
                                 onClick = { onSaveAlbum(currentAlbum.id) },
                                 shape = RoundedCornerShape(radius.pill),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = MaterialTheme.colorScheme.primary,
-                                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                                ),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(min = touch.primaryButtonHeight),
+                                colors =
+                                    ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.primary,
+                                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                                    ),
+                                modifier =
+                                    Modifier
+                                        .weight(1f)
+                                        .heightIn(min = touch.primaryButtonHeight),
                             ) {
                                 Icon(Icons.Rounded.BookmarkBorder, contentDescription = null)
                                 Spacer(modifier = Modifier.width(spacing.xs))
@@ -342,11 +352,12 @@ fun AlbumDetailScreen(
                                     Column(modifier = Modifier.padding(horizontal = spacing.md)) {
                                         currentAlbum.tracks.forEachIndexed { index, track ->
                                             Row(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .heightIn(min = touch.listRowMin)
-                                                    .clickable { openLyricsFor(track) }
-                                                    .padding(vertical = spacing.xs),
+                                                modifier =
+                                                    Modifier
+                                                        .fillMaxWidth()
+                                                        .heightIn(min = touch.listRowMin)
+                                                        .clickable { openLyricsFor(track) }
+                                                        .padding(vertical = spacing.xs),
                                                 verticalAlignment = Alignment.CenterVertically,
                                             ) {
                                                 Text(
@@ -393,9 +404,10 @@ fun AlbumDetailScreen(
                                     Column(modifier = Modifier.padding(horizontal = spacing.md)) {
                                         currentAlbum.credits.forEachIndexed { index, credit ->
                                             Row(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .padding(vertical = spacing.sm),
+                                                modifier =
+                                                    Modifier
+                                                        .fillMaxWidth()
+                                                        .padding(vertical = spacing.sm),
                                                 horizontalArrangement = Arrangement.SpaceBetween,
                                             ) {
                                                 Text(
@@ -435,14 +447,16 @@ fun AlbumDetailScreen(
         // Full-screen Lyrics Overlay powered by LRCLIB + Room cache
         activeLyricsTrack?.let { track ->
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(bgColor.copy(alpha = 0.96f)),
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .background(bgColor.copy(alpha = 0.96f)),
             ) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = spacing.lg, vertical = spacing.md),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = spacing.lg, vertical = spacing.md),
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -475,9 +489,10 @@ fun AlbumDetailScreen(
                     Spacer(modifier = Modifier.height(spacing.lg))
 
                     Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
                     ) {
                         when {
                             lyricsLoading -> {
@@ -494,14 +509,16 @@ fun AlbumDetailScreen(
                             }
 
                             else -> {
-                                val text = lyricsData?.plainLyrics
-                                    ?.takeIf { it.isNotBlank() }
-                                    ?: lyricsData?.syncedLyrics
-                                    ?: "No lyrics found for this track."
+                                val text =
+                                    lyricsData?.plainLyrics
+                                        ?.takeIf { it.isNotBlank() }
+                                        ?: lyricsData?.syncedLyrics
+                                        ?: "No lyrics found for this track."
                                 Column(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .verticalScroll(rememberScrollState()),
+                                    modifier =
+                                        Modifier
+                                            .fillMaxSize()
+                                            .verticalScroll(rememberScrollState()),
                                 ) {
                                     Text(
                                         text = text,

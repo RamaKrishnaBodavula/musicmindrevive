@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.map
 class UserListRepositoryImpl(
     private val userListDao: UserListDao,
 ) : UserListRepository {
-
     override fun observeLists(): Flow<List<UserList>> =
         userListDao.observeListsWithCount().map { list ->
             list.map {
@@ -27,8 +26,7 @@ class UserListRepositoryImpl(
             }
         }
 
-    override fun observeAlbumIdsInList(listId: Long): Flow<List<String>> =
-        userListDao.observeAlbumIdsInList(listId)
+    override fun observeAlbumIdsInList(listId: Long): Flow<List<String>> = userListDao.observeAlbumIdsInList(listId)
 
     override suspend fun ensureDefaultSavedList(): UserList {
         val existing = userListDao.getDefaultList()
@@ -44,15 +42,16 @@ class UserListRepositoryImpl(
             )
         }
         val now = System.currentTimeMillis()
-        val id = userListDao.insertList(
-            UserListEntity(
-                name = "Saved",
-                description = "Albums you want to keep close.",
-                isDefault = true,
-                createdAt = now,
-                updatedAt = now,
-            ),
-        )
+        val id =
+            userListDao.insertList(
+                UserListEntity(
+                    name = "Saved",
+                    description = "Albums you want to keep close.",
+                    isDefault = true,
+                    createdAt = now,
+                    updatedAt = now,
+                ),
+            )
         return UserList(
             id = id,
             name = "Saved",
@@ -64,7 +63,10 @@ class UserListRepositoryImpl(
         )
     }
 
-    override suspend fun createList(name: String, description: String): Long {
+    override suspend fun createList(
+        name: String,
+        description: String,
+    ): Long {
         val now = System.currentTimeMillis()
         return userListDao.insertList(
             UserListEntity(
@@ -77,7 +79,10 @@ class UserListRepositoryImpl(
         )
     }
 
-    override suspend fun renameList(listId: Long, newName: String) {
+    override suspend fun renameList(
+        listId: Long,
+        newName: String,
+    ) {
         userListDao.renameList(listId, newName.trim(), System.currentTimeMillis())
     }
 
@@ -85,7 +90,11 @@ class UserListRepositoryImpl(
         userListDao.deleteCustomList(listId)
     }
 
-    override suspend fun addAlbumToList(listId: Long, albumId: String, personalNote: String?) {
+    override suspend fun addAlbumToList(
+        listId: Long,
+        albumId: String,
+        personalNote: String?,
+    ) {
         val nextPosition = userListDao.countItemsInList(listId)
         userListDao.upsertItem(
             UserListItemEntity(
@@ -98,7 +107,10 @@ class UserListRepositoryImpl(
         )
     }
 
-    override suspend fun removeAlbumFromList(listId: Long, albumId: String) {
+    override suspend fun removeAlbumFromList(
+        listId: Long,
+        albumId: String,
+    ) {
         userListDao.removeItem(listId, albumId)
     }
 }

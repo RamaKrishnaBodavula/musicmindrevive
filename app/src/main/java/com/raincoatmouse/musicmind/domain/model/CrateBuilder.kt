@@ -8,13 +8,14 @@ enum class EraFilter(val label: String) {
     TWENTY_TENS_PLUS("2010+"),
     ;
 
-    fun matches(year: Int): Boolean = when (this) {
-        ANY -> true
-        PRE_1980 -> year < 1980
-        EIGHTIES_NINETIES -> year in 1980..1999
-        TWO_THOUSANDS -> year in 2000..2009
-        TWENTY_TENS_PLUS -> year >= 2010
-    }
+    fun matches(year: Int): Boolean =
+        when (this) {
+            ANY -> true
+            PRE_1980 -> year < 1980
+            EIGHTIES_NINETIES -> year in 1980..1999
+            TWO_THOUSANDS -> year in 2000..2009
+            TWENTY_TENS_PLUS -> year >= 2010
+        }
 }
 
 /**
@@ -22,8 +23,10 @@ enum class EraFilter(val label: String) {
  * matching the listener's chosen mood tag, era, and target crate size.
  */
 object CrateBuilder {
-
-    fun availableTags(catalog: List<SeedAlbum>, maxTags: Int = 10): List<String> =
+    fun availableTags(
+        catalog: List<SeedAlbum>,
+        maxTags: Int = 10,
+    ): List<String> =
         catalog
             .flatMap { it.tags }
             .groupingBy { it.lowercase() }
@@ -37,11 +40,12 @@ object CrateBuilder {
         catalog: List<SeedAlbum>,
         tag: String?,
         era: EraFilter,
-    ): List<SeedAlbum> = catalog.filter { album ->
-        val eraOk = era.matches(album.year)
-        val tagOk = tag.isNullOrBlank() || album.tags.any { it.equals(tag, ignoreCase = true) }
-        eraOk && tagOk
-    }
+    ): List<SeedAlbum> =
+        catalog.filter { album ->
+            val eraOk = era.matches(album.year)
+            val tagOk = tag.isNullOrBlank() || album.tags.any { it.equals(tag, ignoreCase = true) }
+            eraOk && tagOk
+        }
 
     fun buildCrate(
         catalog: List<SeedAlbum>,
@@ -54,9 +58,13 @@ object CrateBuilder {
         return matches.shuffled()
     }
 
-    fun suggestName(tag: String?, era: EraFilter): String {
-        val tagPart = tag?.replace("-", " ")
-            ?.replaceFirstChar { it.uppercase() }
+    fun suggestName(
+        tag: String?,
+        era: EraFilter,
+    ): String {
+        val tagPart =
+            tag?.replace("-", " ")
+                ?.replaceFirstChar { it.uppercase() }
         val eraPart = if (era == EraFilter.ANY) null else era.label
         return listOfNotNull(tagPart, eraPart)
             .joinToString(" · ")

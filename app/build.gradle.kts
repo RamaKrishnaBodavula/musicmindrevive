@@ -24,7 +24,8 @@ android {
         buildConfigField(
             "String",
             "SEED_CATALOG_URL",
-            "\"https://raw.githubusercontent.com/RamaKrishnaBodavula/musicmindrevive/main/app/src/main/assets/seed_albums.json\"",
+            "\"https://raw.githubusercontent.com/RamaKrishnaBodavula/" +
+                "musicmindrevive/main/app/src/main/assets/seed_albums.json\"",
         )
         buildConfigField(
             "String",

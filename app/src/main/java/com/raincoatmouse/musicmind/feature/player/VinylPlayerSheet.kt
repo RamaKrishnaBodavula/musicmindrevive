@@ -84,23 +84,26 @@ fun FloatingMiniPlayer(
     val touch = MusicMindTheme.touch
     val track = state.currentTrack
 
-    val artBitmap = remember(track?.embeddedArtworkBytes) {
-        track?.embeddedArtworkBytes?.let { bytes ->
-            runCatching { BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap() }.getOrNull()
+    val artBitmap =
+        remember(track?.embeddedArtworkBytes) {
+            track?.embeddedArtworkBytes?.let { bytes ->
+                runCatching { BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap() }.getOrNull()
+            }
         }
-    }
 
     GlassPanel(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = spacing.sm, vertical = spacing.xs)
-            .clickable { if (track != null) onExpand() else onPickFile() },
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .padding(horizontal = spacing.sm, vertical = spacing.xs)
+                .clickable { if (track != null) onExpand() else onPickFile() },
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = touch.listRowMin)
-                .padding(horizontal = spacing.sm, vertical = spacing.xs),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = touch.listRowMin)
+                    .padding(horizontal = spacing.sm, vertical = spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (artBitmap != null) {
@@ -108,16 +111,18 @@ fun FloatingMiniPlayer(
                     bitmap = artBitmap,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(10.dp)),
+                    modifier =
+                        Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(10.dp)),
                 )
             } else {
                 Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                    modifier =
+                        Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -152,16 +157,18 @@ fun FloatingMiniPlayer(
                 modifier = Modifier.size(touch.min),
             ) {
                 Icon(
-                    imageVector = when {
-                        track == null -> Icons.Rounded.FolderOpen
-                        state.isPlaying -> Icons.Rounded.Pause
-                        else -> Icons.Rounded.PlayArrow
-                    },
-                    contentDescription = when {
-                        track == null -> "Load local audio file"
-                        state.isPlaying -> "Pause"
-                        else -> "Play"
-                    },
+                    imageVector =
+                        when {
+                            track == null -> Icons.Rounded.FolderOpen
+                            state.isPlaying -> Icons.Rounded.Pause
+                            else -> Icons.Rounded.PlayArrow
+                        },
+                    contentDescription =
+                        when {
+                            track == null -> "Load local audio file"
+                            state.isPlaying -> "Pause"
+                            else -> "Play"
+                        },
                     tint = MaterialTheme.colorScheme.onSurface,
                 )
             }
@@ -191,20 +198,22 @@ fun VinylPlayerOverlay(
     val bgColor = MaterialTheme.colorScheme.background
     val track = state.currentTrack
 
-    val artBitmap = remember(track?.embeddedArtworkBytes) {
-        track?.embeddedArtworkBytes?.let { bytes ->
-            runCatching { BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap() }.getOrNull()
+    val artBitmap =
+        remember(track?.embeddedArtworkBytes) {
+            track?.embeddedArtworkBytes?.let { bytes ->
+                runCatching { BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap() }.getOrNull()
+            }
         }
-    }
 
     val infiniteTransition = rememberInfiniteTransition(label = "vinyl_spin")
     val spinAngle by infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 10_000, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
+        animationSpec =
+            infiniteRepeatable(
+                animation = tween(durationMillis = 10_000, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
         label = "disc_rotation",
     )
     val effectiveAngle = if (state.isPlaying) spinAngle else 0f
@@ -216,9 +225,10 @@ fun VinylPlayerOverlay(
     )
 
     Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(bgColor),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .background(bgColor),
     ) {
         // Atmospheric blurred artwork wash
         if (atmosphericBlurEnabled) {
@@ -227,43 +237,48 @@ fun VinylPlayerOverlay(
                     bitmap = artBitmap,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .blur(48.dp)
-                        .alpha(0.42f),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .blur(48.dp)
+                            .alpha(0.42f),
                 )
             } else {
                 Image(
                     painter = painterResource(id = R.drawable.cover_midnight_jazz),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .blur(48.dp)
-                        .alpha(0.32f),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .blur(48.dp)
+                            .alpha(0.32f),
                 )
             }
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                bgColor.copy(alpha = 0.25f),
-                                bgColor.copy(alpha = 0.72f),
-                                bgColor.copy(alpha = 0.94f),
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                colors =
+                                    listOf(
+                                        bgColor.copy(alpha = 0.25f),
+                                        bgColor.copy(alpha = 0.72f),
+                                        bgColor.copy(alpha = 0.94f),
+                                    ),
                             ),
                         ),
-                    ),
             )
         }
 
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .padding(horizontal = spacing.lg, vertical = spacing.md),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
+                    .padding(horizontal = spacing.lg, vertical = spacing.md),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
             // Top bar
@@ -317,15 +332,17 @@ fun VinylPlayerOverlay(
 
             // Center Turntable
             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(290.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(290.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
-                    modifier = Modifier
-                        .size(252.dp)
-                        .graphicsLayer { rotationZ = effectiveAngle },
+                    modifier =
+                        Modifier
+                            .size(252.dp)
+                            .graphicsLayer { rotationZ = effectiveAngle },
                     contentAlignment = Alignment.Center,
                 ) {
                     Canvas(modifier = Modifier.fillMaxSize()) {
@@ -334,16 +351,18 @@ fun VinylPlayerOverlay(
 
                         // Matte black vinyl platter
                         drawCircle(
-                            brush = Brush.sweepGradient(
-                                colors = listOf(
-                                    Color(0xFF0A0A0D),
-                                    Color(0xFF202026),
-                                    Color(0xFF0C0C0F),
-                                    Color(0xFF1A1A20),
-                                    Color(0xFF0A0A0D),
+                            brush =
+                                Brush.sweepGradient(
+                                    colors =
+                                        listOf(
+                                            Color(0xFF0A0A0D),
+                                            Color(0xFF202026),
+                                            Color(0xFF0C0C0F),
+                                            Color(0xFF1A1A20),
+                                            Color(0xFF0A0A0D),
+                                        ),
+                                    center = center,
                                 ),
-                                center = center,
-                            ),
                             radius = maxR,
                             center = center,
                         )
@@ -375,40 +394,44 @@ fun VinylPlayerOverlay(
                             bitmap = artBitmap,
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(92.dp)
-                                .clip(CircleShape),
+                            modifier =
+                                Modifier
+                                    .size(92.dp)
+                                    .clip(CircleShape),
                         )
                     } else {
                         Image(
                             painter = painterResource(id = R.drawable.cover_midnight_jazz),
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(92.dp)
-                                .clip(CircleShape),
+                            modifier =
+                                Modifier
+                                    .size(92.dp)
+                                    .clip(CircleShape),
                         )
                     }
 
                     // Spindle hole
                     Box(
-                        modifier = Modifier
-                            .size(12.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFFE5E5EA)),
+                        modifier =
+                            Modifier
+                                .size(12.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFFE5E5EA)),
                     )
                 }
 
                 // Brushed-silver minimalist tonearm
                 Canvas(
-                    modifier = Modifier
-                        .size(width = 120.dp, height = 240.dp)
-                        .align(Alignment.TopEnd)
-                        .padding(end = spacing.sm)
-                        .graphicsLayer {
-                            rotationZ = tonearmAngle
-                            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.75f, 0.08f)
-                        },
+                    modifier =
+                        Modifier
+                            .size(width = 120.dp, height = 240.dp)
+                            .align(Alignment.TopEnd)
+                            .padding(end = spacing.sm)
+                            .graphicsLayer {
+                                rotationZ = tonearmAngle
+                                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.75f, 0.08f)
+                            },
                 ) {
                     val pivot = Offset(size.width * 0.75f, size.height * 0.08f)
                     val head = Offset(size.width * 0.42f, size.height * 0.74f)
@@ -444,11 +467,12 @@ fun VinylPlayerOverlay(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = if (track != null) {
-                            "${track.artist} · ${track.album}"
-                        } else {
-                            "Load an MP3, FLAC, or M4A file from your device"
-                        },
+                        text =
+                            if (track != null) {
+                                "${track.artist} · ${track.album}"
+                            } else {
+                                "Load an MP3, FLAC, or M4A file from your device"
+                            },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
@@ -472,11 +496,12 @@ fun VinylPlayerOverlay(
                                 onSeekTo((fraction * state.durationMs).toLong())
                             }
                         },
-                        colors = SliderDefaults.colors(
-                            thumbColor = MaterialTheme.colorScheme.onBackground,
-                            activeTrackColor = MaterialTheme.colorScheme.onBackground,
-                            inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
-                        ),
+                        colors =
+                            SliderDefaults.colors(
+                                thumbColor = MaterialTheme.colorScheme.onBackground,
+                                activeTrackColor = MaterialTheme.colorScheme.onBackground,
+                                inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+                            ),
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -520,11 +545,12 @@ fun VinylPlayerOverlay(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                imageVector = when {
-                                    track == null -> Icons.Rounded.FolderOpen
-                                    state.isPlaying -> Icons.Rounded.Pause
-                                    else -> Icons.Rounded.PlayArrow
-                                },
+                                imageVector =
+                                    when {
+                                        track == null -> Icons.Rounded.FolderOpen
+                                        state.isPlaying -> Icons.Rounded.Pause
+                                        else -> Icons.Rounded.PlayArrow
+                                    },
                                 contentDescription = if (state.isPlaying) "Pause" else "Play",
                                 tint = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.size(32.dp),
@@ -569,11 +595,12 @@ fun VinylPlayerOverlay(
                     Surface(
                         onClick = { onToggleCrackle(!crackleEnabled) },
                         shape = RoundedCornerShape(radius.pill),
-                        color = if (crackleEnabled) {
-                            MaterialTheme.colorScheme.primaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)
-                        },
+                        color =
+                            if (crackleEnabled) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)
+                            },
                         modifier = Modifier.heightIn(min = touch.min),
                     ) {
                         Box(
@@ -583,11 +610,12 @@ fun VinylPlayerOverlay(
                             Text(
                                 text = if (crackleEnabled) "Crackle On" else "Crackle Off",
                                 style = MaterialTheme.typography.labelLarge,
-                                color = if (crackleEnabled) {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
+                                color =
+                                    if (crackleEnabled) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
                             )
                         }
                     }

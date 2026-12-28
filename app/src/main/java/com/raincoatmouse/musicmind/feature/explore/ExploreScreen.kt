@@ -1,6 +1,5 @@
 package com.raincoatmouse.musicmind.feature.explore
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,8 +37,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.raincoatmouse.musicmind.domain.model.SeedAlbum
 import com.raincoatmouse.musicmind.ui.components.AlbumCoverImage
@@ -56,24 +53,26 @@ fun ExploreScreen(
     val touch = MusicMindTheme.touch
 
     var query by remember { mutableStateOf("") }
-    val filtered = remember(query, albums) {
-        if (query.isBlank()) {
-            albums
-        } else {
-            val q = query.trim().lowercase()
-            albums.filter { album ->
-                album.title.lowercase().contains(q) ||
-                    album.artist.lowercase().contains(q) ||
-                    album.tags.any { it.lowercase().contains(q) }
+    val filtered =
+        remember(query, albums) {
+            if (query.isBlank()) {
+                albums
+            } else {
+                val q = query.trim().lowercase()
+                albums.filter { album ->
+                    album.title.lowercase().contains(q) ||
+                        album.artist.lowercase().contains(q) ||
+                        album.tags.any { it.lowercase().contains(q) }
+                }
             }
         }
-    }
 
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = spacing.lg)
-            .padding(top = spacing.lg),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .padding(horizontal = spacing.lg)
+                .padding(top = spacing.lg),
     ) {
         Text(
             text = "Explore",
@@ -98,17 +97,19 @@ fun ExploreScreen(
             },
             singleLine = true,
             shape = RoundedCornerShape(radius.card),
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = touch.listRowMin),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = touch.listRowMin),
         )
         Spacer(modifier = Modifier.height(spacing.md))
 
         if (filtered.isEmpty()) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = spacing.xxl),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = spacing.xxl),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(spacing.xs),
             ) {
@@ -142,10 +143,11 @@ fun ExploreScreen(
             ) {
                 items(filtered, key = { it.id }) { album ->
                     Box(
-                        modifier = Modifier
-                            .aspectRatio(1f)
-                            .clip(RoundedCornerShape(radius.coverHero))
-                            .clickable { onAlbumClick(album.id) },
+                        modifier =
+                            Modifier
+                                .aspectRatio(1f)
+                                .clip(RoundedCornerShape(radius.coverHero))
+                                .clickable { onAlbumClick(album.id) },
                     ) {
                         AlbumCoverImage(
                             albumId = album.id,
@@ -154,22 +156,25 @@ fun ExploreScreen(
                             modifier = Modifier.fillMaxSize(),
                         )
                         Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(
-                                    Brush.verticalGradient(
-                                        colors = listOf(
-                                            Color.Transparent,
-                                            Color.Black.copy(alpha = 0.78f),
+                            modifier =
+                                Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Brush.verticalGradient(
+                                            colors =
+                                                listOf(
+                                                    Color.Transparent,
+                                                    Color.Black.copy(alpha = 0.78f),
+                                                ),
+                                            startY = 120f,
                                         ),
-                                        startY = 120f,
                                     ),
-                                ),
                         )
                         Column(
-                            modifier = Modifier
-                                .align(Alignment.BottomStart)
-                                .padding(spacing.sm),
+                            modifier =
+                                Modifier
+                                    .align(Alignment.BottomStart)
+                                    .padding(spacing.sm),
                         ) {
                             Text(
                                 text = album.title,

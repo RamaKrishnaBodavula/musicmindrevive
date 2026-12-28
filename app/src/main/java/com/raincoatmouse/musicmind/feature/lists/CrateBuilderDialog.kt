@@ -43,12 +43,14 @@ fun CrateBuilderDialog(
     var selectedSize by remember { mutableIntStateOf(8) }
     var customName by remember { mutableStateOf("") }
 
-    val matches = remember(catalog, selectedTag, selectedEra) {
-        CrateBuilder.matchingAlbums(catalog, selectedTag, selectedEra)
-    }
-    val suggestedName = remember(selectedTag, selectedEra) {
-        CrateBuilder.suggestName(selectedTag, selectedEra)
-    }
+    val matches =
+        remember(catalog, selectedTag, selectedEra) {
+            CrateBuilder.matchingAlbums(catalog, selectedTag, selectedEra)
+        }
+    val suggestedName =
+        remember(selectedTag, selectedEra) {
+            CrateBuilder.suggestName(selectedTag, selectedEra)
+        }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -62,9 +64,10 @@ fun CrateBuilderDialog(
         },
         text = {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(spacing.md),
             ) {
                 Text(
@@ -137,17 +140,19 @@ fun CrateBuilderDialog(
                 )
 
                 Text(
-                    text = if (matches.isEmpty()) {
-                        "No albums match that combination — try broadening your choices."
-                    } else {
-                        "${matches.size} matching ${if (matches.size == 1) "record" else "records"} available."
-                    },
+                    text =
+                        if (matches.isEmpty()) {
+                            "No albums match that combination — try broadening your choices."
+                        } else {
+                            "${matches.size} matching ${if (matches.size == 1) "record" else "records"} available."
+                        },
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (matches.isEmpty()) {
-                        MaterialTheme.colorScheme.error
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
+                    color =
+                        if (matches.isEmpty()) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                 )
             }
         },

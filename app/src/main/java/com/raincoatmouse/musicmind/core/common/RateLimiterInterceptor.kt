@@ -22,10 +22,11 @@ class RateLimiterInterceptor(
             lastRequestTimestampMs = System.currentTimeMillis()
         }
 
-        val request = chain.request()
-            .newBuilder()
-            .header("User-Agent", userAgent)
-            .build()
+        val request =
+            chain.request()
+                .newBuilder()
+                .header("User-Agent", userAgent)
+                .build()
         return chain.proceed(request)
     }
 }

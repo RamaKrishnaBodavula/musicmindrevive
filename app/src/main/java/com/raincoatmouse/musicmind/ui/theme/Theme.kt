@@ -9,41 +9,43 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import com.raincoatmouse.musicmind.domain.model.ThemeMode
 
-private val ObsidianDarkColorScheme = darkColorScheme(
-    primary = ObsidianPrimary,
-    onPrimary = ObsidianOnPrimary,
-    primaryContainer = ObsidianPrimaryContainer,
-    onPrimaryContainer = ObsidianOnPrimaryContainer,
-    secondary = ObsidianOnSurfaceVariant,
-    background = ObsidianBackground,
-    onBackground = ObsidianOnBackground,
-    surface = ObsidianSurface,
-    onSurface = ObsidianOnSurface,
-    surfaceVariant = ObsidianSurfaceVariant,
-    onSurfaceVariant = ObsidianOnSurfaceVariant,
-    outline = ObsidianOutline,
-    outlineVariant = ObsidianOutlineVariant,
-    error = ObsidianError,
-    onError = ObsidianOnError,
-)
+private val ObsidianDarkColorScheme =
+    darkColorScheme(
+        primary = ObsidianPrimary,
+        onPrimary = ObsidianOnPrimary,
+        primaryContainer = ObsidianPrimaryContainer,
+        onPrimaryContainer = ObsidianOnPrimaryContainer,
+        secondary = ObsidianOnSurfaceVariant,
+        background = ObsidianBackground,
+        onBackground = ObsidianOnBackground,
+        surface = ObsidianSurface,
+        onSurface = ObsidianOnSurface,
+        surfaceVariant = ObsidianSurfaceVariant,
+        onSurfaceVariant = ObsidianOnSurfaceVariant,
+        outline = ObsidianOutline,
+        outlineVariant = ObsidianOutlineVariant,
+        error = ObsidianError,
+        onError = ObsidianOnError,
+    )
 
-private val GalleryLightColorScheme = lightColorScheme(
-    primary = GalleryPrimary,
-    onPrimary = GalleryOnPrimary,
-    primaryContainer = GalleryPrimaryContainer,
-    onPrimaryContainer = GalleryOnPrimaryContainer,
-    secondary = GalleryOnSurfaceVariant,
-    background = GalleryBackground,
-    onBackground = GalleryOnBackground,
-    surface = GallerySurface,
-    onSurface = GalleryOnSurface,
-    surfaceVariant = GallerySurfaceVariant,
-    onSurfaceVariant = GalleryOnSurfaceVariant,
-    outline = GalleryOutline,
-    outlineVariant = GalleryOutlineVariant,
-    error = GalleryError,
-    onError = GalleryOnError,
-)
+private val GalleryLightColorScheme =
+    lightColorScheme(
+        primary = GalleryPrimary,
+        onPrimary = GalleryOnPrimary,
+        primaryContainer = GalleryPrimaryContainer,
+        onPrimaryContainer = GalleryOnPrimaryContainer,
+        secondary = GalleryOnSurfaceVariant,
+        background = GalleryBackground,
+        onBackground = GalleryOnBackground,
+        surface = GallerySurface,
+        onSurface = GalleryOnSurface,
+        surfaceVariant = GallerySurfaceVariant,
+        onSurfaceVariant = GalleryOnSurfaceVariant,
+        outline = GalleryOutline,
+        outlineVariant = GalleryOutlineVariant,
+        error = GalleryError,
+        onError = GalleryOnError,
+    )
 
 object MusicMindTheme {
     val spacing: MusicMindSpacing
@@ -67,11 +69,12 @@ fun MusicMindTheme(
     themeMode: ThemeMode = ThemeMode.DARK_VINYL,
     content: @Composable () -> Unit,
 ) {
-    val useDark = when (themeMode) {
-        ThemeMode.SYSTEM -> isSystemInDarkTheme()
-        ThemeMode.DARK_VINYL -> true
-        ThemeMode.LIGHT_EDITORIAL -> false
-    }
+    val useDark =
+        when (themeMode) {
+            ThemeMode.SYSTEM -> isSystemInDarkTheme()
+            ThemeMode.DARK_VINYL -> true
+            ThemeMode.LIGHT_EDITORIAL -> false
+        }
 
     CompositionLocalProvider(
         LocalMusicMindSpacing provides MusicMindSpacing(),

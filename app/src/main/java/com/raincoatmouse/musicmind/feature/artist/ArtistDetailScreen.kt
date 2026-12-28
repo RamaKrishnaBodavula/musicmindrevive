@@ -54,40 +54,46 @@ fun ArtistDetailScreen(
     val radius = MusicMindTheme.radius
     val touch = MusicMindTheme.touch
 
-    val artistAlbums = remember(artistName, catalogAlbums) {
-        catalogAlbums.filter { it.artist.equals(artistName, ignoreCase = true) }
-    }
-    val artistTags = remember(artistAlbums) {
-        artistAlbums.flatMap { it.tags }.distinct()
-    }
-    val relatedAlbums = remember(artistName, artistTags, catalogAlbums) {
-        if (artistTags.isEmpty()) {
-            emptyList()
-        } else {
-            catalogAlbums
-                .filterNot { it.artist.equals(artistName, ignoreCase = true) }
-                .filter { candidate -> candidate.tags.any { it in artistTags } }
-                .take(4)
+    val artistAlbums =
+        remember(artistName, catalogAlbums) {
+            catalogAlbums.filter { it.artist.equals(artistName, ignoreCase = true) }
         }
-    }
-    val leadStory = artistAlbums.firstOrNull { !it.story.isNullOrBlank() }?.story
-        ?: artistAlbums.firstOrNull { !it.curatorNote.isNullOrBlank() }?.curatorNote
+    val artistTags =
+        remember(artistAlbums) {
+            artistAlbums.flatMap { it.tags }.distinct()
+        }
+    val relatedAlbums =
+        remember(artistName, artistTags, catalogAlbums) {
+            if (artistTags.isEmpty()) {
+                emptyList()
+            } else {
+                catalogAlbums
+                    .filterNot { it.artist.equals(artistName, ignoreCase = true) }
+                    .filter { candidate -> candidate.tags.any { it in artistTags } }
+                    .take(4)
+            }
+        }
+    val leadStory =
+        artistAlbums.firstOrNull { !it.story.isNullOrBlank() }?.story
+            ?: artistAlbums.firstOrNull { !it.curatorNote.isNullOrBlank() }?.curatorNote
     val recordedAt = artistAlbums.firstOrNull { !it.recordedAt.isNullOrBlank() }?.recordedAt
-    val era = artistAlbums.map { it.year }.sorted().let { years ->
-        when {
-            years.isEmpty() -> null
-            years.size == 1 -> years.first().toString()
-            else -> "${years.first()}–${years.last()}"
+    val era =
+        artistAlbums.map { it.year }.sorted().let { years ->
+            when {
+                years.isEmpty() -> null
+                years.size == 1 -> years.first().toString()
+                else -> "${years.first()}–${years.last()}"
+            }
         }
-    }
 
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = spacing.lg)
-            .padding(top = spacing.sm, bottom = spacing.xxl),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = spacing.lg)
+                .padding(top = spacing.sm, bottom = spacing.xxl),
         verticalArrangement = Arrangement.spacedBy(spacing.lg),
     ) {
         Surface(
@@ -111,11 +117,12 @@ fun ArtistDetailScreen(
                 style = MaterialTheme.typography.displaySmall,
                 color = MaterialTheme.colorScheme.onBackground,
             )
-            val subtitle = listOfNotNull(
-                era,
-                recordedAt?.substringAfterLast("·")?.trim()?.takeIf { it.isNotBlank() && it != era },
-                artistAlbums.size.takeIf { it > 0 }?.let { if (it == 1) "1 curated record" else "$it curated records" },
-            ).joinToString(" · ")
+            val subtitle =
+                listOfNotNull(
+                    era,
+                    recordedAt?.substringAfterLast("·")?.trim()?.takeIf { it.isNotBlank() && it != era },
+                    artistAlbums.size.takeIf { it > 0 }?.let { if (it == 1) "1 curated record" else "$it curated records" },
+                ).joinToString(" · ")
             if (subtitle.isNotBlank()) {
                 Text(
                     text = subtitle,
@@ -214,20 +221,22 @@ private fun ArtistAlbumRow(
     val touch = MusicMindTheme.touch
 
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = touch.listRowMin)
-            .clickable(onClick = onClick)
-            .padding(vertical = spacing.sm),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = touch.listRowMin)
+                .clickable(onClick = onClick)
+                .padding(vertical = spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AlbumCoverImage(
             albumId = album.id,
             tags = album.tags,
             contentDescription = album.title,
-            modifier = Modifier
-                .size(52.dp)
-                .clip(RoundedCornerShape(radius.control)),
+            modifier =
+                Modifier
+                    .size(52.dp)
+                    .clip(RoundedCornerShape(radius.control)),
         )
         Spacer(modifier = Modifier.width(spacing.sm))
         Column(modifier = Modifier.weight(1f)) {
