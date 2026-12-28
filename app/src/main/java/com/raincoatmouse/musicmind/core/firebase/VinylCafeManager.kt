@@ -133,9 +133,15 @@ class VinylCafeManager(
     private var activeListener: ValueEventListener? = null
     private var activeUid: String = ""
     private var activeDisplayName: String = "Guest"
+    private var latestLocalTrack: LocalTrack? = null
     private var lastHandledPlaybackTs: Long = 0L
     private var lastSeenMessageCount: Int = 0
     private var isChatOpen: Boolean = false
+
+    private fun isLocallyMatched(playback: CafePlayback?): Boolean {
+        val local = latestLocalTrack ?: return false
+        return VinylCafeHelpers.tracksMatch(local.title, local.artist, local.durationMs, playback)
+    }
 
     fun setChatOpen(open: Boolean) {
         isChatOpen = open
@@ -169,6 +175,7 @@ class VinylCafeManager(
         val cleanName = displayName.trim().ifBlank { "Guest" }.take(24)
         activeUid = uid
         activeDisplayName = cleanName
+        latestLocalTrack = currentTrack
         val now = System.currentTimeMillis()
         lastHandledPlaybackTs = now
 
@@ -265,6 +272,7 @@ class VinylCafeManager(
         val cleanName = displayName.trim().ifBlank { "Guest" }.take(24)
         activeUid = uid
         activeDisplayName = cleanName
+        latestLocalTrack = currentTrack
         _roomState.update { it.copy(isBusy = true, errorMessage = null) }
 
         val roomRef = db.getReference("rooms").child(code)
@@ -308,26 +316,27 @@ class VinylCafeManager(
     fun leaveRoom() {
         val ref = activeRoomRef
         val listener = activeListener
-        if (ref != null && listener != null) {
-            ref.removeEventListener(listener)
-        }
-        if (ref != null && activeUid.isNotBlank()) {
-            ref.child("members").child(activeUid).removeValue()
-        }
+        val uidToRemove = activeUid
         activeRoomRef = null
         activeListener = null
+        latestLocalTrack = null
         lastHandledPlaybackTs = 0L
         lastSeenMessageCount = 0
         isChatOpen = false
+        if (ref != null && listener != null) {
+            ref.removeEventListener(listener)
+        }
+        if (ref != null && uidToRemove.isNotBlank()) {
+            ref.child("members").child(uidToRemove).removeValue()
+        }
         _roomState.value = CafeRoomState(isConfigured = isConfigured)
     }
 
     fun updateLocalTrack(track: LocalTrack?) {
+        latestLocalTrack = track
         val ref = activeRoomRef ?: return
         if (activeUid.isBlank()) return
-        val matched =
-            track != null &&
-                VinylCafeHelpers.tracksMatch(track.title, track.artist, track.durationMs, _roomState.value.playback)
+        val matched = isLocallyMatched(_roomState.value.playback)
         ref.child("members").child(activeUid).child("matched").setValue(matched)
     }
 
@@ -338,13 +347,20 @@ class VinylCafeManager(
     ) {
         val ref = activeRoomRef ?: return
         if (activeUid.isBlank()) return
+        if (track != null) {
+            latestLocalTrack = track
+        }
+        val roomPlayback = _roomState.value.playback
+        // Strictly ignore controls from listeners who aren't matched to the room's active song
+        if (!isLocallyMatched(roomPlayback)) return
+
         val now = System.currentTimeMillis()
         lastHandledPlaybackTs = now
         val payload =
             mapOf(
-                "trackTitle" to (track?.title ?: _roomState.value.playback?.trackTitle.orEmpty()),
-                "trackArtist" to (track?.artist ?: _roomState.value.playback?.trackArtist.orEmpty()),
-                "durationMs" to (track?.durationMs ?: _roomState.value.playback?.durationMs ?: 0L),
+                "trackTitle" to roomPlayback?.trackTitle.orEmpty(),
+                "trackArtist" to roomPlayback?.trackArtist.orEmpty(),
+                "durationMs" to (roomPlayback?.durationMs ?: 0L),
                 "isPlaying" to isPlaying,
                 "positionMs" to positionMs.coerceAtLeast(0L),
                 "updatedAt" to now,
@@ -393,7 +409,7 @@ class VinylCafeManager(
         val listener =
             object : ValueEventListener {
                 override fun onDataChange(snapshot: DataSnapshot) {
-                    if (!snapshot.exists()) return
+                    if (!snapshot.exists() || activeRoomRef == null) return
                     val roomName = snapshot.child("meta/name").getValue(String::class.java).orEmpty().ifBlank { fallbackName }
                     val playback = parsePlayback(snapshot.child("playback"))
 
@@ -407,6 +423,20 @@ class VinylCafeManager(
                                 joinedAt = m.child("joinedAt").getValue(Long::class.java) ?: 0L,
                             )
                         }.sortedBy { it.joinedAt }
+
+                    // Re-register automatically if onDisconnect removed us while backgrounded
+                    val amMatched = isLocallyMatched(playback)
+                    if (activeUid.isNotBlank() && members.none { it.uid == activeUid }) {
+                        val memberRef = roomRef.child("members").child(activeUid)
+                        memberRef.setValue(
+                            mapOf(
+                                "displayName" to activeDisplayName,
+                                "matched" to amMatched,
+                                "joinedAt" to System.currentTimeMillis(),
+                            ),
+                        )
+                        memberRef.onDisconnect().removeValue()
+                    }
 
                     val messages =
                         snapshot.child("messages").children.mapNotNull { m ->
@@ -456,7 +486,12 @@ class VinylCafeManager(
                             unreadCount = unread,
                         )
 
-                    if (playback != null && playback.updatedBy != activeUid && playback.updatedAt > lastHandledPlaybackTs) {
+                    if (
+                        amMatched &&
+                        playback != null &&
+                        playback.updatedBy != activeUid &&
+                        playback.updatedAt > lastHandledPlaybackTs
+                    ) {
                         lastHandledPlaybackTs = playback.updatedAt
                         _remotePlaybackEvents.tryEmit(playback)
                     }
