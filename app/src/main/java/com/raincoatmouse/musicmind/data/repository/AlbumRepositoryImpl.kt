@@ -29,6 +29,8 @@ class AlbumRepositoryImpl(
     private val lrcLibApi: LrcLibApi,
     private val odesliApi: com.raincoatmouse.musicmind.core.network.OdesliApi? = null,
     private val iTunesApi: com.raincoatmouse.musicmind.core.network.ITunesApi? = null,
+    private val lastFmApi: com.raincoatmouse.musicmind.core.network.LastFmApi? = null,
+    private val lastFmApiKey: String = "",
 ) : AlbumRepository {
     override suspend fun getAlbumDetail(
         albumId: String,
@@ -88,6 +90,30 @@ class AlbumRepositoryImpl(
                     val coverUrl =
                         seed?.coverUrl?.takeIf { it.isNotBlank() }
                             ?: CoverArtUrls.releaseGroupFront500(rg.id)
+                    val resolvedArtistName = primaryArtist?.name ?: seed?.artist ?: "Unknown Artist"
+                    val lastFmAlbum =
+                        if (lastFmApi != null && lastFmApiKey.isNotBlank()) {
+                            runCatching {
+                                lastFmApi.getAlbumInfo(
+                                    artist = resolvedArtistName,
+                                    album = rg.title,
+                                    apiKey = lastFmApiKey,
+                                ).album
+                            }.getOrNull()
+                        } else {
+                            null
+                        }
+                    val mergedTags =
+                        tags.ifEmpty {
+                            lastFmAlbum?.tags?.tag
+                                ?.map { it.name.trim() }
+                                ?.filter { it.isNotEmpty() }
+                                ?.take(5)
+                                ?: emptyList()
+                        }
+                    val resolvedAbout =
+                        seed?.curatorNote?.takeIf { it.isNotBlank() }
+                            ?: com.raincoatmouse.musicmind.core.network.cleanLastFmSummary(lastFmAlbum?.wiki?.summary)
                     val now = System.currentTimeMillis()
 
                     val albumEntity =
@@ -95,11 +121,11 @@ class AlbumRepositoryImpl(
                             id = albumId,
                             title = rg.title,
                             artistId = primaryArtist?.artist?.id,
-                            artistName = primaryArtist?.name ?: seed?.artist ?: "Unknown Artist",
+                            artistName = resolvedArtistName,
                             releaseYear = releaseYear,
                             coverUrl = coverUrl,
-                            about = seed?.curatorNote,
-                            genresCsv = tags.joinToString(","),
+                            about = resolvedAbout,
+                            genresCsv = mergedTags.joinToString(","),
                             curatorNote = seed?.curatorNote,
                             story = seed?.story,
                             listenFor = seed?.listenFor,

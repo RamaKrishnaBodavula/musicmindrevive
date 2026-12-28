@@ -121,6 +121,14 @@ class AppContainer(context: Context) {
             .build()
             .create(com.raincoatmouse.musicmind.core.network.ITunesApi::class.java)
 
+    val lastFmApi: com.raincoatmouse.musicmind.core.network.LastFmApi =
+        Retrofit.Builder()
+            .baseUrl("https://ws.audioscrobbler.com/")
+            .client(baseOkHttpClient)
+            .addConverterFactory(json.asConverterFactory(jsonMediaType))
+            .build()
+            .create(com.raincoatmouse.musicmind.core.network.LastFmApi::class.java)
+
     val albumRepository: com.raincoatmouse.musicmind.domain.repository.AlbumRepository =
         com.raincoatmouse.musicmind.data.repository.AlbumRepositoryImpl(
             seedAlbumDao = database.seedAlbumDao(),
@@ -129,6 +137,8 @@ class AppContainer(context: Context) {
             lrcLibApi = lrcLibApi,
             odesliApi = odesliApi,
             iTunesApi = iTunesApi,
+            lastFmApi = lastFmApi,
+            lastFmApiKey = BuildConfig.LASTFM_API_KEY,
         )
 
     val localAudioPlayer: com.raincoatmouse.musicmind.core.player.LocalAudioPlayerController =

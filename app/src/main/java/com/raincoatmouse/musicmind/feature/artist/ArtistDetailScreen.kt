@@ -66,6 +66,7 @@ fun ArtistDetailScreen(
     onAlbumClick: (String) -> Unit,
     onBack: () -> Unit,
     onArtistClick: (String) -> Unit = {},
+    lastFmApi: com.raincoatmouse.musicmind.core.network.LastFmApi? = null,
     modifier: Modifier = Modifier,
 ) {
     val spacing = MusicMindTheme.spacing
@@ -75,13 +76,27 @@ fun ArtistDetailScreen(
         remember(artistName, catalogAlbums) {
             catalogAlbums.filter { it.artist.equals(artistName, ignoreCase = true) }
         }
+    var lastFmBio by remember(artistName) { mutableStateOf<String?>(null) }
+    var lastFmTags by remember(artistName) { mutableStateOf<List<String>>(emptyList()) }
+    var lastFmSimilarNames by remember(artistName) { mutableStateOf<List<String>>(emptyList()) }
     val artistTags =
-        remember(artistAlbums) {
-            artistAlbums.flatMap { it.tags }.distinct()
+        remember(artistAlbums, lastFmTags) {
+            (artistAlbums.flatMap { it.tags } + lastFmTags).distinct().take(8)
         }
     val similarArtists =
-        remember(artistName, artistTags, catalogAlbums) {
-            if (artistTags.isEmpty()) {
+        remember(artistName, artistTags, catalogAlbums, lastFmSimilarNames) {
+            val catalogByArtist =
+                catalogAlbums
+                    .filterNot { it.artist.equals(artistName, ignoreCase = true) }
+                    .groupBy { it.artist.lowercase() }
+            val matchedFromLastFm =
+                lastFmSimilarNames.mapNotNull { simName ->
+                    val match = catalogByArtist[simName.lowercase()]?.firstOrNull()
+                    match?.let { it.artist to it }
+                }
+            if (matchedFromLastFm.isNotEmpty()) {
+                matchedFromLastFm.distinctBy { it.first }.take(8)
+            } else if (artistTags.isEmpty()) {
                 emptyList()
             } else {
                 catalogAlbums
@@ -94,12 +109,25 @@ fun ArtistDetailScreen(
             }
         }
     val leadStory =
-        artistAlbums.firstOrNull { !it.story.isNullOrBlank() }?.story
+        lastFmBio?.takeIf { it.isNotBlank() }
+            ?: artistAlbums.firstOrNull { !it.story.isNullOrBlank() }?.story
             ?: artistAlbums.firstOrNull { !it.curatorNote.isNullOrBlank() }?.curatorNote
 
     var artistPhotoUrl by remember(artistName) { mutableStateOf<String?>(null) }
     LaunchedEffect(artistName) {
         artistPhotoUrl = fetchDeezerArtistPhoto(artistName)
+    }
+    LaunchedEffect(artistName, lastFmApi) {
+        val key = com.raincoatmouse.musicmind.BuildConfig.LASTFM_API_KEY
+        if (lastFmApi != null && key.isNotBlank()) {
+            runCatching {
+                lastFmApi.getArtistInfo(artist = artistName, apiKey = key).artist
+            }.getOrNull()?.let { info ->
+                lastFmBio = com.raincoatmouse.musicmind.core.network.cleanLastFmSummary(info.bio?.summary)
+                lastFmTags = info.tags?.tag?.map { it.name.trim() }?.filter { it.isNotEmpty() }?.take(5).orEmpty()
+                lastFmSimilarNames = info.similar?.artist?.map { it.name.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+            }
+        }
     }
     val fallbackCoverUrl = artistAlbums.firstOrNull()?.coverUrl
 

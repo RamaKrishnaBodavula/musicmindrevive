@@ -57,3 +57,12 @@ Add these 4 repository secrets under **GitHub → Settings → Secrets and varia
 - [ ] **Store assets:** 512×512 app icon, 1024×500 feature graphic, and phone screenshots (Spotlight, Living Covers player, Explore, Lists).
 - [ ] **Privacy & Data Safety:** Provide a hosted privacy policy URL and declare what data is collected (currently none; update once Firebase Auth/Firestore/Crashlytics are connected).
 - [ ] **Internal testing track:** Upload `app-prod-release.aab` + `mapping.txt` to Internal Testing first before promoting to Closed/Production.
+
+## 5. Optional: Enable Last.fm enrichment
+
+The app works cleanly with zero API keys. To unlock richer artist bios, tags, similar artists, and fallback album summaries:
+
+1. Create a free API account at https://www.last.fm/api/account/create.
+2. **Local builds:** add `lastfm.api.key=YOUR_KEY` to `local.properties` (already gitignored).
+3. **CI / Release builds:** add a GitHub Actions secret named `LASTFM_API_KEY`.
+

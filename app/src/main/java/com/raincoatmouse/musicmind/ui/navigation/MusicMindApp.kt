@@ -402,6 +402,7 @@ fun MusicMindApp(
                     ArtistDetailScreen(
                         artistName = route.artistName,
                         catalogAlbums = seedAlbums,
+                        lastFmApi = appContainer.lastFmApi,
                         onAlbumClick = { albumId ->
                             navController.navigate(MusicMindRoute.AlbumDetail(albumId))
                         },

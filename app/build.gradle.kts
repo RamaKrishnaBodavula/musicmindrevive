@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -8,6 +10,17 @@ plugins {
     // Add com.google.gms.google-services & com.google.firebase.crashlytics once google-services.json is placed in app/
 }
 
+val localProps =
+    Properties().apply {
+        val propsFile = rootProject.file("local.properties")
+        if (propsFile.exists()) {
+            propsFile.inputStream().use { load(it) }
+        }
+    }
+val lastFmApiKey: String =
+    System.getenv("LASTFM_API_KEY")?.takeIf { it.isNotBlank() }
+        ?: localProps.getProperty("lastfm.api.key").orEmpty()
+
 android {
     namespace = "com.raincoatmouse.musicmind"
     compileSdk = 35
@@ -16,8 +29,8 @@ android {
         applicationId = "com.raincoatmouse.musicmind"
         minSdk = 33
         targetSdk = 35
-        versionCode = 14
-        versionName = "0.13.0"
+        versionCode = 15
+        versionName = "0.14.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -30,7 +43,12 @@ android {
         buildConfigField(
             "String",
             "MUSICBRAINZ_USER_AGENT",
-            "\"MusicMind/0.13.0 (https://github.com/RamaKrishnaBodavula/musicmindrevive)\"",
+            "\"MusicMind/0.14.0 (https://github.com/RamaKrishnaBodavula/musicmindrevive)\"",
+        )
+        buildConfigField(
+            "String",
+            "LASTFM_API_KEY",
+            "\"${lastFmApiKey.replace("\"", "\\\"")}\"",
         )
     }
 
