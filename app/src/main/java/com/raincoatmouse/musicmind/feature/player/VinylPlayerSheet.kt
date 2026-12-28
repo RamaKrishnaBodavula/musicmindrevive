@@ -1153,6 +1153,7 @@ fun VinylPlayerOverlay(
             isSignedIn = !currentUserId.isNullOrBlank(),
             defaultDisplayName = currentDisplayName,
             currentUserId = currentUserId,
+            currentTrackTitle = track?.title,
             onCreateRoom = { roomName, displayName ->
                 vinylCafeManager?.createRoom(
                     roomName = roomName,
@@ -1172,6 +1173,15 @@ fun VinylPlayerOverlay(
                 )
             },
             onLeaveRoom = { vinylCafeManager?.leaveRoom() },
+            onSwitchRoomTrack = {
+                if (track != null) {
+                    vinylCafeManager?.switchRoomTrack(
+                        track = track,
+                        isPlaying = state.isPlaying,
+                        positionMs = state.positionMs,
+                    )
+                }
+            },
             onSendReaction = { glyph -> vinylCafeManager?.sendReaction(glyph) },
             onSendMessage = { text -> vinylCafeManager?.sendMessage(text) },
             onClearError = { vinylCafeManager?.clearError() },

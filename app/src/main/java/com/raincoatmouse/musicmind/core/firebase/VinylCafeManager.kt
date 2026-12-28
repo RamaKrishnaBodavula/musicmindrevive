@@ -369,6 +369,34 @@ class VinylCafeManager(
         ref.child("playback").setValue(payload)
     }
 
+    /**
+     * Intentionally changes the room's active song to the caller's currently loaded track.
+     * Normal play/pause/seek remains locked when unmatched so no one hijacks the room by accident.
+     */
+    fun switchRoomTrack(
+        track: LocalTrack,
+        isPlaying: Boolean,
+        positionMs: Long,
+    ) {
+        val ref = activeRoomRef ?: return
+        if (activeUid.isBlank()) return
+        latestLocalTrack = track
+        val now = System.currentTimeMillis()
+        lastHandledPlaybackTs = now
+        val payload =
+            mapOf(
+                "trackTitle" to track.title,
+                "trackArtist" to track.artist,
+                "durationMs" to track.durationMs,
+                "isPlaying" to isPlaying,
+                "positionMs" to positionMs.coerceAtLeast(0L),
+                "updatedAt" to now,
+                "updatedBy" to activeUid,
+            )
+        ref.child("playback").setValue(payload)
+        ref.child("members").child(activeUid).child("matched").setValue(true)
+    }
+
     fun sendReaction(type: String) {
         val ref = activeRoomRef ?: return
         val reactionRef = ref.child("reactions").push()

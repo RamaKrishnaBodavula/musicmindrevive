@@ -188,9 +188,11 @@ fun VinylCafeSheet(
     isSignedIn: Boolean,
     defaultDisplayName: String,
     currentUserId: String?,
+    currentTrackTitle: String? = null,
     onCreateRoom: (roomName: String, displayName: String) -> Unit,
     onJoinRoom: (code: String, displayName: String) -> Unit,
     onLeaveRoom: () -> Unit,
+    onSwitchRoomTrack: () -> Unit = {},
     onSendReaction: (String) -> Unit,
     onSendMessage: (String) -> Unit,
     onClearError: () -> Unit,
@@ -426,21 +428,39 @@ fun VinylCafeSheet(
                                     }
                                 }
 
-                                // Track match prompt
+                                // Track match prompt + explicit track handoff button
                                 val trackTitle = roomState.playback?.trackTitle.orEmpty()
                                 val me = roomState.members.firstOrNull { it.uid == currentUserId }
                                 if (trackTitle.isNotBlank() && me != null && !me.matched) {
                                     Surface(
-                                        shape = RoundedCornerShape(10.dp),
+                                        shape = RoundedCornerShape(12.dp),
                                         color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
                                         modifier = Modifier.fillMaxWidth(),
                                     ) {
-                                        Text(
-                                            text = "Load \"$trackTitle\" to spin in sync.",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            modifier = Modifier.padding(horizontal = spacing.sm, vertical = 6.dp),
-                                        )
+                                        Column(
+                                            modifier = Modifier.padding(horizontal = spacing.sm, vertical = spacing.xs),
+                                            verticalArrangement = Arrangement.spacedBy(spacing.xxs),
+                                        ) {
+                                            Text(
+                                                text = "Not synced — load \"$trackTitle\" to control playback.",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                            )
+                                            if (!currentTrackTitle.isNullOrBlank()) {
+                                                OutlinedButton(
+                                                    onClick = onSwitchRoomTrack,
+                                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                                                    modifier = Modifier.heightIn(min = 36.dp),
+                                                ) {
+                                                    Text(
+                                                        text = "Spin \"$currentTrackTitle\" for the room",
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                    )
+                                                }
+                                            }
+                                        }
                                     }
                                 }
 
