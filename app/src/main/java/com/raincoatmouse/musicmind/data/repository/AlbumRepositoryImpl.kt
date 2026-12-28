@@ -28,6 +28,7 @@ class AlbumRepositoryImpl(
     private val musicBrainzApi: MusicBrainzApi,
     private val lrcLibApi: LrcLibApi,
     private val odesliApi: com.raincoatmouse.musicmind.core.network.OdesliApi? = null,
+    private val iTunesApi: com.raincoatmouse.musicmind.core.network.ITunesApi? = null,
 ) : AlbumRepository {
     override suspend fun getAlbumDetail(
         albumId: String,
@@ -91,7 +92,7 @@ class AlbumRepositoryImpl(
 
                     val albumEntity =
                         AlbumEntity(
-                            id = rg.id,
+                            id = albumId,
                             title = rg.title,
                             artistId = primaryArtist?.artist?.id,
                             artistName = primaryArtist?.name ?: seed?.artist ?: "Unknown Artist",
@@ -114,7 +115,7 @@ class AlbumRepositoryImpl(
                                 media.tracks.mapIndexed { idx, t ->
                                     TrackEntity(
                                         id = t.id,
-                                        albumId = rg.id,
+                                        albumId = albumId,
                                         number = t.position.takeIf { it > 0 } ?: (idx + 1),
                                         title = t.title,
                                         durationMs = t.length,
@@ -129,7 +130,7 @@ class AlbumRepositoryImpl(
                             ?.mapNotNull { rel ->
                                 val artistName = rel.artist?.name ?: return@mapNotNull null
                                 CreditEntity(
-                                    albumId = rg.id,
+                                    albumId = albumId,
                                     role = rel.type.replaceFirstChar { it.uppercase() },
                                     personName = artistName,
                                     artistId = rel.artist.id,
@@ -138,14 +139,14 @@ class AlbumRepositoryImpl(
                             ?.distinctBy { "${it.role}:${it.personName}" }
                             ?: emptyList()
 
-                    albumCacheDao.upsertAlbum(albumEntity)
                     if (trackEntities.isNotEmpty()) {
-                        albumCacheDao.deleteTracksForAlbum(rg.id)
+                        albumCacheDao.upsertAlbum(albumEntity)
+                        albumCacheDao.deleteTracksForAlbum(albumId)
                         albumCacheDao.insertTracks(trackEntities)
-                    }
-                    if (creditEntities.isNotEmpty()) {
-                        albumCacheDao.deleteCreditsForAlbum(rg.id)
-                        albumCacheDao.insertCredits(creditEntities)
+                        if (creditEntities.isNotEmpty()) {
+                            albumCacheDao.deleteCreditsForAlbum(albumId)
+                            albumCacheDao.insertCredits(creditEntities)
+                        }
                     }
 
                     albumEntity.toDomain(
@@ -154,7 +155,68 @@ class AlbumRepositoryImpl(
                     )
                 }
 
-            if (enriched.isSuccess) return@withContext enriched
+            val mbAlbum = enriched.getOrNull()
+            if (mbAlbum != null && mbAlbum.tracks.isNotEmpty()) {
+                return@withContext Result.success(mbAlbum)
+            }
+
+            // Fast reliable fallback: iTunes Search + Lookup for tracklist
+            if (iTunesApi != null && seed != null) {
+                val iTunesTracks =
+                    runCatching {
+                        val searchRes = iTunesApi.searchAlbum("${seed.title} ${seed.artist}")
+                        val collectionId = searchRes.results.firstOrNull()?.collectionId ?: return@runCatching emptyList()
+                        val lookupRes = iTunesApi.lookupTracks(collectionId)
+                        lookupRes.results
+                            .filter { it.wrapperType == "track" && !it.trackName.isNullOrBlank() }
+                            .sortedWith(compareBy({ it.discNumber ?: 1 }, { it.trackNumber ?: 0 }))
+                            .mapIndexed { idx, t ->
+                                TrackEntity(
+                                    id = "itunes-${t.trackId ?: "$albumId-$idx"}",
+                                    albumId = albumId,
+                                    number = t.trackNumber?.takeIf { it > 0 } ?: (idx + 1),
+                                    title = t.trackName.orEmpty(),
+                                    durationMs = t.trackTimeMillis,
+                                    hasLyrics = false,
+                                )
+                            }
+                    }.getOrDefault(emptyList())
+
+                if (iTunesTracks.isNotEmpty()) {
+                    val coverUrl =
+                        seed.coverUrl?.takeIf { it.isNotBlank() }
+                            ?: if (isUuid(seed.id)) CoverArtUrls.releaseGroupFront500(seed.id) else null
+                    val albumEntity =
+                        AlbumEntity(
+                            id = albumId,
+                            title = mbAlbum?.title ?: seed.title,
+                            artistId = mbAlbum?.artistId,
+                            artistName = mbAlbum?.artistName ?: seed.artist,
+                            releaseYear = mbAlbum?.releaseYear ?: seed.year,
+                            coverUrl = coverUrl,
+                            about = seed.curatorNote,
+                            genresCsv = seed.tagsCsv,
+                            curatorNote = seed.curatorNote,
+                            story = seed.story,
+                            listenFor = seed.listenFor,
+                            bestMoment = seed.bestMoment,
+                            recordedAt = seed.recordedAt,
+                            lastFetchedAt = System.currentTimeMillis(),
+                        )
+                    albumCacheDao.upsertAlbum(albumEntity)
+                    albumCacheDao.deleteTracksForAlbum(albumId)
+                    albumCacheDao.insertTracks(iTunesTracks)
+                    val credits = mbAlbum?.credits ?: cachedCredits.map { it.toDomain() }
+                    return@withContext Result.success(
+                        albumEntity.toDomain(
+                            tracks = iTunesTracks.map { it.toDomain() },
+                            credits = credits,
+                        ),
+                    )
+                }
+            }
+
+            if (mbAlbum != null) return@withContext Result.success(mbAlbum)
 
             // Graceful offline fallback: cached album or seed metadata
             if (cachedAlbum != null) {

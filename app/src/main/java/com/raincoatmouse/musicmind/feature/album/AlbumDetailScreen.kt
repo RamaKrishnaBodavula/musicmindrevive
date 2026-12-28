@@ -515,6 +515,10 @@ fun AlbumDetailScreen(
                                 val text =
                                     lyricsData?.plainLyrics
                                         ?.takeIf { it.isNotBlank() }
+                                        ?: com.raincoatmouse.musicmind.core.common.LrcParser
+                                            .parse(lyricsData?.syncedLyrics)
+                                            .joinToString("\n") { it.text }
+                                            .takeIf { it.isNotBlank() }
                                         ?: lyricsData?.syncedLyrics
                                         ?: "No lyrics found for this track."
                                 Column(

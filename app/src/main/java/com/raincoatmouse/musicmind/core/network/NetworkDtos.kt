@@ -82,6 +82,24 @@ data class LrcLibResponse(
     val syncedLyrics: String? = null,
 )
 
+@Serializable
+data class ITunesSearchResponse(
+    val resultCount: Int = 0,
+    val results: List<ITunesResultDto> = emptyList(),
+)
+
+@Serializable
+data class ITunesResultDto(
+    val wrapperType: String? = null,
+    val kind: String? = null,
+    val collectionId: Long? = null,
+    val trackId: Long? = null,
+    val trackName: String? = null,
+    val trackNumber: Int? = null,
+    val discNumber: Int? = null,
+    val trackTimeMillis: Long? = null,
+)
+
 object CoverArtUrls {
     fun releaseGroupFront500(releaseGroupMbid: String): String = "https://coverartarchive.org/release-group/$releaseGroupMbid/front-500"
 }

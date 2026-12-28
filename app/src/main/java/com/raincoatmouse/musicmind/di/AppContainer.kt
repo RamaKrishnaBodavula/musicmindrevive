@@ -111,6 +111,14 @@ class AppContainer(context: Context) {
             .build()
             .create(com.raincoatmouse.musicmind.core.network.OdesliApi::class.java)
 
+    val iTunesApi: com.raincoatmouse.musicmind.core.network.ITunesApi =
+        Retrofit.Builder()
+            .baseUrl("https://itunes.apple.com/")
+            .client(baseOkHttpClient)
+            .addConverterFactory(json.asConverterFactory(jsonMediaType))
+            .build()
+            .create(com.raincoatmouse.musicmind.core.network.ITunesApi::class.java)
+
     val albumRepository: com.raincoatmouse.musicmind.domain.repository.AlbumRepository =
         com.raincoatmouse.musicmind.data.repository.AlbumRepositoryImpl(
             seedAlbumDao = database.seedAlbumDao(),
@@ -118,6 +126,7 @@ class AppContainer(context: Context) {
             musicBrainzApi = musicBrainzApi,
             lrcLibApi = lrcLibApi,
             odesliApi = odesliApi,
+            iTunesApi = iTunesApi,
         )
 
     val localAudioPlayer: com.raincoatmouse.musicmind.core.player.LocalAudioPlayerController =

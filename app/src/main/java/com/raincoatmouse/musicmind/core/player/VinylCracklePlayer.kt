@@ -48,11 +48,11 @@ class VinylCracklePlayer {
                     val dropPcm = ShortArray(dropSamples)
                     for (i in 0 until dropSamples) {
                         val t = i.toFloat() / sampleRate
-                        val thump = sin(2.0 * PI * 68.0 * t).toFloat() * exp(-t * 22f) * 0.28f
-                        val tick = if (i in 80..110) (rng.nextFloat() * 0.26f - 0.13f) else 0f
+                        val thump = sin(2.0 * PI * 68.0 * t).toFloat() * exp(-t * 22f) * 0.16f
+                        val tick = if (i in 80..110) (rng.nextFloat() * 0.14f - 0.07f) else 0f
                         val white = rng.nextFloat() * 2f - 1f
                         lastSample = lastSample * 0.86f + white * 0.14f
-                        val swell = (t / 0.22f).coerceIn(0f, 1f) * lastSample * 0.08f
+                        val swell = (t / 0.22f).coerceIn(0f, 1f) * lastSample * 0.045f
                         val s = (thump + tick + swell).coerceIn(-1f, 1f)
                         dropPcm[i] = (s * Short.MAX_VALUE).toInt().toShort()
                     }
@@ -64,10 +64,10 @@ class VinylCracklePlayer {
                         for (i in pcm.indices) {
                             val white = rng.nextFloat() * 2f - 1f
                             lastSample = lastSample * 0.88f + white * 0.12f
-                            var sample = lastSample * 0.045f
+                            var sample = lastSample * 0.024f
 
-                            if (rng.nextInt(1_600) == 0) {
-                                sample += (rng.nextFloat() * 0.24f - 0.12f)
+                            if (rng.nextInt(2_400) == 0) {
+                                sample += (rng.nextFloat() * 0.13f - 0.065f)
                             }
                             pcm[i] = (sample.coerceIn(-1f, 1f) * Short.MAX_VALUE).toInt().toShort()
                         }
@@ -102,11 +102,11 @@ class VinylCracklePlayer {
                 for (i in 0 until liftSamples) {
                     val t = i.toFloat() / sampleRate
                     val env = exp(-t * 18f)
-                    val liftTick = if (i in 40..65) (rng.nextFloat() * 0.22f - 0.11f) else 0f
-                    val liftThump = sin(2.0 * PI * 92.0 * t).toFloat() * exp(-t * 32f) * 0.16f
+                    val liftTick = if (i in 40..65) (rng.nextFloat() * 0.12f - 0.06f) else 0f
+                    val liftThump = sin(2.0 * PI * 92.0 * t).toFloat() * exp(-t * 32f) * 0.10f
                     val white = rng.nextFloat() * 2f - 1f
                     lastSample = lastSample * 0.86f + white * 0.14f
-                    val s = (liftThump + liftTick + lastSample * 0.07f * env).coerceIn(-1f, 1f)
+                    val s = (liftThump + liftTick + lastSample * 0.04f * env).coerceIn(-1f, 1f)
                     pcm[i] = (s * Short.MAX_VALUE).toInt().toShort()
                 }
 

@@ -3,6 +3,7 @@ package com.raincoatmouse.musicmind.ui.navigation
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -411,6 +412,11 @@ fun MusicMindApp(
             }
         }
 
+        // System Back collapses the expanded player instead of exiting the app
+        BackHandler(enabled = isPlayerExpanded) {
+            isPlayerExpanded = false
+        }
+
         // Expandable full-bleed Solo Vinyl Player overlay
         AnimatedVisibility(
             visible = isPlayerExpanded,
@@ -429,6 +435,7 @@ fun MusicMindApp(
                     scope.launch { appContainer.preferencesDataStore.setVinylCrackle(enabled) }
                 },
                 onClose = { isPlayerExpanded = false },
+                albumRepository = appContainer.albumRepository,
             )
         }
 

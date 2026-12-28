@@ -46,3 +46,18 @@ interface OdesliApi {
         @Query("url") sourceUrl: String,
     ): OdesliResponse
 }
+
+interface ITunesApi {
+    @GET("search")
+    suspend fun searchAlbum(
+        @Query("term") term: String,
+        @Query("entity") entity: String = "album",
+        @Query("limit") limit: Int = 1,
+    ): ITunesSearchResponse
+
+    @GET("lookup")
+    suspend fun lookupTracks(
+        @Query("id") collectionId: Long,
+        @Query("entity") entity: String = "song",
+    ): ITunesSearchResponse
+}
