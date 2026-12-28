@@ -473,6 +473,10 @@ fun MusicMindApp(
             enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
             exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
         ) {
+            val authState by appContainer.firebaseManager.authState.collectAsStateWithLifecycle()
+            val displayName =
+                authState.email?.substringBefore("@")?.takeIf { it.isNotBlank() }
+                    ?: if (authState.isAnonymous) "Guest" else "Listener"
             VinylPlayerOverlay(
                 state = playerState,
                 crackleEnabled = preferences.vinylCrackleEnabled,
@@ -487,6 +491,9 @@ fun MusicMindApp(
                 onClose = { isPlayerExpanded = false },
                 albumRepository = appContainer.albumRepository,
                 catalogAlbums = seedAlbums,
+                vinylCafeManager = appContainer.vinylCafeManager,
+                currentUserId = authState.userId,
+                currentDisplayName = displayName,
                 onSkipPreviousTrack = { appContainer.localAudioPlayer.skipPrevious() },
                 onSkipNextTrack = { appContainer.localAudioPlayer.skipNext() },
                 onPlayQueueIndex = { appContainer.localAudioPlayer.playQueueIndex(it) },

@@ -46,6 +46,7 @@ import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Forward10
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -92,9 +93,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.raincoatmouse.musicmind.R
 import com.raincoatmouse.musicmind.core.common.LrcParser
+import com.raincoatmouse.musicmind.core.firebase.CafeRoomState
+import com.raincoatmouse.musicmind.core.firebase.VinylCafeManager
 import com.raincoatmouse.musicmind.core.network.SleeveArtwork
 import com.raincoatmouse.musicmind.core.network.SleeveArtworkResolver
 import com.raincoatmouse.musicmind.domain.model.LocalTrack
@@ -233,6 +237,9 @@ fun VinylPlayerOverlay(
     modifier: Modifier = Modifier,
     albumRepository: AlbumRepository? = null,
     catalogAlbums: List<SeedAlbum> = emptyList(),
+    vinylCafeManager: VinylCafeManager? = null,
+    currentUserId: String? = null,
+    currentDisplayName: String = "Guest",
     onSkipPreviousTrack: () -> Unit = {},
     onSkipNextTrack: () -> Unit = {},
     onPlayQueueIndex: (Int) -> Unit = {},
@@ -249,6 +256,31 @@ fun VinylPlayerOverlay(
     val motionAllowed = rememberMotionAllowed(isVisible = true)
     val track = state.currentTrack
     val scope = rememberCoroutineScope()
+
+    var showCafeSheet by remember { mutableStateOf(false) }
+    val cafeRoomState =
+        vinylCafeManager?.roomState?.collectAsStateWithLifecycle()?.value
+            ?: CafeRoomState()
+
+    LaunchedEffect(showCafeSheet) {
+        vinylCafeManager?.setChatOpen(showCafeSheet)
+    }
+    LaunchedEffect(track?.uriString, cafeRoomState.playback?.trackTitle) {
+        if (cafeRoomState.isInRoom) {
+            vinylCafeManager?.updateLocalTrack(track)
+        }
+    }
+    LaunchedEffect(vinylCafeManager, state.isPlaying, state.positionMs) {
+        if (vinylCafeManager == null) return@LaunchedEffect
+        vinylCafeManager.remotePlaybackEvents.collect { remote ->
+            if (remote.isPlaying != state.isPlaying) {
+                onTogglePlayPause()
+            }
+            if (kotlin.math.abs(remote.positionMs - state.positionMs) > 2_000L) {
+                onSeekTo(remote.positionMs)
+            }
+        }
+    }
 
     val matchedSeed =
         remember(track?.artist, track?.album, catalogAlbums) {
@@ -818,7 +850,20 @@ fun VinylPlayerOverlay(
                     }
 
                     Surface(
-                        onClick = { if (track != null) onTogglePlayPause() else onPickFile() },
+                        onClick = {
+                            if (track != null) {
+                                onTogglePlayPause()
+                                if (cafeRoomState.isInRoom) {
+                                    vinylCafeManager?.publishPlayback(
+                                        isPlaying = !state.isPlaying,
+                                        positionMs = state.positionMs,
+                                        track = track,
+                                    )
+                                }
+                            } else {
+                                onPickFile()
+                            }
+                        },
                         shape = CircleShape,
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(68.dp),
@@ -979,9 +1024,113 @@ fun VinylPlayerOverlay(
                             )
                         }
                     }
+                    Surface(
+                        onClick = { showCafeSheet = true },
+                        shape = RoundedCornerShape(radius.pill),
+                        color =
+                            if (cafeRoomState.isInRoom) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)
+                            },
+                        modifier = Modifier.heightIn(min = touch.min),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = spacing.sm),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Groups,
+                                contentDescription = "Vinyl Cafe",
+                                tint =
+                                    if (cafeRoomState.isInRoom) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Text(
+                                text =
+                                    if (cafeRoomState.isInRoom) {
+                                        "${cafeRoomState.members.size}"
+                                    } else {
+                                        "Cafe"
+                                    },
+                                style = MaterialTheme.typography.labelLarge,
+                                color =
+                                    if (cafeRoomState.isInRoom) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                            )
+                            if (cafeRoomState.unreadCount > 0) {
+                                Box(
+                                    modifier =
+                                        Modifier
+                                            .size(6.dp)
+                                            .clip(CircleShape)
+                                            .background(MaterialTheme.colorScheme.primary),
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (cafeRoomState.isInRoom && cafeRoomState.latestMessage != null) {
+                    CafeMessageTicker(
+                        message = cafeRoomState.latestMessage,
+                        unreadCount = cafeRoomState.unreadCount,
+                        onOpenChat = { showCafeSheet = true },
+                    )
                 }
             }
         }
+
+        // Subtle floating silent reactions drifting across the vinyl area
+        if (cafeRoomState.isInRoom) {
+            FloatingCafeReactionOverlay(
+                reaction = cafeRoomState.latestReaction,
+                modifier =
+                    Modifier
+                        .align(Alignment.Center)
+                        .padding(top = 60.dp),
+            )
+        }
+
+        // In-window Vinyl Cafe room/chat overlay
+        VinylCafeSheet(
+            visible = showCafeSheet,
+            roomState = cafeRoomState,
+            isSignedIn = !currentUserId.isNullOrBlank(),
+            defaultDisplayName = currentDisplayName,
+            currentUserId = currentUserId,
+            onCreateRoom = { roomName, displayName ->
+                vinylCafeManager?.createRoom(
+                    roomName = roomName,
+                    uid = currentUserId.orEmpty(),
+                    displayName = displayName,
+                    currentTrack = track,
+                    isPlaying = state.isPlaying,
+                    positionMs = state.positionMs,
+                )
+            },
+            onJoinRoom = { code, displayName ->
+                vinylCafeManager?.joinRoom(
+                    rawCode = code,
+                    uid = currentUserId.orEmpty(),
+                    displayName = displayName,
+                    currentTrack = track,
+                )
+            },
+            onLeaveRoom = { vinylCafeManager?.leaveRoom() },
+            onSendReaction = { glyph -> vinylCafeManager?.sendReaction(glyph) },
+            onSendMessage = { text -> vinylCafeManager?.sendMessage(text) },
+            onClearError = { vinylCafeManager?.clearError() },
+            onDismiss = { showCafeSheet = false },
+        )
     }
 }
 

@@ -90,5 +90,21 @@ service cloud.firestore {
 }
 ```
 
+### Realtime Database Rules (paste in Firebase Console → Realtime Database → Rules)
+
+```json
+{
+  "rules": {
+    "rooms": {
+      "$roomCode": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    }
+  }
+}
+```
+
+
 
 

@@ -152,4 +152,7 @@ class AppContainer(context: Context) {
             context = context,
             userListDao = database.userListDao(),
         )
+
+    val vinylCafeManager: com.raincoatmouse.musicmind.core.firebase.VinylCafeManager =
+        com.raincoatmouse.musicmind.core.firebase.VinylCafeManager(context)
 }
