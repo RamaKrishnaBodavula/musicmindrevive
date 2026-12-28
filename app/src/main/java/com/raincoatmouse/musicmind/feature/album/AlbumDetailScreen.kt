@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Button
@@ -203,25 +204,76 @@ fun AlbumDetailScreen(
                         }
                     }
 
-                    // Album title & artist header
-                    Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
-                        Text(
-                            text = currentAlbum.title,
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
+                    // Album art + title, artist, year & total runtime
+                    val totalRuntimeMs = currentAlbum.tracks.mapNotNull { it.durationMs }.sum()
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(spacing.md),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        com.raincoatmouse.musicmind.ui.components.AlbumCoverImage(
+                            albumId = currentAlbum.id,
+                            tags = currentAlbum.genres,
+                            coverUrl = currentAlbum.coverUrl,
+                            contentDescription = "${currentAlbum.title} cover art",
+                            modifier =
+                                Modifier
+                                    .size(92.dp)
+                                    .clip(RoundedCornerShape(radius.card)),
                         )
-                        Text(
-                            text =
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(spacing.xxs),
+                        ) {
+                            Text(
+                                text = currentAlbum.title,
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = MaterialTheme.colorScheme.onBackground,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = currentAlbum.artistName,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.clickable { onOpenArtist(currentAlbum.artistName) },
+                            )
+                            val meta =
                                 listOfNotNull(
-                                    currentAlbum.artistName,
                                     currentAlbum.releaseYear?.toString(),
-                                ).joinToString(" · "),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.clickable { onOpenArtist(currentAlbum.artistName) },
+                                    totalRuntimeMs.takeIf { it > 0L }?.let { formatTotalRuntime(it) },
+                                    currentAlbum.tracks.size.takeIf { it > 0 }?.let { "$it tracks" },
+                                ).joinToString(" · ")
+                            if (meta.isNotBlank()) {
+                                Text(
+                                    text = meta,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+
+                    // Save to list button
+                    Button(
+                        onClick = { onSaveAlbum(currentAlbum.id) },
+                        shape = RoundedCornerShape(radius.pill),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = touch.primaryButtonHeight),
+                    ) {
+                        Icon(
+                            imageVector = androidx.compose.material.icons.Icons.Rounded.BookmarkBorder,
+                            contentDescription = null,
                         )
+                        Spacer(modifier = Modifier.width(spacing.xs))
+                        Text("Save to list")
+                    }
+
+                    // Genre tags
+                    if (currentAlbum.genres.isNotEmpty()) {
+                        com.raincoatmouse.musicmind.ui.components.GenreTagRow(tags = currentAlbum.genres)
                     }
 
                     // Tracklist (tap any track for LRCLIB lyrics)
@@ -292,40 +344,54 @@ fun AlbumDetailScreen(
                     }
 
                     // Credits
-                    if (currentAlbum.credits.isNotEmpty()) {
-                        Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                            Text(
-                                text = "Credits",
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.onBackground,
+                    // Credits (shows MusicBrainz relations or falls back cleanly to core artist/recording info)
+                    val displayCredits =
+                        currentAlbum.credits.ifEmpty {
+                            listOfNotNull(
+                                com.raincoatmouse.musicmind.domain.model.Credit(
+                                    role = "Artist",
+                                    personName = currentAlbum.artistName,
+                                ),
+                                currentAlbum.recordedAt?.takeIf { it.isNotBlank() }?.let {
+                                    com.raincoatmouse.musicmind.domain.model.Credit(
+                                        role = "Recorded",
+                                        personName = it,
+                                    )
+                                },
                             )
-                            GlassPanel(modifier = Modifier.fillMaxWidth()) {
-                                Column(modifier = Modifier.padding(horizontal = spacing.md)) {
-                                    currentAlbum.credits.forEachIndexed { index, credit ->
-                                        Row(
-                                            modifier =
-                                                Modifier
-                                                    .fillMaxWidth()
-                                                    .padding(vertical = spacing.sm),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                        ) {
-                                            Text(
-                                                text = credit.role,
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                modifier = Modifier.padding(end = spacing.md),
-                                            )
-                                            Text(
-                                                text = credit.personName,
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = MaterialTheme.colorScheme.onSurface,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
-                                        }
-                                        if (index < currentAlbum.credits.lastIndex) {
-                                            EditorialDivider()
-                                        }
+                        }
+                    Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                        Text(
+                            text = "Credits",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                        GlassPanel(modifier = Modifier.fillMaxWidth()) {
+                            Column(modifier = Modifier.padding(horizontal = spacing.md)) {
+                                displayCredits.forEachIndexed { index, credit ->
+                                    Row(
+                                        modifier =
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .padding(vertical = spacing.sm),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                    ) {
+                                        Text(
+                                            text = credit.role,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(end = spacing.md),
+                                        )
+                                        Text(
+                                            text = credit.personName,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                    if (index < displayCredits.lastIndex) {
+                                        EditorialDivider()
                                     }
                                 }
                             }
@@ -409,6 +475,17 @@ fun AlbumDetailScreen(
                                             .takeIf { it.isNotBlank() }
                                         ?: lyricsData?.syncedLyrics
                                         ?: "No lyrics found for this track."
+                                val writerNames =
+                                    album?.credits
+                                        ?.filter { c ->
+                                            val r = c.role.lowercase()
+                                            r.contains("writ") || r.contains("lyric") || r.contains("compos") || r.contains("produc")
+                                        }
+                                        ?.map { it.personName }
+                                        ?.distinct()
+                                        ?.takeIf { it.isNotEmpty() }
+                                        ?.joinToString(", ")
+                                        ?: album?.artistName?.takeIf { it.isNotBlank() }
                                 Column(
                                     modifier =
                                         Modifier
@@ -421,6 +498,14 @@ fun AlbumDetailScreen(
                                         color = MaterialTheme.colorScheme.onBackground,
                                     )
                                     Spacer(modifier = Modifier.height(spacing.xl))
+                                    if (!writerNames.isNullOrBlank()) {
+                                        Text(
+                                            text = "Written by $writerNames",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                        Spacer(modifier = Modifier.height(spacing.xxs))
+                                    }
                                     Text(
                                         text = "Source: ${lyricsData?.source ?: "LRCLIB"} · cached offline",
                                         style = MaterialTheme.typography.labelSmall,
@@ -499,4 +584,11 @@ private fun formatDuration(durationMs: Long): String {
     val minutes = totalSeconds / 60L
     val seconds = totalSeconds % 60L
     return "%d:%02d".format(minutes, seconds)
+}
+
+private fun formatTotalRuntime(durationMs: Long): String {
+    val totalMinutes = ((durationMs + 30_000L) / 60_000L).coerceAtLeast(1L)
+    val hours = totalMinutes / 60L
+    val minutes = totalMinutes % 60L
+    return if (hours > 0L) "$hours hr $minutes min" else "$minutes min"
 }

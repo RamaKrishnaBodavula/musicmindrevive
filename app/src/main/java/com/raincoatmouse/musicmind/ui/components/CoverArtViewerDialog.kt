@@ -74,14 +74,20 @@ fun CoverArtViewerDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
+        properties =
+            DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false,
+            ),
     ) {
         Box(
             modifier =
                 Modifier
                     .fillMaxSize()
                     .background(Color.Black.copy(alpha = 0.94f))
-                    .clickable(onClick = onDismiss),
+                    .clickable(onClick = onDismiss)
+                    .padding(horizontal = spacing.lg)
+                    .padding(top = spacing.sm, bottom = spacing.lg),
         ) {
             // Top bar
             Row(
@@ -89,7 +95,7 @@ fun CoverArtViewerDialog(
                     Modifier
                         .fillMaxWidth()
                         .align(Alignment.TopCenter)
-                        .padding(horizontal = spacing.lg, vertical = spacing.lg),
+                        .padding(top = spacing.xl),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -135,7 +141,6 @@ fun CoverArtViewerDialog(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = spacing.lg)
                         .aspectRatio(1f)
                         .clip(RoundedCornerShape(radius.card))
                         .align(Alignment.Center)
@@ -164,7 +169,7 @@ fun CoverArtViewerDialog(
                 modifier =
                     Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(bottom = spacing.xxl)
+                        .padding(bottom = spacing.xl)
                         .heightIn(min = touch.primaryButtonHeight),
             ) {
                 if (isSaving) {

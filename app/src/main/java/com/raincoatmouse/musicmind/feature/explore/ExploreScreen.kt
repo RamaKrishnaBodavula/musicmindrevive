@@ -15,9 +15,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -43,6 +47,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import com.raincoatmouse.musicmind.domain.model.SeedAlbum
 import com.raincoatmouse.musicmind.ui.components.AlbumCoverImage
 import com.raincoatmouse.musicmind.ui.components.EditorialDivider
@@ -56,6 +61,7 @@ fun ExploreScreen(
     onSearchSubmitted: (String) -> Unit,
     onClearRecentSearches: () -> Unit,
     onAlbumClick: (String) -> Unit,
+    onArtistClick: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val spacing = MusicMindTheme.spacing
@@ -74,6 +80,23 @@ fun ExploreScreen(
                         album.artist.lowercase().contains(q) ||
                         album.tags.any { it.lowercase().contains(q) }
                 }
+            }
+        }
+    val matchingArtists =
+        remember(query, albums) {
+            if (query.isBlank()) {
+                emptyList()
+            } else {
+                val q = query.trim().lowercase()
+                albums
+                    .groupBy { it.artist }
+                    .entries
+                    .filter { (artist, artistAlbums) ->
+                        artist.lowercase().contains(q) ||
+                            artistAlbums.any { a -> a.tags.any { it.lowercase().contains(q) } }
+                    }
+                    .map { (artist, artistAlbums) -> artist to artistAlbums.first() }
+                    .take(8)
             }
         }
 
@@ -176,7 +199,7 @@ fun ExploreScreen(
                 }
             }
 
-            filtered.isEmpty() -> {
+            filtered.isEmpty() && matchingArtists.isEmpty() -> {
                 Column(
                     modifier =
                         Modifier
@@ -212,6 +235,62 @@ fun ExploreScreen(
                     contentPadding = PaddingValues(bottom = spacing.lg),
                     modifier = Modifier.fillMaxSize(),
                 ) {
+                    if (matchingArtists.isNotEmpty()) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                                Text(
+                                    text = "Artists",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                )
+                                LazyRow(
+                                    horizontalArrangement = Arrangement.spacedBy(spacing.md),
+                                    contentPadding = PaddingValues(vertical = spacing.xxs),
+                                ) {
+                                    items(matchingArtists, key = { it.first }) { (artistName, sampleAlbum) ->
+                                        Column(
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            modifier =
+                                                Modifier
+                                                    .padding(vertical = spacing.xxs)
+                                                    .clickable {
+                                                        onSearchSubmitted(query.trim())
+                                                        onArtistClick(artistName)
+                                                    },
+                                        ) {
+                                            AlbumCoverImage(
+                                                albumId = sampleAlbum.id,
+                                                tags = sampleAlbum.tags,
+                                                coverUrl = sampleAlbum.coverUrl,
+                                                contentDescription = artistName,
+                                                modifier =
+                                                    Modifier
+                                                        .size(64.dp)
+                                                        .clip(CircleShape),
+                                            )
+                                            Spacer(modifier = Modifier.height(spacing.xxs))
+                                            Text(
+                                                text = artistName,
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                            )
+                                        }
+                                    }
+                                }
+                                if (filtered.isNotEmpty()) {
+                                    Spacer(modifier = Modifier.height(spacing.xs))
+                                    Text(
+                                        text = "Albums",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.onBackground,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     items(filtered, key = { it.id }) { album ->
                         Box(
                             modifier =

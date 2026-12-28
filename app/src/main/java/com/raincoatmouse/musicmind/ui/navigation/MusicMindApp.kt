@@ -294,6 +294,9 @@ fun MusicMindApp(
                         onAlbumClick = { albumId ->
                             navController.navigate(MusicMindRoute.AlbumDetail(albumId))
                         },
+                        onArtistClick = { artistName ->
+                            navController.navigate(MusicMindRoute.ArtistDetail(artistName))
+                        },
                     )
                 }
 
@@ -375,6 +378,9 @@ fun MusicMindApp(
                         catalogAlbums = seedAlbums,
                         onAlbumClick = { albumId ->
                             navController.navigate(MusicMindRoute.AlbumDetail(albumId))
+                        },
+                        onArtistClick = { nextArtist ->
+                            navController.navigate(MusicMindRoute.ArtistDetail(nextArtist))
                         },
                         onBack = { navController.popBackStack() },
                     )

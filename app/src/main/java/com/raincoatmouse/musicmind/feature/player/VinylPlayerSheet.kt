@@ -198,6 +198,7 @@ fun FloatingMiniPlayer(
  * larger center cover artwork, Palette-extracted full-screen ambient gradient, gentle breathing
  * rhythm pulse, and live procedural vinyl crackle control.
  */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun VinylPlayerOverlay(
     state: VinylPlayerState,
@@ -371,62 +372,65 @@ fun VinylPlayerOverlay(
                     .padding(horizontal = spacing.lg, vertical = spacing.sm),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            // Subtle drag handle indicating swipe-down to collapse
-            Box(
-                modifier =
-                    Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .padding(bottom = spacing.xs)
-                        .size(width = 40.dp, height = 4.dp)
-                        .clip(RoundedCornerShape(radius.pill))
-                        .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)),
-            )
-
-            // Top bar
-            Row(
+            // Header: drag handle grouped tightly with top action buttons
+            Column(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(spacing.xs),
             ) {
-                Surface(
-                    onClick = onClose,
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.70f),
-                    modifier = Modifier.size(touch.min),
+                Box(
+                    modifier =
+                        Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .size(width = 40.dp, height = 4.dp)
+                            .clip(RoundedCornerShape(radius.pill))
+                            .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)),
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Rounded.Close,
-                            contentDescription = "Close player",
-                            tint = MaterialTheme.colorScheme.onSurface,
+                    Surface(
+                        onClick = onClose,
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.70f),
+                        modifier = Modifier.size(touch.min),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = "Close player",
+                                tint = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(radius.pill),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.70f),
+                    ) {
+                        Text(
+                            text = "Solo · Vinyl",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(horizontal = spacing.sm, vertical = spacing.xs),
                         )
                     }
-                }
 
-                Surface(
-                    shape = RoundedCornerShape(radius.pill),
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.70f),
-                ) {
-                    Text(
-                        text = "Solo · Vinyl",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(horizontal = spacing.sm, vertical = spacing.xs),
-                    )
-                }
-
-                Surface(
-                    onClick = onPickFile,
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.70f),
-                    modifier = Modifier.size(touch.min),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Rounded.FolderOpen,
-                            contentDescription = "Load local audio file",
-                            tint = MaterialTheme.colorScheme.onSurface,
-                        )
+                    Surface(
+                        onClick = onPickFile,
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.70f),
+                        modifier = Modifier.size(touch.min),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Rounded.FolderOpen,
+                                contentDescription = "Load local audio file",
+                                tint = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
                     }
                 }
             }
@@ -439,6 +443,7 @@ fun VinylPlayerOverlay(
                     isLoading = lyricsLoading,
                     errorMessage = lyricsError,
                     hasTrack = track != null,
+                    onSeekTo = onSeekTo,
                     modifier =
                         Modifier
                             .fillMaxWidth()
@@ -601,6 +606,12 @@ fun VinylPlayerOverlay(
                 }
 
                 Column {
+                    val sliderColors =
+                        SliderDefaults.colors(
+                            thumbColor = MaterialTheme.colorScheme.onBackground,
+                            activeTrackColor = MaterialTheme.colorScheme.onBackground,
+                            inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+                        )
                     Slider(
                         value = state.progress,
                         onValueChange = { fraction ->
@@ -608,12 +619,14 @@ fun VinylPlayerOverlay(
                                 onSeekTo((fraction * state.durationMs).toLong())
                             }
                         },
-                        colors =
-                            SliderDefaults.colors(
-                                thumbColor = MaterialTheme.colorScheme.onBackground,
-                                activeTrackColor = MaterialTheme.colorScheme.onBackground,
-                                inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
-                            ),
+                        colors = sliderColors,
+                        track = { sliderState ->
+                            SliderDefaults.Track(
+                                sliderState = sliderState,
+                                colors = sliderColors,
+                                drawStopIndicator = null,
+                            )
+                        },
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -787,6 +800,7 @@ private fun SyncedLyricsPanel(
     isLoading: Boolean,
     errorMessage: String?,
     hasTrack: Boolean,
+    onSeekTo: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = MusicMindTheme.spacing
@@ -847,7 +861,12 @@ private fun SyncedLyricsPanel(
                                         MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
                                     },
                                 textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.xs),
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .clickable { onSeekTo(line.timestampMs) }
+                                        .padding(horizontal = spacing.xs, vertical = 4.dp),
                             )
                         }
                     }
