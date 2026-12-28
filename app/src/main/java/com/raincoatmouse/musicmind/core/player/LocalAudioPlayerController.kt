@@ -258,6 +258,7 @@ class LocalAudioPlayerController(
             it.copy(
                 currentQueueIndex = index,
                 currentTrack = q[index],
+                isPlaying = true,
                 positionMs = 0L,
                 durationMs = q[index].durationMs,
                 errorMessage = null,

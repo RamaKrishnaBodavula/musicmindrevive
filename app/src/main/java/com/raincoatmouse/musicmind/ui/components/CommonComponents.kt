@@ -168,38 +168,47 @@ fun LinerNotesPanel(
     val spacing = MusicMindTheme.spacing
     GlassPanel(modifier = modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.padding(spacing.md),
-            verticalArrangement = Arrangement.spacedBy(spacing.sm),
+            modifier = Modifier.padding(spacing.lg),
+            verticalArrangement = Arrangement.spacedBy(spacing.md),
         ) {
             if (!story.isNullOrBlank()) {
                 Text(
                     text = story,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style =
+                        MaterialTheme.typography.bodyLarge.copy(
+                            lineHeight = androidx.compose.ui.unit.TextUnit(24f, androidx.compose.ui.unit.TextUnitType.Sp),
+                        ),
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
 
             val highlights =
                 listOfNotNull(
-                    listenFor?.takeIf { it.isNotBlank() }?.let { "Listen for" to it },
-                    bestMoment?.takeIf { it.isNotBlank() }?.let { "When to play" to it },
-                    recordedAt?.takeIf { it.isNotBlank() }?.let { "Recorded" to it },
+                    listenFor?.takeIf { it.isNotBlank() }?.let { "LISTEN FOR" to it },
+                    bestMoment?.takeIf { it.isNotBlank() }?.let { "WHEN TO PLAY" to it },
+                    recordedAt?.takeIf { it.isNotBlank() }?.let { "RECORDED" to it },
                 )
 
             if (highlights.isNotEmpty()) {
                 EditorialDivider()
-                Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
                     highlights.forEach { (label, value) ->
-                        Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs / 2)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
                             Text(
                                 text = label,
-                                style = MaterialTheme.typography.labelSmall,
+                                style =
+                                    MaterialTheme.typography.labelSmall.copy(
+                                        letterSpacing = androidx.compose.ui.unit.TextUnit(0.8f, androidx.compose.ui.unit.TextUnitType.Sp),
+                                    ),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Text(
                                 text = value,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
+                                style =
+                                    MaterialTheme.typography.bodyMedium.copy(
+                                        lineHeight = androidx.compose.ui.unit.TextUnit(20f, androidx.compose.ui.unit.TextUnitType.Sp),
+                                    ),
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.90f),
                             )
                         }
                     }
@@ -207,6 +216,7 @@ fun LinerNotesPanel(
             }
 
             if (footer != null) {
+                EditorialDivider()
                 footer()
             }
         }

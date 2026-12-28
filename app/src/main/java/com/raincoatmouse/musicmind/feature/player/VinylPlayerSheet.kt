@@ -1146,17 +1146,6 @@ fun VinylPlayerOverlay(
             }
         }
 
-        // Subtle floating silent reactions drifting across the vinyl area
-        if (cafeRoomState.isInRoom) {
-            FloatingCafeReactionOverlay(
-                reaction = cafeRoomState.latestReaction,
-                modifier =
-                    Modifier
-                        .align(Alignment.Center)
-                        .padding(top = 60.dp),
-            )
-        }
-
         // In-window Vinyl Cafe room/chat overlay
         VinylCafeSheet(
             visible = showCafeSheet,
@@ -1188,6 +1177,17 @@ fun VinylPlayerOverlay(
             onClearError = { vinylCafeManager?.clearError() },
             onDismiss = { showCafeSheet = false },
         )
+
+        // Subtle floating silent reactions rendered above both vinyl and open Cafe sheet
+        if (cafeRoomState.isInRoom) {
+            FloatingCafeReactionOverlay(
+                reaction = cafeRoomState.latestReaction,
+                modifier =
+                    Modifier
+                        .align(Alignment.Center)
+                        .padding(top = 60.dp),
+            )
+        }
     }
 }
 

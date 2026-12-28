@@ -245,11 +245,10 @@ fun VinylCafeSheet(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .verticalScroll(rememberScrollState())
                             .padding(horizontal = spacing.lg, vertical = spacing.md),
                     verticalArrangement = Arrangement.spacedBy(spacing.sm),
                 ) {
-                    // Header
+                    // Header (always pinned below status bar when keyboard opens)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -285,346 +284,355 @@ fun VinylCafeSheet(
 
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.14f))
 
-                    when {
-                        !roomState.isConfigured -> {
-                            Text(
-                                text = "Realtime Database is not configured in this build.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(vertical = spacing.sm),
-                            )
-                        }
-
-                        !isSignedIn -> {
-                            Text(
-                                text = "Sign in (or tap Continue as guest) in Settings to open or join a Vinyl Cafe.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(vertical = spacing.sm),
-                            )
-                        }
-
-                        !roomState.isInRoom -> {
-                            OutlinedTextField(
-                                value = displayName,
-                                onValueChange = { displayName = it.take(24) },
-                                label = { Text("Your name in the room") },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            OutlinedTextField(
-                                value = roomLabel,
-                                onValueChange = { roomLabel = it.take(32) },
-                                label = { Text("Room label (optional)") },
-                                placeholder = { Text("e.g. Late Night Jazz") },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                            Button(
-                                onClick = { onCreateRoom(roomLabel, displayName) },
-                                enabled = !roomState.isBusy,
-                                modifier = Modifier.fillMaxWidth().heightIn(min = touch.min),
-                            ) {
-                                if (roomState.isBusy) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(18.dp),
-                                        strokeWidth = 2.dp,
-                                        color = MaterialTheme.colorScheme.onPrimary,
-                                    )
-                                } else {
-                                    Text("Open a new table")
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.height(2.dp))
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.14f))
-                            Spacer(modifier = Modifier.height(2.dp))
-
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                OutlinedTextField(
-                                    value = joinCode,
-                                    onValueChange = {
-                                        joinCode = VinylCafeHelpers.normalizeRoomCode(it)
-                                        onClearError()
-                                    },
-                                    label = { Text("6-char room code") },
-                                    singleLine = true,
-                                    modifier = Modifier.weight(1f),
+                    Column(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .weight(1f, fill = false)
+                                .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(spacing.sm),
+                    ) {
+                        when {
+                            !roomState.isConfigured -> {
+                                Text(
+                                    text = "Realtime Database is not configured in this build.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(vertical = spacing.sm),
                                 )
-                                OutlinedButton(
-                                    onClick = { onJoinRoom(joinCode, displayName) },
-                                    enabled = !roomState.isBusy && joinCode.length >= 4,
-                                    modifier = Modifier.heightIn(min = 52.dp),
-                                ) {
-                                    Text("Join")
-                                }
                             }
-                        }
 
-                        else -> {
-                            // Table code pass card
-                            Surface(
-                                shape = RoundedCornerShape(radius.card),
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
+                            !isSignedIn -> {
+                                Text(
+                                    text = "Sign in (or tap Continue as guest) in Settings to open or join a Vinyl Cafe.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(vertical = spacing.sm),
+                                )
+                            }
+
+                            !roomState.isInRoom -> {
+                                OutlinedTextField(
+                                    value = displayName,
+                                    onValueChange = { displayName = it.take(24) },
+                                    label = { Text("Your name in the room") },
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                OutlinedTextField(
+                                    value = roomLabel,
+                                    onValueChange = { roomLabel = it.take(32) },
+                                    label = { Text("Room label (optional)") },
+                                    placeholder = { Text("e.g. Late Night Jazz") },
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                                Button(
+                                    onClick = { onCreateRoom(roomLabel, displayName) },
+                                    enabled = !roomState.isBusy,
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = touch.min),
+                                ) {
+                                    if (roomState.isBusy) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(18.dp),
+                                            strokeWidth = 2.dp,
+                                            color = MaterialTheme.colorScheme.onPrimary,
+                                        )
+                                    } else {
+                                        Text("Open a new table")
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(2.dp))
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.14f))
+                                Spacer(modifier = Modifier.height(2.dp))
+
                                 Row(
-                                    modifier = Modifier.padding(horizontal = spacing.md, vertical = spacing.xs),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(spacing.xs),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Column {
-                                        Text(
-                                            text = "TABLE CODE",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                        Text(
-                                            text = roomState.roomCode.orEmpty(),
-                                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            letterSpacing = 2.sp,
-                                        )
-                                    }
-                                    Row(horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                                        OutlinedButton(
-                                            onClick = {
-                                                clipboard.setText(AnnotatedString(roomState.roomCode.orEmpty()))
-                                                copiedBanner = true
-                                            },
-                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                            modifier = Modifier.heightIn(min = 38.dp),
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Rounded.ContentCopy,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(15.dp),
-                                            )
-                                            Spacer(modifier = Modifier.size(4.dp))
-                                            Text(if (copiedBanner) "Copied" else "Copy")
-                                        }
-                                        OutlinedButton(
-                                            onClick = onLeaveRoom,
-                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                                            modifier = Modifier.heightIn(min = 38.dp),
-                                        ) {
-                                            Text("Leave")
-                                        }
+                                    OutlinedTextField(
+                                        value = joinCode,
+                                        onValueChange = {
+                                            joinCode = VinylCafeHelpers.normalizeRoomCode(it)
+                                            onClearError()
+                                        },
+                                        label = { Text("6-char room code") },
+                                        singleLine = true,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    OutlinedButton(
+                                        onClick = { onJoinRoom(joinCode, displayName) },
+                                        enabled = !roomState.isBusy && joinCode.length >= 4,
+                                        modifier = Modifier.heightIn(min = 52.dp),
+                                    ) {
+                                        Text("Join")
                                     }
                                 }
                             }
 
-                            // Track match prompt
-                            val trackTitle = roomState.playback?.trackTitle.orEmpty()
-                            val me = roomState.members.firstOrNull { it.uid == currentUserId }
-                            if (trackTitle.isNotBlank() && me != null && !me.matched) {
+                            else -> {
+                                // Table code pass card
                                 Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                                    shape = RoundedCornerShape(radius.card),
+                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
                                     modifier = Modifier.fillMaxWidth(),
                                 ) {
-                                    Text(
-                                        text = "Load \"$trackTitle\" to spin in sync.",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier.padding(horizontal = spacing.sm, vertical = 6.dp),
-                                    )
-                                }
-                            }
-
-                            // Listener pills (deduplicated by uid, clear (You) label)
-                            LazyRow(
-                                horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                items(roomState.members.distinctBy { it.uid }, key = { it.uid }) { member ->
-                                    val isMe = member.uid == currentUserId
-                                    val label = if (isMe) "${member.displayName} (You)" else member.displayName
-                                    Surface(
-                                        shape = RoundedCornerShape(radius.pill),
-                                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
-                                        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = spacing.md, vertical = spacing.xs),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                        ) {
-                                            Box(
-                                                modifier =
-                                                    Modifier
-                                                        .size(7.dp)
-                                                        .clip(CircleShape)
-                                                        .background(
-                                                            if (member.matched) {
-                                                                Color(0xFF34C759)
-                                                            } else {
-                                                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
-                                                            },
-                                                        ),
-                                            )
+                                        Column {
                                             Text(
-                                                text = label,
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = MaterialTheme.colorScheme.onSurface,
-                                                maxLines = 1,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-
-                            // Silent reaction buttons with visible color emojis
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(spacing.sm, Alignment.CenterHorizontally),
-                            ) {
-                                VinylCafeHelpers.REACTIONS.forEach { glyph ->
-                                    Surface(
-                                        onClick = { onSendReaction(glyph) },
-                                        shape = CircleShape,
-                                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
-                                        border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.28f)),
-                                        modifier = Modifier.size(46.dp),
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Text(text = glyph, fontSize = 20.sp)
-                                        }
-                                    }
-                                }
-                            }
-
-                            // Dedicated opaque chat box container
-                            val listState = rememberLazyListState()
-                            LaunchedEffect(roomState.messages.size) {
-                                if (roomState.messages.isNotEmpty()) {
-                                    listState.animateScrollToItem(roomState.messages.lastIndex)
-                                }
-                            }
-                            Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.38f),
-                                border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.18f)),
-                                modifier = Modifier.fillMaxWidth().height(172.dp),
-                            ) {
-                                LazyColumn(
-                                    state = listState,
-                                    contentPadding = PaddingValues(spacing.sm),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    if (roomState.messages.isEmpty()) {
-                                        item {
-                                            Text(
-                                                text = "No notes yet — drop a thought about this record.",
-                                                style = MaterialTheme.typography.bodySmall,
+                                                text = "TABLE CODE",
+                                                style = MaterialTheme.typography.labelSmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             )
+                                            Text(
+                                                text = roomState.roomCode.orEmpty(),
+                                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                letterSpacing = 2.sp,
+                                            )
                                         }
-                                    } else {
-                                        items(roomState.messages, key = { it.id }) { msg ->
-                                            val isMine = msg.senderUid == currentUserId
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                horizontalArrangement = if (isMine) Arrangement.End else Arrangement.Start,
+                                        Row(horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                                            OutlinedButton(
+                                                onClick = {
+                                                    clipboard.setText(AnnotatedString(roomState.roomCode.orEmpty()))
+                                                    copiedBanner = true
+                                                },
+                                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                                modifier = Modifier.heightIn(min = 38.dp),
                                             ) {
-                                                Surface(
-                                                    shape = RoundedCornerShape(14.dp),
-                                                    color =
-                                                        if (isMine) {
-                                                            MaterialTheme.colorScheme.primary
-                                                        } else {
-                                                            MaterialTheme.colorScheme.surfaceVariant
-                                                        },
+                                                Icon(
+                                                    imageVector = Icons.Rounded.ContentCopy,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(15.dp),
+                                                )
+                                                Spacer(modifier = Modifier.size(4.dp))
+                                                Text(if (copiedBanner) "Copied" else "Copy")
+                                            }
+                                            OutlinedButton(
+                                                onClick = onLeaveRoom,
+                                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                                modifier = Modifier.heightIn(min = 38.dp),
+                                            ) {
+                                                Text("Leave")
+                                            }
+                                        }
+                                    }
+                                }
+
+                                // Track match prompt
+                                val trackTitle = roomState.playback?.trackTitle.orEmpty()
+                                val me = roomState.members.firstOrNull { it.uid == currentUserId }
+                                if (trackTitle.isNotBlank() && me != null && !me.matched) {
+                                    Surface(
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        Text(
+                                            text = "Load \"$trackTitle\" to spin in sync.",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.padding(horizontal = spacing.sm, vertical = 6.dp),
+                                        )
+                                    }
+                                }
+
+                                // Listener pills (deduplicated by uid, clear (You) label)
+                                LazyRow(
+                                    horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    items(roomState.members.distinctBy { it.uid }, key = { it.uid }) { member ->
+                                        val isMe = member.uid == currentUserId
+                                        val label = if (isMe) "${member.displayName} (You)" else member.displayName
+                                        Surface(
+                                            shape = RoundedCornerShape(radius.pill),
+                                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                                            border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                            ) {
+                                                Box(
+                                                    modifier =
+                                                        Modifier
+                                                            .size(7.dp)
+                                                            .clip(CircleShape)
+                                                            .background(
+                                                                if (member.matched) {
+                                                                    Color(0xFF34C759)
+                                                                } else {
+                                                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+                                                                },
+                                                            ),
+                                                )
+                                                Text(
+                                                    text = label,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                    maxLines = 1,
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+
+                                // Silent reaction buttons with visible color emojis
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(spacing.sm, Alignment.CenterHorizontally),
+                                ) {
+                                    VinylCafeHelpers.REACTIONS.forEach { glyph ->
+                                        Surface(
+                                            onClick = { onSendReaction(glyph) },
+                                            shape = CircleShape,
+                                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
+                                            border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.28f)),
+                                            modifier = Modifier.size(46.dp),
+                                        ) {
+                                            Box(contentAlignment = Alignment.Center) {
+                                                Text(text = glyph, fontSize = 20.sp)
+                                            }
+                                        }
+                                    }
+                                }
+
+                                // Dedicated opaque chat box container
+                                val listState = rememberLazyListState()
+                                LaunchedEffect(roomState.messages.size) {
+                                    if (roomState.messages.isNotEmpty()) {
+                                        listState.animateScrollToItem(roomState.messages.lastIndex)
+                                    }
+                                }
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.38f),
+                                    border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.18f)),
+                                    modifier = Modifier.fillMaxWidth().height(172.dp),
+                                ) {
+                                    LazyColumn(
+                                        state = listState,
+                                        contentPadding = PaddingValues(spacing.sm),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        if (roomState.messages.isEmpty()) {
+                                            item {
+                                                Text(
+                                                    text = "No notes yet — drop a thought about this record.",
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                )
+                                            }
+                                        } else {
+                                            items(roomState.messages, key = { it.id }) { msg ->
+                                                val isMine = msg.senderUid == currentUserId
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    horizontalArrangement = if (isMine) Arrangement.End else Arrangement.Start,
                                                 ) {
-                                                    Column(
-                                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                                    Surface(
+                                                        shape = RoundedCornerShape(14.dp),
+                                                        color =
+                                                            if (isMine) {
+                                                                MaterialTheme.colorScheme.primary
+                                                            } else {
+                                                                MaterialTheme.colorScheme.surfaceVariant
+                                                            },
                                                     ) {
-                                                        if (!isMine) {
+                                                        Column(
+                                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                                        ) {
+                                                            if (!isMine) {
+                                                                Text(
+                                                                    text = msg.from,
+                                                                    style =
+                                                                        MaterialTheme.typography.labelSmall.copy(
+                                                                            fontWeight = FontWeight.SemiBold,
+                                                                        ),
+                                                                    color = MaterialTheme.colorScheme.primary,
+                                                                )
+                                                            }
                                                             Text(
-                                                                text = msg.from,
-                                                                style =
-                                                                    MaterialTheme.typography.labelSmall.copy(
-                                                                        fontWeight = FontWeight.SemiBold,
-                                                                    ),
-                                                                color = MaterialTheme.colorScheme.primary,
+                                                                text = msg.text,
+                                                                style = MaterialTheme.typography.bodySmall,
+                                                                color =
+                                                                    if (isMine) {
+                                                                        MaterialTheme.colorScheme.onPrimary
+                                                                    } else {
+                                                                        MaterialTheme.colorScheme.onSurface
+                                                                    },
                                                             )
                                                         }
-                                                        Text(
-                                                            text = msg.text,
-                                                            style = MaterialTheme.typography.bodySmall,
-                                                            color =
-                                                                if (isMine) {
-                                                                    MaterialTheme.colorScheme.onPrimary
-                                                                } else {
-                                                                    MaterialTheme.colorScheme.onSurface
-                                                                },
-                                                        )
                                                     }
                                                 }
                                             }
                                         }
                                     }
                                 }
-                            }
 
-                            // Composer
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                OutlinedTextField(
-                                    value = messageInput,
-                                    onValueChange = { messageInput = it.take(240) },
-                                    placeholder = { Text("Say something about the track...") },
-                                    singleLine = true,
-                                    modifier = Modifier.weight(1f),
-                                )
-                                Surface(
-                                    onClick = {
-                                        if (messageInput.isNotBlank()) {
-                                            onSendMessage(messageInput)
-                                            messageInput = ""
-                                        }
-                                    },
-                                    shape = CircleShape,
-                                    color =
-                                        if (messageInput.isNotBlank()) {
-                                            MaterialTheme.colorScheme.primary
-                                        } else {
-                                            MaterialTheme.colorScheme.surfaceVariant
-                                        },
-                                    modifier = Modifier.size(touch.min),
+                                // Composer
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                                    verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = Icons.AutoMirrored.Rounded.Send,
-                                            contentDescription = "Send message",
-                                            tint =
-                                                if (messageInput.isNotBlank()) {
-                                                    MaterialTheme.colorScheme.onPrimary
-                                                } else {
-                                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                                },
-                                            modifier = Modifier.size(20.dp),
-                                        )
+                                    OutlinedTextField(
+                                        value = messageInput,
+                                        onValueChange = { messageInput = it.take(240) },
+                                        placeholder = { Text("Say something about the track...") },
+                                        singleLine = true,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    Surface(
+                                        onClick = {
+                                            if (messageInput.isNotBlank()) {
+                                                onSendMessage(messageInput)
+                                                messageInput = ""
+                                            }
+                                        },
+                                        shape = CircleShape,
+                                        color =
+                                            if (messageInput.isNotBlank()) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                MaterialTheme.colorScheme.surfaceVariant
+                                            },
+                                        modifier = Modifier.size(touch.min),
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                imageVector = Icons.AutoMirrored.Rounded.Send,
+                                                contentDescription = "Send message",
+                                                tint =
+                                                    if (messageInput.isNotBlank()) {
+                                                        MaterialTheme.colorScheme.onPrimary
+                                                    } else {
+                                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                                    },
+                                                modifier = Modifier.size(20.dp),
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
 
-                    if (!roomState.errorMessage.isNullOrBlank()) {
-                        Text(
-                            text = roomState.errorMessage,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error,
-                        )
+                        if (!roomState.errorMessage.isNullOrBlank()) {
+                            Text(
+                                text = roomState.errorMessage,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
                     }
                 }
             }

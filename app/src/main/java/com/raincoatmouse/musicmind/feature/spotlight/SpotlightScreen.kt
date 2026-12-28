@@ -258,8 +258,8 @@ fun SpotlightScreen(
                         }
 
                         Column(
-                            modifier = Modifier.padding(horizontal = spacing.lg, vertical = spacing.md),
-                            verticalArrangement = Arrangement.spacedBy(spacing.md),
+                            modifier = Modifier.padding(horizontal = spacing.lg, vertical = spacing.lg),
+                            verticalArrangement = Arrangement.spacedBy(spacing.lg),
                         ) {
                             // Thumb-zone pill action row: Previous / Listen / Save / Skip
                             Row(
