@@ -115,3 +115,44 @@ data class UserPreferences(
     val vinylCrackleEnabled: Boolean = false,
     val lastSpotlightDate: String? = null,
 )
+
+data class LocalTrack(
+    val uriString: String,
+    val title: String,
+    val artist: String,
+    val album: String,
+    val durationMs: Long,
+    val embeddedArtworkBytes: ByteArray? = null,
+) {
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is LocalTrack) return false
+        return uriString == other.uriString &&
+            title == other.title &&
+            artist == other.artist &&
+            album == other.album &&
+            durationMs == other.durationMs &&
+            embeddedArtworkBytes.contentEquals(other.embeddedArtworkBytes)
+    }
+
+    override fun hashCode(): Int {
+        var result = uriString.hashCode()
+        result = 31 * result + title.hashCode()
+        result = 31 * result + artist.hashCode()
+        result = 31 * result + album.hashCode()
+        result = 31 * result + durationMs.hashCode()
+        result = 31 * result + (embeddedArtworkBytes?.contentHashCode() ?: 0)
+        return result
+    }
+}
+
+data class VinylPlayerState(
+    val currentTrack: LocalTrack? = null,
+    val isPlaying: Boolean = false,
+    val positionMs: Long = 0L,
+    val durationMs: Long = 0L,
+    val errorMessage: String? = null,
+) {
+    val progress: Float
+        get() = if (durationMs > 0L) (positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f) else 0f
+}

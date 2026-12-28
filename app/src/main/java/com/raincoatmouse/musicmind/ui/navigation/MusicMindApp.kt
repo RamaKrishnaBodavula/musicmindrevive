@@ -1,6 +1,16 @@
 package com.raincoatmouse.musicmind.ui.navigation
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material.icons.Icons
@@ -37,6 +47,8 @@ import com.raincoatmouse.musicmind.feature.album.AlbumDetailScreen
 import com.raincoatmouse.musicmind.feature.artist.ArtistDetailScreen
 import com.raincoatmouse.musicmind.feature.explore.ExploreScreen
 import com.raincoatmouse.musicmind.feature.lists.ListsScreen
+import com.raincoatmouse.musicmind.feature.player.FloatingMiniPlayer
+import com.raincoatmouse.musicmind.feature.player.VinylPlayerOverlay
 import com.raincoatmouse.musicmind.feature.settings.SettingsScreen
 import com.raincoatmouse.musicmind.feature.spotlight.SpotlightScreen
 import kotlinx.coroutines.launch
@@ -71,8 +83,20 @@ fun MusicMindApp(
         .collectAsStateWithLifecycle(initialValue = emptyList())
     val preferences by appContainer.preferencesDataStore.preferences
         .collectAsStateWithLifecycle(initialValue = UserPreferences())
+    val playerState by appContainer.localAudioPlayer.state
+        .collectAsStateWithLifecycle()
 
     var isSpotlightLoading by remember { mutableStateOf(true) }
+    var isPlayerExpanded by remember { mutableStateOf(false) }
+
+    val audioFilePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            appContainer.localAudioPlayer.loadLocalUri(uri)
+            isPlayerExpanded = true
+        }
+    }
 
     LaunchedEffect(Unit) {
         appContainer.userListRepository.ensureDefaultSavedList()
@@ -88,133 +112,164 @@ fun MusicMindApp(
         currentDestination?.hasRoute(tab.route::class) == true
     }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        contentWindowInsets = WindowInsets.safeDrawing,
-        bottomBar = {
-            if (showBottomBar) {
-                NavigationBar(
-                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-                    contentColor = MaterialTheme.colorScheme.onSurface,
-                ) {
-                    topLevelTabs.forEach { tab ->
-                        val selected = currentDestination?.hasRoute(tab.route::class) == true
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = {
-                                navController.navigate(tab.route) {
-                                    popUpTo<MusicMindRoute.Spotlight> { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = { Icon(tab.icon, contentDescription = tab.label) },
-                            label = { Text(tab.label) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.onBackground,
-                                selectedTextColor = MaterialTheme.colorScheme.onBackground,
-                                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                            ),
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+            contentWindowInsets = WindowInsets.safeDrawing,
+            bottomBar = {
+                if (showBottomBar) {
+                    Column {
+                        FloatingMiniPlayer(
+                            state = playerState,
+                            onExpand = { isPlayerExpanded = true },
+                            onTogglePlayPause = { appContainer.localAudioPlayer.togglePlayPause() },
+                            onPickFile = { audioFilePicker.launch(arrayOf("audio/*")) },
                         )
+                        NavigationBar(
+                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                        ) {
+                            topLevelTabs.forEach { tab ->
+                                val selected = currentDestination?.hasRoute(tab.route::class) == true
+                                NavigationBarItem(
+                                    selected = selected,
+                                    onClick = {
+                                        navController.navigate(tab.route) {
+                                            popUpTo<MusicMindRoute.Spotlight> { saveState = true }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
+                                    },
+                                    icon = { Icon(tab.icon, contentDescription = tab.label) },
+                                    label = { Text(tab.label) },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = MaterialTheme.colorScheme.onBackground,
+                                        selectedTextColor = MaterialTheme.colorScheme.onBackground,
+                                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    ),
+                                )
+                            }
+                        }
                     }
                 }
+            },
+        ) { innerPadding ->
+            NavHost(
+                navController = navController,
+                startDestination = MusicMindRoute.Spotlight,
+                modifier = Modifier.padding(innerPadding),
+            ) {
+                composable<MusicMindRoute.Spotlight> {
+                    SpotlightScreen(
+                        album = todaySpotlight,
+                        rotationAlbums = seedAlbums,
+                        isLoading = isSpotlightLoading,
+                        onSkipClick = {
+                            val current = todaySpotlight ?: return@SpotlightScreen
+                            scope.launch {
+                                appContainer.spotlightRepository.skipCurrentSpotlight(todayKey, current.id)
+                            }
+                        },
+                        onSaveClick = {
+                            val current = todaySpotlight ?: return@SpotlightScreen
+                            scope.launch {
+                                val savedList = appContainer.userListRepository.ensureDefaultSavedList()
+                                appContainer.userListRepository.addAlbumToList(savedList.id, current.id)
+                            }
+                        },
+                        onOpenAlbum = { albumId ->
+                            navController.navigate(MusicMindRoute.AlbumDetail(albumId))
+                        },
+                        onOpenArtist = { artistName ->
+                            navController.navigate(MusicMindRoute.ArtistDetail(artistName))
+                        },
+                    )
+                }
+
+                composable<MusicMindRoute.Explore> {
+                    ExploreScreen(
+                        albums = seedAlbums,
+                        onAlbumClick = { albumId ->
+                            navController.navigate(MusicMindRoute.AlbumDetail(albumId))
+                        },
+                    )
+                }
+
+                composable<MusicMindRoute.Lists> {
+                    ListsScreen(
+                        lists = userLists,
+                        onCreateList = { name ->
+                            scope.launch {
+                                appContainer.userListRepository.createList(name)
+                            }
+                        },
+                    )
+                }
+
+                composable<MusicMindRoute.Settings> {
+                    SettingsScreen(
+                        preferences = preferences,
+                        onThemeModeChange = { mode ->
+                            scope.launch { appContainer.preferencesDataStore.setThemeMode(mode) }
+                        },
+                        onDynamicTintChange = { enabled ->
+                            scope.launch { appContainer.preferencesDataStore.setDynamicArtworkTint(enabled) }
+                        },
+                        onVinylCrackleChange = { enabled ->
+                            scope.launch { appContainer.preferencesDataStore.setVinylCrackle(enabled) }
+                        },
+                    )
+                }
+
+                composable<MusicMindRoute.AlbumDetail> { backStackEntry ->
+                    val route = backStackEntry.toRoute<MusicMindRoute.AlbumDetail>()
+                    AlbumDetailScreen(
+                        albumId = route.albumId,
+                        albumRepository = appContainer.albumRepository,
+                        onSaveAlbum = { albumId ->
+                            scope.launch {
+                                val savedList = appContainer.userListRepository.ensureDefaultSavedList()
+                                appContainer.userListRepository.addAlbumToList(savedList.id, albumId)
+                            }
+                        },
+                        onOpenArtist = { artistName ->
+                            navController.navigate(MusicMindRoute.ArtistDetail(artistName))
+                        },
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+
+                composable<MusicMindRoute.ArtistDetail> { backStackEntry ->
+                    val route = backStackEntry.toRoute<MusicMindRoute.ArtistDetail>()
+                    ArtistDetailScreen(
+                        artistName = route.artistName,
+                        onBack = { navController.popBackStack() },
+                    )
+                }
             }
-        },
-    ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = MusicMindRoute.Spotlight,
-            modifier = Modifier.padding(innerPadding),
+        }
+
+        // Expandable full-bleed Solo Vinyl Player overlay
+        AnimatedVisibility(
+            visible = isPlayerExpanded,
+            enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+            exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
         ) {
-            composable<MusicMindRoute.Spotlight> {
-                SpotlightScreen(
-                    album = todaySpotlight,
-                    rotationAlbums = seedAlbums,
-                    isLoading = isSpotlightLoading,
-                    onSkipClick = {
-                        val current = todaySpotlight ?: return@SpotlightScreen
-                        scope.launch {
-                            appContainer.spotlightRepository.skipCurrentSpotlight(todayKey, current.id)
-                        }
-                    },
-                    onSaveClick = {
-                        val current = todaySpotlight ?: return@SpotlightScreen
-                        scope.launch {
-                            val savedList = appContainer.userListRepository.ensureDefaultSavedList()
-                            appContainer.userListRepository.addAlbumToList(savedList.id, current.id)
-                        }
-                    },
-                    onOpenAlbum = { albumId ->
-                        navController.navigate(MusicMindRoute.AlbumDetail(albumId))
-                    },
-                    onOpenArtist = { artistName ->
-                        navController.navigate(MusicMindRoute.ArtistDetail(artistName))
-                    },
-                )
-            }
-
-            composable<MusicMindRoute.Explore> {
-                ExploreScreen(
-                    albums = seedAlbums,
-                    onAlbumClick = { albumId ->
-                        navController.navigate(MusicMindRoute.AlbumDetail(albumId))
-                    },
-                )
-            }
-
-            composable<MusicMindRoute.Lists> {
-                ListsScreen(
-                    lists = userLists,
-                    onCreateList = { name ->
-                        scope.launch {
-                            appContainer.userListRepository.createList(name)
-                        }
-                    },
-                )
-            }
-
-            composable<MusicMindRoute.Settings> {
-                SettingsScreen(
-                    preferences = preferences,
-                    onThemeModeChange = { mode ->
-                        scope.launch { appContainer.preferencesDataStore.setThemeMode(mode) }
-                    },
-                    onDynamicTintChange = { enabled ->
-                        scope.launch { appContainer.preferencesDataStore.setDynamicArtworkTint(enabled) }
-                    },
-                    onVinylCrackleChange = { enabled ->
-                        scope.launch { appContainer.preferencesDataStore.setVinylCrackle(enabled) }
-                    },
-                )
-            }
-
-            composable<MusicMindRoute.AlbumDetail> { backStackEntry ->
-                val route = backStackEntry.toRoute<MusicMindRoute.AlbumDetail>()
-                AlbumDetailScreen(
-                    albumId = route.albumId,
-                    albumRepository = appContainer.albumRepository,
-                    onSaveAlbum = { albumId ->
-                        scope.launch {
-                            val savedList = appContainer.userListRepository.ensureDefaultSavedList()
-                            appContainer.userListRepository.addAlbumToList(savedList.id, albumId)
-                        }
-                    },
-                    onOpenArtist = { artistName ->
-                        navController.navigate(MusicMindRoute.ArtistDetail(artistName))
-                    },
-                    onBack = { navController.popBackStack() },
-                )
-            }
-
-            composable<MusicMindRoute.ArtistDetail> { backStackEntry ->
-                val route = backStackEntry.toRoute<MusicMindRoute.ArtistDetail>()
-                ArtistDetailScreen(
-                    artistName = route.artistName,
-                    onBack = { navController.popBackStack() },
-                )
-            }
+            VinylPlayerOverlay(
+                state = playerState,
+                crackleEnabled = preferences.vinylCrackleEnabled,
+                atmosphericBlurEnabled = preferences.dynamicArtworkTintEnabled,
+                onTogglePlayPause = { appContainer.localAudioPlayer.togglePlayPause() },
+                onSeekTo = { appContainer.localAudioPlayer.seekTo(it) },
+                onSkipRelative = { appContainer.localAudioPlayer.skipRelative(it) },
+                onPickFile = { audioFilePicker.launch(arrayOf("audio/*")) },
+                onToggleCrackle = { enabled ->
+                    scope.launch { appContainer.preferencesDataStore.setVinylCrackle(enabled) }
+                },
+                onClose = { isPlayerExpanded = false },
+            )
         }
     }
 }

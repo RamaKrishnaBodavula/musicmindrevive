@@ -102,4 +102,7 @@ class AppContainer(context: Context) {
             musicBrainzApi = musicBrainzApi,
             lrcLibApi = lrcLibApi,
         )
+
+    val localAudioPlayer: com.raincoatmouse.musicmind.core.player.LocalAudioPlayerController =
+        com.raincoatmouse.musicmind.core.player.LocalAudioPlayerController(context)
 }
