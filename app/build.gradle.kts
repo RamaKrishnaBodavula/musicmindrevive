@@ -16,8 +16,8 @@ android {
         applicationId = "com.raincoatmouse.musicmind"
         minSdk = 33
         targetSdk = 35
-        versionCode = 12
-        versionName = "0.11.0"
+        versionCode = 13
+        versionName = "0.12.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -30,7 +30,7 @@ android {
         buildConfigField(
             "String",
             "MUSICBRAINZ_USER_AGENT",
-            "\"MusicMind/0.11.0 (https://github.com/RamaKrishnaBodavula/musicmindrevive)\"",
+            "\"MusicMind/0.12.0 (https://github.com/RamaKrishnaBodavula/musicmindrevive)\"",
         )
     }
 

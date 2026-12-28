@@ -48,8 +48,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -160,7 +164,7 @@ fun SpotlightScreen(
                                 .verticalScroll(rememberScrollState())
                                 .padding(bottom = spacing.xl),
                     ) {
-                        // Full-bleed hero cover with Palette extraction & contrast-safe bottom scrim
+                        // Full-bleed hero cover dissolving seamlessly into the LivingAtmosphereBackground
                         Box(
                             modifier =
                                 Modifier
@@ -190,22 +194,36 @@ fun SpotlightScreen(
                                             )
                                     }
                                 },
-                                modifier = Modifier.fillMaxSize().background(Color(0xFF0A0A0C)),
+                                modifier =
+                                    Modifier
+                                        .fillMaxSize()
+                                        .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+                                        .drawWithContent {
+                                            drawContent()
+                                            drawRect(
+                                                brush =
+                                                    Brush.verticalGradient(
+                                                        0.0f to Color.Black,
+                                                        0.48f to Color.Black,
+                                                        0.78f to Color.Black.copy(alpha = 0.45f),
+                                                        1.0f to Color.Transparent,
+                                                    ),
+                                                blendMode = BlendMode.DstIn,
+                                            )
+                                        },
                             )
+                            // Gentle feather wash behind title only so text stays crisp without creating a seam
                             Box(
                                 modifier =
                                     Modifier
                                         .fillMaxWidth()
-                                        .height(148.dp)
+                                        .height(140.dp)
                                         .align(Alignment.BottomCenter)
                                         .background(
                                             Brush.verticalGradient(
-                                                colors =
-                                                    listOf(
-                                                        Color.Transparent,
-                                                        activePalette.scrimColor.copy(alpha = 0.78f),
-                                                        activePalette.scrimColor,
-                                                    ),
+                                                0.0f to Color.Transparent,
+                                                0.55f to activePalette.scrimColor.copy(alpha = 0.34f),
+                                                1.0f to Color.Transparent,
                                             ),
                                         ),
                             )

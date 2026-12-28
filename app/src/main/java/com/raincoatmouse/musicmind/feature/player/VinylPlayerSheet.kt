@@ -97,7 +97,6 @@ import com.raincoatmouse.musicmind.R
 import com.raincoatmouse.musicmind.core.common.LrcParser
 import com.raincoatmouse.musicmind.core.network.SleeveArtwork
 import com.raincoatmouse.musicmind.core.network.SleeveArtworkResolver
-import com.raincoatmouse.musicmind.domain.model.Album
 import com.raincoatmouse.musicmind.domain.model.LocalTrack
 import com.raincoatmouse.musicmind.domain.model.Lyrics
 import com.raincoatmouse.musicmind.domain.model.SeedAlbum
@@ -272,22 +271,12 @@ fun VinylPlayerOverlay(
     var lyricsData by remember(track?.uriString) { mutableStateOf<Lyrics?>(null) }
     var lyricsError by remember(track?.uriString) { mutableStateOf<String?>(null) }
     var sleeveArtwork by remember(track?.artist, track?.album) { mutableStateOf(SleeveArtwork()) }
-    var matchedAlbumDetail by remember(matchedSeed?.id) { mutableStateOf<Album?>(null) }
     var dragOffsetY by remember { mutableFloatStateOf(0f) }
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { 3 })
 
     LaunchedEffect(track?.artist, track?.album) {
         if (track != null && track.artist != "Unknown Artist" && track.album != "Local File") {
             sleeveArtwork = SleeveArtworkResolver.resolve(track.artist, track.album)
-        }
-    }
-
-    LaunchedEffect(matchedSeed?.id) {
-        val seedId = matchedSeed?.id ?: return@LaunchedEffect
-        if (albumRepository != null) {
-            albumRepository.getAlbumDetail(seedId, forceRefresh = false).onSuccess {
-                matchedAlbumDetail = it
-            }
         }
     }
 
@@ -703,12 +692,19 @@ fun VinylPlayerOverlay(
                                                         .clip(RoundedCornerShape(radius.card)),
                                             )
                                         } else {
-                                            RichBackSleeveCard(
-                                                story = matchedAlbumDetail?.story ?: matchedSeed?.story ?: matchedSeed?.curatorNote,
-                                                tracks = matchedAlbumDetail?.tracks.orEmpty(),
-                                                credits = matchedAlbumDetail?.credits.orEmpty(),
-                                                queueFallback = state.queue,
-                                                recordedAt = matchedAlbumDetail?.recordedAt ?: matchedSeed?.recordedAt,
+                                            SleeveFallbackCard(
+                                                label = "BACK SLEEVE",
+                                                title = track?.title ?: "No record loaded",
+                                                subtitle =
+                                                    listOfNotNull(track?.artist, track?.album)
+                                                        .filter { it.isNotBlank() }
+                                                        .joinToString(" · "),
+                                                detail =
+                                                    if (state.durationMs > 0L) {
+                                                        "Duration ${formatTimestamp(state.durationMs)}"
+                                                    } else {
+                                                        "No back scan found on Cover Art Archive"
+                                                    },
                                             )
                                         }
                                     }
@@ -1428,143 +1424,6 @@ private fun QueuePanel(
                             }
                         }
                     }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun RichBackSleeveCard(
-    story: String?,
-    tracks: List<Track>,
-    credits: List<com.raincoatmouse.musicmind.domain.model.Credit>,
-    queueFallback: List<LocalTrack>,
-    recordedAt: String?,
-) {
-    val spacing = MusicMindTheme.spacing
-    val radius = MusicMindTheme.radius
-    GlassPanel(
-        modifier = Modifier.size(292.dp),
-        cornerRadius = radius.card,
-    ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(spacing.md),
-            verticalArrangement = Arrangement.spacedBy(spacing.sm),
-        ) {
-            if (!story.isNullOrBlank()) {
-                Text(
-                    text = story,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-
-            when {
-                tracks.isNotEmpty() -> {
-                    Text(
-                        text = "TRACKLIST",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        tracks.forEach { t ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(
-                                    text = "${t.number}. ${t.title}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f).padding(end = spacing.xs),
-                                )
-                                t.durationMs?.let { ms ->
-                                    Text(
-                                        text = formatTimestamp(ms),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                queueFallback.isNotEmpty() -> {
-                    Text(
-                        text = "TRACKLIST",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        queueFallback.forEachIndexed { idx, t ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(
-                                    text = "${idx + 1}. ${t.title}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f).padding(end = spacing.xs),
-                                )
-                                if (t.durationMs > 0L) {
-                                    Text(
-                                        text = formatTimestamp(t.durationMs),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (credits.isNotEmpty() || !recordedAt.isNullOrBlank()) {
-                Text(
-                    text = "CREDITS",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (!recordedAt.isNullOrBlank()) {
-                    Text(
-                        text = "Recorded: $recordedAt",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                credits.take(8).forEach { c ->
-                    Text(
-                        text = "${c.role}: ${c.personName}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-
-            if (story.isNullOrBlank() && tracks.isEmpty() && queueFallback.isEmpty() && credits.isEmpty()) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = "No back sleeve scan or liner notes available for this track.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
                 }
             }
         }

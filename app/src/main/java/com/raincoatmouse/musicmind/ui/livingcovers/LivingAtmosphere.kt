@@ -17,7 +17,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
 import kotlin.math.sin
@@ -117,40 +116,40 @@ fun LivingAtmosphereBackground(
 private fun DrawScope.drawSnowPeaks(palette: LivingPalette) {
     val w = size.width
     val h = size.height
-    val baseHorizon = h * 0.84f
+    val baseHorizon = h * 0.90f
 
-    // Far jagged peak range
-    val farColor = lerp(palette.base, if (palette.isLight) Color(0xFF6E8299) else Color(0xFF283A4D), 0.42f)
+    // Far jagged peak range sitting calmly beneath the dissolved cover area
+    val farColor = lerp(palette.base, if (palette.isLight) Color(0xFF6E8299) else Color(0xFF2B4157), 0.44f)
     val farPath =
         Path().apply {
             moveTo(0f, h)
-            lineTo(0f, baseHorizon - h * 0.06f)
-            lineTo(w * 0.16f, baseHorizon - h * 0.13f)
-            lineTo(w * 0.31f, baseHorizon - h * 0.07f)
-            lineTo(w * 0.49f, baseHorizon - h * 0.17f)
-            lineTo(w * 0.67f, baseHorizon - h * 0.09f)
-            lineTo(w * 0.84f, baseHorizon - h * 0.15f)
-            lineTo(w, baseHorizon - h * 0.08f)
+            lineTo(0f, baseHorizon - h * 0.08f)
+            lineTo(w * 0.16f, baseHorizon - h * 0.16f)
+            lineTo(w * 0.31f, baseHorizon - h * 0.09f)
+            lineTo(w * 0.49f, baseHorizon - h * 0.20f)
+            lineTo(w * 0.67f, baseHorizon - h * 0.11f)
+            lineTo(w * 0.84f, baseHorizon - h * 0.18f)
+            lineTo(w, baseHorizon - h * 0.10f)
             lineTo(w, h)
             close()
         }
-    drawPath(path = farPath, color = farColor.copy(alpha = 0.42f))
+    drawPath(path = farPath, color = farColor.copy(alpha = 0.34f))
 
     // Foreground sharper ridge
-    val nearColor = lerp(palette.base, if (palette.isLight) Color(0xFF4F6278) else Color(0xFF172433), 0.55f)
+    val nearColor = lerp(palette.base, if (palette.isLight) Color(0xFF4F6278) else Color(0xFF1A2838), 0.56f)
     val nearPath =
         Path().apply {
             moveTo(0f, h)
-            lineTo(0f, baseHorizon)
-            lineTo(w * 0.22f, baseHorizon - h * 0.09f)
-            lineTo(w * 0.42f, baseHorizon - h * 0.02f)
-            lineTo(w * 0.64f, baseHorizon - h * 0.11f)
-            lineTo(w * 0.88f, baseHorizon - h * 0.03f)
-            lineTo(w, baseHorizon - h * 0.07f)
+            lineTo(0f, baseHorizon - h * 0.01f)
+            lineTo(w * 0.22f, baseHorizon - h * 0.11f)
+            lineTo(w * 0.42f, baseHorizon - h * 0.03f)
+            lineTo(w * 0.64f, baseHorizon - h * 0.13f)
+            lineTo(w * 0.88f, baseHorizon - h * 0.04f)
+            lineTo(w, baseHorizon - h * 0.09f)
             lineTo(w, h)
             close()
         }
-    drawPath(path = nearPath, color = nearColor.copy(alpha = 0.52f))
+    drawPath(path = nearPath, color = nearColor.copy(alpha = 0.46f))
 }
 
 private fun DrawScope.drawSnowFlakes(
@@ -172,7 +171,7 @@ private fun DrawScope.drawSnowFlakes(
 
 /**
  * Subtle scene-specific halo hugging the spinning vinyl record rim.
- * For [CoverScene.SNOW] (Kid A): a delicate frosted ice ring.
+ * For [CoverScene.SNOW] (Kid A): a delicate scattered dotted frost-crystal ring.
  */
 @Composable
 fun VinylRimEffect(
@@ -182,34 +181,51 @@ fun VinylRimEffect(
 ) {
     if (scene != CoverScene.SNOW) return
 
+    val dots =
+        remember {
+            val rng = Random(20001002)
+            List(120) { i ->
+                val baseAngle = (i / 120f) * (Math.PI * 2.0)
+                val jitterAngle = (rng.nextFloat() - 0.5f) * 0.09
+                val radiusOffsetDp = -1.5f + rng.nextFloat() * 14f
+                val sizeDp = 0.7f + rng.nextFloat() * 1.6f
+                val alpha = 0.14f + rng.nextFloat() * 0.46f
+                Triple(baseAngle + jitterAngle, radiusOffsetDp, Pair(sizeDp, alpha))
+            }
+        }
+
     Canvas(modifier = modifier) {
         val center = Offset(size.width / 2f, size.height / 2f)
         val radius = size.minDimension / 2f
-        val frostColor = lerp(Color(0xFFD9EEFF), accent, 0.25f)
+        val frostColor = lerp(Color(0xFFEAF4FF), accent, 0.18f)
 
-        // Soft outer frost halo
+        // Soft outer frost aura
         drawCircle(
             brush =
                 Brush.radialGradient(
                     colors =
                         listOf(
                             Color.Transparent,
-                            frostColor.copy(alpha = 0.22f),
+                            frostColor.copy(alpha = 0.18f),
                             frostColor.copy(alpha = 0.0f),
                         ),
                     center = center,
-                    radius = radius * 1.09f,
+                    radius = radius * 1.12f,
                 ),
-            radius = radius * 1.09f,
+            radius = radius * 1.12f,
             center = center,
         )
 
-        // Crisp thin icy rim line
-        drawCircle(
-            color = frostColor.copy(alpha = 0.42f),
-            radius = radius + 2.dp.toPx(),
-            center = center,
-            style = Stroke(width = 1.5.dp.toPx()),
-        )
+        // Dotted frost-crystal ring orbiting just outside the record rim
+        for ((angle, radiusOffsetDp, sizeAndAlpha) in dots) {
+            val r = radius + radiusOffsetDp.dp.toPx()
+            val x = center.x + kotlin.math.cos(angle).toFloat() * r
+            val y = center.y + kotlin.math.sin(angle).toFloat() * r
+            drawCircle(
+                color = frostColor.copy(alpha = sizeAndAlpha.second),
+                radius = sizeAndAlpha.first.dp.toPx(),
+                center = Offset(x, y),
+            )
+        }
     }
 }
