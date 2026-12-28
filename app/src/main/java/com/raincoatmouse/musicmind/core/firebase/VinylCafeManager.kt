@@ -73,7 +73,14 @@ object VinylCafeHelpers {
     private const val CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
     const val ROOM_CODE_LENGTH = 6
     const val DURATION_MATCH_TOLERANCE_MS = 2_000L
+    const val ROOM_TTL_MS = 24L * 60L * 60L * 1_000L
     val REACTIONS = listOf("❤️", "🎵", "✨", "☕")
+
+    fun isRoomStale(
+        lastActivityMs: Long,
+        nowMs: Long,
+        ttlMs: Long = ROOM_TTL_MS,
+    ): Boolean = lastActivityMs <= 0L || (nowMs - lastActivityMs) >= ttlMs
 
     fun generateRoomCode(rng: Random = Random.Default): String =
         buildString(ROOM_CODE_LENGTH) {
@@ -201,6 +208,7 @@ class VinylCafeManager(
             .addOnSuccessListener {
                 roomRef.child("members").child(uid).onDisconnect().removeValue()
                 attachRoomListener(roomRef, code, label)
+                pruneStaleRooms(db = db, keepCode = code, nowMs = now)
             }
             .addOnFailureListener { error ->
                 _roomState.update {
@@ -210,6 +218,30 @@ class VinylCafeManager(
                     )
                 }
             }
+    }
+
+    /**
+     * Spark-safe background sweep: deletes rooms inactive for >= 24 hours.
+     * Errors are silently ignored so room creation is never blocked.
+     */
+    private fun pruneStaleRooms(
+        db: FirebaseDatabase,
+        keepCode: String,
+        nowMs: Long,
+    ) {
+        val roomsRef = db.getReference("rooms")
+        roomsRef.get().addOnSuccessListener { snapshot ->
+            for (room in snapshot.children) {
+                val roomCode = room.key ?: continue
+                if (roomCode == keepCode) continue
+                val lastPlayback = room.child("playback/updatedAt").getValue(Long::class.java) ?: 0L
+                val createdAt = room.child("meta/createdAt").getValue(Long::class.java) ?: 0L
+                val lastActivity = maxOf(lastPlayback, createdAt)
+                if (VinylCafeHelpers.isRoomStale(lastActivityMs = lastActivity, nowMs = nowMs)) {
+                    roomsRef.child(roomCode).removeValue()
+                }
+            }
+        }
     }
 
     fun joinRoom(

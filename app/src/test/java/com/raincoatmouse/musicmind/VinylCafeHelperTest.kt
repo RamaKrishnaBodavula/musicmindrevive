@@ -55,4 +55,13 @@ class VinylCafeHelperTest {
             ),
         )
     }
+
+    @Test
+    fun `isRoomStale flags rooms older than 24h and keeps active rooms`() {
+        val now = 10_000_000_000L
+        assertFalse(VinylCafeHelpers.isRoomStale(lastActivityMs = now - 60_000L, nowMs = now))
+        assertTrue(VinylCafeHelpers.isRoomStale(lastActivityMs = now - VinylCafeHelpers.ROOM_TTL_MS, nowMs = now))
+        assertTrue(VinylCafeHelpers.isRoomStale(lastActivityMs = now - VinylCafeHelpers.ROOM_TTL_MS - 1_000L, nowMs = now))
+        assertTrue(VinylCafeHelpers.isRoomStale(lastActivityMs = 0L, nowMs = now))
+    }
 }

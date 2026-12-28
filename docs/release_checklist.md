@@ -96,6 +96,7 @@ service cloud.firestore {
 {
   "rules": {
     "rooms": {
+      ".read": "auth != null",
       "$roomCode": {
         ".read": "auth != null",
         ".write": "auth != null"
