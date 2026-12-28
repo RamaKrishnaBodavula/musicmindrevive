@@ -5,17 +5,23 @@ import android.content.Context
 import android.os.Environment
 import android.provider.MediaStore
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -43,8 +49,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.raincoatmouse.musicmind.ui.theme.MusicMindTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -53,7 +57,9 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Full-screen high-resolution album cover art viewer with one-tap Save to Gallery.
+ * Full-screen in-window album cover art viewer with one-tap Save to Gallery.
+ * Rendered directly in the root window (instead of an Android Dialog) so edge-to-edge
+ * status/navigation bar insets always position the Save button cleanly above the gesture bar.
  */
 @Composable
 fun CoverArtViewerDialog(
@@ -71,21 +77,26 @@ fun CoverArtViewerDialog(
     val touch = MusicMindTheme.touch
     var isSaving by remember { mutableStateOf(false) }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties =
-            DialogProperties(
-                usePlatformDefaultWidth = false,
-                decorFitsSystemWindows = false,
-            ),
+    BackHandler(onBack = onDismiss)
+
+    Box(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.96f))
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = {},
+                ),
     ) {
         Column(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.96f))
-                    .padding(horizontal = spacing.lg)
-                    .padding(top = 48.dp, bottom = 40.dp),
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
+                    .padding(horizontal = spacing.lg, vertical = spacing.lg),
             verticalArrangement = Arrangement.SpaceBetween,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -127,7 +138,7 @@ fun CoverArtViewerDialog(
                 }
             }
 
-            // High-res centered cover art (tapping near or on art never dismisses viewer)
+            // High-res centered cover art
             AlbumCoverImage(
                 albumId = albumId,
                 tags = tags,
@@ -141,7 +152,7 @@ fun CoverArtViewerDialog(
                         .clip(RoundedCornerShape(radius.card)),
             )
 
-            // Bottom Save button centered safely above navigation bar
+            // Bottom Save button safely positioned above the navigation/gesture bar
             Button(
                 onClick = {
                     if (isSaving || coverUrl.isNullOrBlank()) return@Button
@@ -171,7 +182,7 @@ fun CoverArtViewerDialog(
                 } else {
                     Icon(Icons.Rounded.Download, contentDescription = null)
                 }
-                androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(spacing.xs))
+                Spacer(modifier = Modifier.width(spacing.xs))
                 Text(if (isSaving) "Saving..." else "Save image")
             }
         }
