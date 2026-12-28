@@ -18,7 +18,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         UserListEntity::class,
         UserListItemEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 abstract class MusicMindDatabase : RoomDatabase() {
@@ -54,13 +54,21 @@ abstract class MusicMindDatabase : RoomDatabase() {
                 }
             }
 
+        val MIGRATION_3_4 =
+            object : Migration(3, 4) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE seed_albums ADD COLUMN scene TEXT")
+                    db.execSQL("ALTER TABLE albums ADD COLUMN scene TEXT")
+                }
+            }
+
         fun create(context: Context): MusicMindDatabase =
             Room.databaseBuilder(
                 context.applicationContext,
                 MusicMindDatabase::class.java,
                 DB_NAME,
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .build()
     }
 }

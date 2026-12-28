@@ -1,5 +1,6 @@
 package com.raincoatmouse.musicmind.feature.spotlight
 
+import android.graphics.drawable.BitmapDrawable
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -41,16 +42,31 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import com.raincoatmouse.musicmind.R
 import com.raincoatmouse.musicmind.domain.model.Album
-import com.raincoatmouse.musicmind.ui.components.AlbumCoverImage
 import com.raincoatmouse.musicmind.ui.components.GenreTagRow
 import com.raincoatmouse.musicmind.ui.components.LinerNotesPanel
+import com.raincoatmouse.musicmind.ui.livingcovers.CoverScene
+import com.raincoatmouse.musicmind.ui.livingcovers.LivingAtmosphereBackground
+import com.raincoatmouse.musicmind.ui.livingcovers.LivingPalette
+import com.raincoatmouse.musicmind.ui.livingcovers.LivingTypography
+import com.raincoatmouse.musicmind.ui.livingcovers.rememberMotionAllowed
 import com.raincoatmouse.musicmind.ui.theme.MusicMindTheme
 
 @Composable
@@ -59,6 +75,7 @@ fun SpotlightScreen(
     canGoPrevious: Boolean,
     isLoading: Boolean,
     transitionDirection: Int = 1,
+    dynamicTintEnabled: Boolean = true,
     onListenClick: (Album) -> Unit,
     onPreviousClick: () -> Unit,
     onSkipClick: () -> Unit,
@@ -72,13 +89,24 @@ fun SpotlightScreen(
     val radius = MusicMindTheme.radius
     val touch = MusicMindTheme.touch
     val bgColor = MaterialTheme.colorScheme.background
+    val isDarkTheme = bgColor.luminance() < 0.5f
+    val motionAllowed = rememberMotionAllowed(isVisible = true)
 
-    Box(
-        modifier =
-            modifier
-                .fillMaxSize()
-                .background(bgColor),
-    ) {
+    val scene = remember(album?.id, album?.scene) { CoverScene.fromTag(album?.scene) }
+    var livingPalette by remember(album?.id, isDarkTheme) {
+        mutableStateOf(LivingPalette.defaultFor(isDarkTheme))
+    }
+    val activePalette = if (dynamicTintEnabled) livingPalette else LivingPalette.defaultFor(isDarkTheme)
+
+    Box(modifier = modifier.fillMaxSize()) {
+        // Living Covers single-Canvas atmosphere (colors only when untagged; snow+peaks for Kid A)
+        LivingAtmosphereBackground(
+            palette = activePalette,
+            scene = scene,
+            animateMotion = motionAllowed,
+            showTint = dynamicTintEnabled,
+        )
+
         when {
             isLoading -> {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
@@ -96,12 +124,12 @@ fun SpotlightScreen(
                     Text(
                         text = "No album lined up yet",
                         style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
+                        color = activePalette.onSurface,
                     )
                     Text(
                         text = "Your daily pick appears once the catalog loads.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = activePalette.onSurfaceMuted,
                     )
                 }
             }
@@ -122,6 +150,9 @@ fun SpotlightScreen(
                     },
                     label = "spotlight_album_transition",
                 ) { current ->
+                    val currentScene = remember(current.id, current.scene) { CoverScene.fromTag(current.scene) }
+                    val context = LocalContext.current
+
                     Column(
                         modifier =
                             Modifier
@@ -129,7 +160,7 @@ fun SpotlightScreen(
                                 .verticalScroll(rememberScrollState())
                                 .padding(bottom = spacing.xl),
                     ) {
-                        // Full-bleed hero cover kept bright with a gentle bottom scrim only
+                        // Full-bleed hero cover with Palette extraction & contrast-safe bottom scrim
                         Box(
                             modifier =
                                 Modifier
@@ -137,26 +168,43 @@ fun SpotlightScreen(
                                     .height(380.dp)
                                     .clickable { onCoverClick(current) },
                         ) {
-                            AlbumCoverImage(
-                                albumId = current.id,
-                                tags = current.genres,
-                                coverUrl = current.coverUrl,
+                            AsyncImage(
+                                model =
+                                    ImageRequest.Builder(context)
+                                        .data(current.coverUrl)
+                                        .allowHardware(false)
+                                        .crossfade(true)
+                                        .build(),
                                 contentDescription = "${current.title} cover art",
-                                modifier = Modifier.fillMaxSize(),
+                                placeholder = painterResource(id = R.drawable.ic_launcher_foreground),
+                                error = painterResource(id = R.drawable.ic_launcher_foreground),
+                                contentScale = ContentScale.Crop,
+                                onSuccess = { state ->
+                                    if (current.id == album.id) {
+                                        val bmp = (state.result.drawable as? BitmapDrawable)?.bitmap
+                                        livingPalette =
+                                            LivingPalette.extract(
+                                                cacheKey = current.id,
+                                                bitmap = bmp,
+                                                fallbackIsDark = isDarkTheme,
+                                            )
+                                    }
+                                },
+                                modifier = Modifier.fillMaxSize().background(Color(0xFF0A0A0C)),
                             )
                             Box(
                                 modifier =
                                     Modifier
                                         .fillMaxWidth()
-                                        .height(120.dp)
+                                        .height(148.dp)
                                         .align(Alignment.BottomCenter)
                                         .background(
                                             Brush.verticalGradient(
                                                 colors =
                                                     listOf(
                                                         Color.Transparent,
-                                                        bgColor.copy(alpha = 0.55f),
-                                                        bgColor,
+                                                        activePalette.scrimColor.copy(alpha = 0.78f),
+                                                        activePalette.scrimColor,
                                                     ),
                                             ),
                                         ),
@@ -170,8 +218,12 @@ fun SpotlightScreen(
                             ) {
                                 Text(
                                     text = current.title,
-                                    style = MaterialTheme.typography.displaySmall,
-                                    color = MaterialTheme.colorScheme.onBackground,
+                                    style =
+                                        LivingTypography.titleStyleFor(
+                                            scene = currentScene,
+                                            base = MaterialTheme.typography.displaySmall,
+                                        ),
+                                    color = activePalette.onSurface,
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -180,7 +232,7 @@ fun SpotlightScreen(
                                         listOfNotNull(current.artistName, current.releaseYear?.toString())
                                             .joinToString(" · "),
                                     style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = activePalette.onSurfaceMuted,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -219,8 +271,18 @@ fun SpotlightScreen(
                                     shape = RoundedCornerShape(radius.pill),
                                     colors =
                                         ButtonDefaults.buttonColors(
-                                            containerColor = MaterialTheme.colorScheme.primary,
-                                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                                            containerColor =
+                                                if (dynamicTintEnabled) {
+                                                    activePalette.onSurface
+                                                } else {
+                                                    MaterialTheme.colorScheme.primary
+                                                },
+                                            contentColor =
+                                                if (dynamicTintEnabled) {
+                                                    activePalette.base
+                                                } else {
+                                                    MaterialTheme.colorScheme.onPrimary
+                                                },
                                         ),
                                     modifier =
                                         Modifier

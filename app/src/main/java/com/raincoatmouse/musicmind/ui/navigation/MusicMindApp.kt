@@ -252,6 +252,8 @@ fun MusicMindApp(
                         album = displayedSpotlight,
                         canGoPrevious = spotlightHistory.isNotEmpty(),
                         isLoading = isSpotlightLoading,
+                        transitionDirection = spotlightDirection,
+                        dynamicTintEnabled = preferences.dynamicArtworkTintEnabled,
                         onListenClick = { album ->
                             scope.launch {
                                 val resolved = appContainer.albumRepository.resolveStreamingLinks(album)
@@ -470,6 +472,7 @@ fun MusicMindApp(
                 },
                 onClose = { isPlayerExpanded = false },
                 albumRepository = appContainer.albumRepository,
+                catalogAlbums = seedAlbums,
                 onSkipPreviousTrack = { appContainer.localAudioPlayer.skipPrevious() },
                 onSkipNextTrack = { appContainer.localAudioPlayer.skipNext() },
                 onPlayQueueIndex = { appContainer.localAudioPlayer.playQueueIndex(it) },
@@ -572,4 +575,5 @@ private fun SeedAlbum.toQuickAlbum(): Album =
         listenFor = listenFor,
         bestMoment = bestMoment,
         recordedAt = recordedAt,
+        scene = scene,
     )

@@ -20,6 +20,7 @@ data class SeedAlbumEntity(
     @ColumnInfo(name = "recorded_at") val recordedAt: String? = null,
     @ColumnInfo(name = "streaming_url") val streamingUrl: String?,
     @ColumnInfo(name = "cover_url") val coverUrl: String? = null,
+    val scene: String? = null,
 )
 
 @Entity(tableName = "albums")
@@ -37,6 +38,7 @@ data class AlbumEntity(
     @ColumnInfo(name = "listen_for") val listenFor: String? = null,
     @ColumnInfo(name = "best_moment") val bestMoment: String? = null,
     @ColumnInfo(name = "recorded_at") val recordedAt: String? = null,
+    val scene: String? = null,
     @ColumnInfo(name = "last_fetched_at") val lastFetchedAt: Long,
 )
 

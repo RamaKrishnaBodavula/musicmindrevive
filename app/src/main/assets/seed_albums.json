@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "updatedAt": "2026-12-28",
   "albums": [
     {
@@ -319,7 +319,8 @@
       "bestMoment": "Late winter night, zero distractions.",
       "recordedAt": "Paris, Copenhagen & Oxfordshire · 1999–2000",
       "streamingUrl": "https://open.spotify.com/album/19RUXBFyM4PpmrLRdtqWbp",
-      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273c174bffb607ee576329291a6"
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273c174bffb607ee576329291a6",
+      "scene": "snow"
     },
     {
       "id": "mb-bb-petsounds",

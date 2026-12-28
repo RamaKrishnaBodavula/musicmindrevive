@@ -74,5 +74,6 @@ class SpotlightRepositoryImpl(
             listenFor = listenFor,
             bestMoment = bestMoment,
             recordedAt = recordedAt,
+            scene = scene,
         )
 }

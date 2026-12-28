@@ -3,12 +3,8 @@ package com.raincoatmouse.musicmind.feature.player
 import android.graphics.BitmapFactory
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -86,6 +82,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -95,19 +92,26 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.palette.graphics.Palette
 import coil.compose.AsyncImage
 import com.raincoatmouse.musicmind.R
 import com.raincoatmouse.musicmind.core.common.LrcParser
 import com.raincoatmouse.musicmind.core.network.SleeveArtwork
 import com.raincoatmouse.musicmind.core.network.SleeveArtworkResolver
+import com.raincoatmouse.musicmind.domain.model.Album
 import com.raincoatmouse.musicmind.domain.model.LocalTrack
 import com.raincoatmouse.musicmind.domain.model.Lyrics
+import com.raincoatmouse.musicmind.domain.model.SeedAlbum
 import com.raincoatmouse.musicmind.domain.model.Track
 import com.raincoatmouse.musicmind.domain.model.VinylPlayerState
 import com.raincoatmouse.musicmind.domain.repository.AlbumRepository
 import com.raincoatmouse.musicmind.ui.components.BrandVinylLogo
 import com.raincoatmouse.musicmind.ui.components.GlassPanel
+import com.raincoatmouse.musicmind.ui.livingcovers.CoverScene
+import com.raincoatmouse.musicmind.ui.livingcovers.LivingAtmosphereBackground
+import com.raincoatmouse.musicmind.ui.livingcovers.LivingPalette
+import com.raincoatmouse.musicmind.ui.livingcovers.LivingTypography
+import com.raincoatmouse.musicmind.ui.livingcovers.VinylRimEffect
+import com.raincoatmouse.musicmind.ui.livingcovers.rememberMotionAllowed
 import com.raincoatmouse.musicmind.ui.theme.MusicMindTheme
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -229,6 +233,7 @@ fun VinylPlayerOverlay(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     albumRepository: AlbumRepository? = null,
+    catalogAlbums: List<SeedAlbum> = emptyList(),
     onSkipPreviousTrack: () -> Unit = {},
     onSkipNextTrack: () -> Unit = {},
     onPlayQueueIndex: (Int) -> Unit = {},
@@ -241,8 +246,25 @@ fun VinylPlayerOverlay(
     val radius = MusicMindTheme.radius
     val touch = MusicMindTheme.touch
     val bgColor = MaterialTheme.colorScheme.background
+    val isDarkTheme = bgColor.luminance() < 0.5f
+    val motionAllowed = rememberMotionAllowed(isVisible = true)
     val track = state.currentTrack
     val scope = rememberCoroutineScope()
+
+    val matchedSeed =
+        remember(track?.artist, track?.album, catalogAlbums) {
+            if (track == null) {
+                null
+            } else {
+                catalogAlbums.firstOrNull { seed ->
+                    seed.title.equals(track.album, ignoreCase = true) &&
+                        seed.artist.equals(track.artist, ignoreCase = true)
+                } ?: catalogAlbums.firstOrNull { seed ->
+                    track.album.isNotBlank() && seed.title.equals(track.album, ignoreCase = true)
+                }
+            }
+        }
+    val scene = remember(matchedSeed?.id, matchedSeed?.scene) { CoverScene.fromTag(matchedSeed?.scene) }
 
     var showLyrics by remember { mutableStateOf(false) }
     var showQueue by remember { mutableStateOf(false) }
@@ -250,12 +272,22 @@ fun VinylPlayerOverlay(
     var lyricsData by remember(track?.uriString) { mutableStateOf<Lyrics?>(null) }
     var lyricsError by remember(track?.uriString) { mutableStateOf<String?>(null) }
     var sleeveArtwork by remember(track?.artist, track?.album) { mutableStateOf(SleeveArtwork()) }
+    var matchedAlbumDetail by remember(matchedSeed?.id) { mutableStateOf<Album?>(null) }
     var dragOffsetY by remember { mutableFloatStateOf(0f) }
     val pagerState = rememberPagerState(initialPage = 0, pageCount = { 3 })
 
     LaunchedEffect(track?.artist, track?.album) {
         if (track != null && track.artist != "Unknown Artist" && track.album != "Local File") {
             sleeveArtwork = SleeveArtworkResolver.resolve(track.artist, track.album)
+        }
+    }
+
+    LaunchedEffect(matchedSeed?.id) {
+        val seedId = matchedSeed?.id ?: return@LaunchedEffect
+        if (albumRepository != null) {
+            albumRepository.getAlbumDetail(seedId, forceRefresh = false).onSuccess {
+                matchedAlbumDetail = it
+            }
         }
     }
 
@@ -290,30 +322,20 @@ fun VinylPlayerOverlay(
         }
     val artBitmap = remember(rawBitmap) { rawBitmap?.asImageBitmap() }
 
-    // Extract 4 distinct rich swatches from embedded cover art for a fluid multi-color mesh backdrop
-    val meshColors =
-        remember(rawBitmap) {
-            if (rawBitmap == null) {
-                listOf(
-                    Color(0xFF1F3B5B),
-                    Color(0xFF4A2E5C),
-                    Color(0xFF1C4E4F),
-                    Color(0xFF2B2D42),
-                )
-            } else {
-                val p = runCatching { Palette.from(rawBitmap).generate() }.getOrNull()
-                val dominant = Color(p?.getDominantColor(0xFF1F3B5B.toInt()) ?: 0xFF1F3B5B.toInt())
-                val vibrant = Color(p?.getVibrantColor(p.getMutedColor(0xFF4A2E5C.toInt())) ?: 0xFF4A2E5C.toInt())
-                val muted = Color(p?.getMutedColor(p.getLightMutedColor(0xFF1C4E4F.toInt())) ?: 0xFF1C4E4F.toInt())
-                val darkVibrant = Color(p?.getDarkVibrantColor(p.getDarkMutedColor(0xFF2B2D42.toInt())) ?: 0xFF2B2D42.toInt())
-                listOf(vibrant, muted, dominant, darkVibrant)
-            }
+    val livingPalette =
+        remember(track?.uriString, rawBitmap, isDarkTheme) {
+            LivingPalette.extract(
+                cacheKey = track?.uriString,
+                bitmap = rawBitmap,
+                fallbackIsDark = isDarkTheme,
+            )
         }
+    val activePalette = if (atmosphericBlurEnabled) livingPalette else LivingPalette.defaultFor(isDarkTheme)
 
     // Smooth Animatable rotation angle that NEVER snaps back to 0° on pause/seek
     val rotationAngle = remember { Animatable(0f) }
-    LaunchedEffect(state.isPlaying) {
-        if (state.isPlaying) {
+    LaunchedEffect(state.isPlaying, motionAllowed) {
+        if (state.isPlaying && motionAllowed) {
             while (isActive) {
                 val next = rotationAngle.value + 360f
                 rotationAngle.animateTo(
@@ -329,39 +351,12 @@ fun VinylPlayerOverlay(
     // Positive rotation swings head LEFT onto outer vinyl grooves; negative swings RIGHT off disc while staying on-screen
     val tonearmAngle by animateFloatAsState(
         targetValue = if (state.isPlaying) 20f else -8f,
-        animationSpec = tween(durationMillis = 550),
+        animationSpec = tween(durationMillis = if (motionAllowed) 550 else 0),
         label = "tonearm_angle",
     )
 
-    // Smooth ambient drift + breathing glow (animated transition prevents seek flicker)
-    val pulseTransition = rememberInfiniteTransition(label = "ambient_pulse")
-    val driftPhase by pulseTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec =
-            infiniteRepeatable(
-                animation = tween(durationMillis = 11_000, easing = LinearEasing),
-                repeatMode = RepeatMode.Reverse,
-            ),
-        label = "mesh_drift",
-    )
-    val rawPulse by pulseTransition.animateFloat(
-        initialValue = 0.36f,
-        targetValue = 0.56f,
-        animationSpec =
-            infiniteRepeatable(
-                animation = tween(durationMillis = 2_800),
-                repeatMode = RepeatMode.Reverse,
-            ),
-        label = "glow_pulse",
-    )
-    val glowAlpha by animateFloatAsState(
-        targetValue = if (state.isPlaying) rawPulse else 0.28f,
-        animationSpec = tween(durationMillis = 480),
-        label = "glow_alpha_smooth",
-    )
-
     fun nudgeVinyl(forward: Boolean) {
+        if (!motionAllowed) return
         scope.launch {
             val delta = if (forward) 24f else -24f
             rotationAngle.animateTo(
@@ -376,7 +371,6 @@ fun VinylPlayerOverlay(
             modifier
                 .fillMaxSize()
                 .offset { IntOffset(0, dragOffsetY.roundToInt()) }
-                .background(bgColor)
                 .pointerInput(Unit) {
                     detectVerticalDragGestures(
                         onDragEnd = {
@@ -394,74 +388,13 @@ fun VinylPlayerOverlay(
                     )
                 },
     ) {
-        // Fluid Apple Music-inspired multi-orb radial mesh gradient
-        if (atmosphericBlurEnabled) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val w = size.width
-                val h = size.height
-                val p = driftPhase
-
-                // Subtle deep base wash
-                drawRect(
-                    brush =
-                        Brush.verticalGradient(
-                            colors =
-                                listOf(
-                                    meshColors[3].copy(alpha = glowAlpha * 0.65f),
-                                    bgColor.copy(alpha = 0.94f),
-                                ),
-                        ),
-                )
-
-                // Orb 1: top-left drifting vibrant glow
-                drawCircle(
-                    brush =
-                        Brush.radialGradient(
-                            colors =
-                                listOf(
-                                    meshColors[0].copy(alpha = glowAlpha * 0.95f),
-                                    Color.Transparent,
-                                ),
-                            center = Offset(w * (0.18f + 0.34f * p), h * (0.16f + 0.14f * p)),
-                            radius = w * 0.92f,
-                        ),
-                    center = Offset(w * (0.18f + 0.34f * p), h * (0.16f + 0.14f * p)),
-                    radius = w * 0.92f,
-                )
-
-                // Orb 2: mid-right drifting muted/secondary glow
-                drawCircle(
-                    brush =
-                        Brush.radialGradient(
-                            colors =
-                                listOf(
-                                    meshColors[1].copy(alpha = glowAlpha * 0.85f),
-                                    Color.Transparent,
-                                ),
-                            center = Offset(w * (0.86f - 0.32f * p), h * (0.42f + 0.12f * p)),
-                            radius = w * 0.88f,
-                        ),
-                    center = Offset(w * (0.86f - 0.32f * p), h * (0.42f + 0.12f * p)),
-                    radius = w * 0.88f,
-                )
-
-                // Orb 3: lower-center soft dominant bloom
-                drawCircle(
-                    brush =
-                        Brush.radialGradient(
-                            colors =
-                                listOf(
-                                    meshColors[2].copy(alpha = glowAlpha * 0.68f),
-                                    Color.Transparent,
-                                ),
-                            center = Offset(w * (0.36f + 0.28f * (1f - p)), h * (0.76f - 0.10f * p)),
-                            radius = w * 0.90f,
-                        ),
-                    center = Offset(w * (0.36f + 0.28f * (1f - p)), h * (0.76f - 0.10f * p)),
-                    radius = w * 0.90f,
-                )
-            }
-        }
+        // Living Covers single-Canvas atmosphere (colors only unless explicitly tagged, e.g. Kid A = snow+peaks)
+        LivingAtmosphereBackground(
+            palette = activePalette,
+            scene = scene,
+            animateMotion = motionAllowed && state.isPlaying,
+            showTint = atmosphericBlurEnabled,
+        )
 
         Column(
             modifier =
@@ -584,11 +517,16 @@ fun VinylPlayerOverlay(
                         ) { page ->
                             when (page) {
                                 0 -> {
-                                    // Page 0: Spinning vinyl disc + tonearm
+                                    // Page 0: Spinning vinyl disc + tonearm + scene rim effect
                                     Box(
                                         modifier = Modifier.fillMaxSize(),
                                         contentAlignment = Alignment.Center,
                                     ) {
+                                        VinylRimEffect(
+                                            scene = scene,
+                                            accent = activePalette.accent,
+                                            modifier = Modifier.size(292.dp),
+                                        )
                                         Box(
                                             modifier =
                                                 Modifier
@@ -765,19 +703,12 @@ fun VinylPlayerOverlay(
                                                         .clip(RoundedCornerShape(radius.card)),
                                             )
                                         } else {
-                                            SleeveFallbackCard(
-                                                label = "BACK SLEEVE",
-                                                title = track?.title ?: "No record loaded",
-                                                subtitle =
-                                                    listOfNotNull(track?.artist, track?.album)
-                                                        .filter { it.isNotBlank() }
-                                                        .joinToString(" · "),
-                                                detail =
-                                                    if (state.durationMs > 0L) {
-                                                        "Duration ${formatTimestamp(state.durationMs)}"
-                                                    } else {
-                                                        "No back scan found on Cover Art Archive"
-                                                    },
+                                            RichBackSleeveCard(
+                                                story = matchedAlbumDetail?.story ?: matchedSeed?.story ?: matchedSeed?.curatorNote,
+                                                tracks = matchedAlbumDetail?.tracks.orEmpty(),
+                                                credits = matchedAlbumDetail?.credits.orEmpty(),
+                                                queueFallback = state.queue,
+                                                recordedAt = matchedAlbumDetail?.recordedAt ?: matchedSeed?.recordedAt,
                                             )
                                         }
                                     }
@@ -819,8 +750,12 @@ fun VinylPlayerOverlay(
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
                     Text(
                         text = track?.title ?: "No record loaded",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onBackground,
+                        style =
+                            LivingTypography.titleStyleFor(
+                                scene = scene,
+                                base = MaterialTheme.typography.headlineMedium,
+                            ),
+                        color = activePalette.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -832,7 +767,7 @@ fun VinylPlayerOverlay(
                                 "Load an MP3, FLAC, or M4A file from your device"
                             },
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = activePalette.onSurfaceMuted,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -849,8 +784,10 @@ fun VinylPlayerOverlay(
                     progress = state.progress,
                     positionMs = state.positionMs,
                     durationMs = state.durationMs,
-                    accentTint = meshColors[0],
+                    accentTint = activePalette.accent,
                     onSeekTo = onSeekTo,
+                    onTextPrimary = activePalette.onSurface,
+                    onTextMuted = activePalette.onSurfaceMuted,
                 )
 
                 Row(
@@ -1172,9 +1109,11 @@ private fun AppleMusicScrubber(
     accentTint: Color,
     onSeekTo: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    onTextPrimary: Color = MaterialTheme.colorScheme.onBackground,
+    onTextMuted: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
-    val onBg = MaterialTheme.colorScheme.onBackground
-    val onMuted = MaterialTheme.colorScheme.onSurfaceVariant
+    val onBg = onTextPrimary
+    val onMuted = onTextMuted
     val currentDuration by rememberUpdatedState(durationMs)
     val currentOnSeek by rememberUpdatedState(onSeekTo)
 
@@ -1489,6 +1428,143 @@ private fun QueuePanel(
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RichBackSleeveCard(
+    story: String?,
+    tracks: List<Track>,
+    credits: List<com.raincoatmouse.musicmind.domain.model.Credit>,
+    queueFallback: List<LocalTrack>,
+    recordedAt: String?,
+) {
+    val spacing = MusicMindTheme.spacing
+    val radius = MusicMindTheme.radius
+    GlassPanel(
+        modifier = Modifier.size(292.dp),
+        cornerRadius = radius.card,
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(spacing.md),
+            verticalArrangement = Arrangement.spacedBy(spacing.sm),
+        ) {
+            if (!story.isNullOrBlank()) {
+                Text(
+                    text = story,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+
+            when {
+                tracks.isNotEmpty() -> {
+                    Text(
+                        text = "TRACKLIST",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        tracks.forEach { t ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(
+                                    text = "${t.number}. ${t.title}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f).padding(end = spacing.xs),
+                                )
+                                t.durationMs?.let { ms ->
+                                    Text(
+                                        text = formatTimestamp(ms),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                queueFallback.isNotEmpty() -> {
+                    Text(
+                        text = "TRACKLIST",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        queueFallback.forEachIndexed { idx, t ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(
+                                    text = "${idx + 1}. ${t.title}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f).padding(end = spacing.xs),
+                                )
+                                if (t.durationMs > 0L) {
+                                    Text(
+                                        text = formatTimestamp(t.durationMs),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (credits.isNotEmpty() || !recordedAt.isNullOrBlank()) {
+                Text(
+                    text = "CREDITS",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (!recordedAt.isNullOrBlank()) {
+                    Text(
+                        text = "Recorded: $recordedAt",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                credits.take(8).forEach { c ->
+                    Text(
+                        text = "${c.role}: ${c.personName}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+
+            if (story.isNullOrBlank() && tracks.isEmpty() && queueFallback.isEmpty() && credits.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "No back sleeve scan or liner notes available for this track.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
                 }
             }
         }

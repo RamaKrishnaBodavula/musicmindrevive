@@ -55,6 +55,7 @@ class SeedCatalogRepositoryImpl(
             recordedAt = recordedAt,
             streamingUrl = streamingUrl,
             coverUrl = coverUrl,
+            scene = scene,
         )
 
     private fun SeedAlbum.toEntity(): SeedAlbumEntity =
@@ -71,5 +72,6 @@ class SeedCatalogRepositoryImpl(
             recordedAt = recordedAt,
             streamingUrl = streamingUrl,
             coverUrl = coverUrl,
+            scene = scene,
         )
 }

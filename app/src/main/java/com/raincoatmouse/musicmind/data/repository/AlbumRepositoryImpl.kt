@@ -330,6 +330,7 @@ class AlbumRepositoryImpl(
             listenFor = listenFor,
             bestMoment = bestMoment,
             recordedAt = recordedAt,
+            scene = scene,
             tracks = tracks,
             credits = credits,
         )

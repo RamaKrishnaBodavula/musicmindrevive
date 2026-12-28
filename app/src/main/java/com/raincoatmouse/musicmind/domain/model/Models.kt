@@ -44,6 +44,7 @@ data class SeedAlbum(
     val recordedAt: String? = null,
     val streamingUrl: String? = null,
     val coverUrl: String? = null,
+    val scene: String? = null,
 )
 
 data class Album(
@@ -60,6 +61,7 @@ data class Album(
     val listenFor: String? = null,
     val bestMoment: String? = null,
     val recordedAt: String? = null,
+    val scene: String? = null,
     val tracks: List<Track> = emptyList(),
     val credits: List<Credit> = emptyList(),
     val streamingLinks: List<StreamingLink> = emptyList(),
