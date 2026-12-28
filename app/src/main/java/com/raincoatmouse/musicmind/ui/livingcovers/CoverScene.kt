@@ -8,13 +8,21 @@ package com.raincoatmouse.musicmind.ui.livingcovers
 enum class CoverScene(
     val tag: String,
 ) {
+    GRAIN("grain"),
     NIGHT("night"),
     SNOW("snow"),
     WATER("water"),
     LIGHT("light"),
     PAINT("paint"),
     ROAD("road"),
-    GRAIN("grain"),
+    CLOUDS("clouds"),
+    RAIN("rain"),
+    SUNSET("sunset"),
+    CITY("city"),
+    FOREST("forest"),
+    FIRE("fire"),
+    PAPER("paper"),
+    MONO("mono"),
     ;
 
     companion object {

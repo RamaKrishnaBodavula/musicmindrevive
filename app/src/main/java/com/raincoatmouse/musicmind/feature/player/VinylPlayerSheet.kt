@@ -514,6 +514,7 @@ fun VinylPlayerOverlay(
                                         VinylRimEffect(
                                             scene = scene,
                                             accent = activePalette.accent,
+                                            isLight = activePalette.isLight,
                                             modifier = Modifier.size(292.dp),
                                         )
                                         Box(

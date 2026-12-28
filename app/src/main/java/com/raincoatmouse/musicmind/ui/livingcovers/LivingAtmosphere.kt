@@ -15,26 +15,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.unit.dp
+import kotlin.math.PI
 import kotlin.math.sin
-import kotlin.random.Random
-
-private data class SnowFlake(
-    val xFrac: Float,
-    val yFrac: Float,
-    val radiusDp: Float,
-    val speed: Float,
-    val drift: Float,
-    val alpha: Float,
-)
 
 /**
  * Single-Canvas Living Covers atmosphere layer rendered behind Spotlight & Vinyl Player.
  * - Untagged albums ([scene] == null): calm palette-tinted ambient glow only.
- * - [CoverScene.SNOW] (Kid A): subtle layered mountain peak silhouettes + drifting snow.
+ * - Tagged catalog albums: renders one subtle curated scene from [LivingSceneRenderers].
  * - Respects [animateMotion] (freezes peacefully when system animations are off or invisible).
  */
 @Composable
@@ -45,20 +32,7 @@ fun LivingAtmosphereBackground(
     showTint: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val flakes =
-        remember {
-            val rng = Random(2000)
-            List(28) {
-                SnowFlake(
-                    xFrac = rng.nextFloat(),
-                    yFrac = rng.nextFloat(),
-                    radiusDp = 1.0f + rng.nextFloat() * 1.9f,
-                    speed = 0.55f + rng.nextFloat() * 0.85f,
-                    drift = 0.012f + rng.nextFloat() * 0.025f,
-                    alpha = 0.22f + rng.nextFloat() * 0.45f,
-                )
-            }
-        }
+    val assets = remember { LivingSceneAssets() }
 
     val phase =
         if (animateMotion && showTint) {
@@ -82,12 +56,12 @@ fun LivingAtmosphereBackground(
         drawRect(color = palette.base)
 
         if (showTint) {
-            val drift = sin(phase * Math.PI * 2.0).toFloat() * 0.06f
+            val drift = sin(phase * PI * 2.0).toFloat() * 0.06f
             // Subtle palette-tinted radial blooms
             drawCircle(
                 brush =
                     Brush.radialGradient(
-                        colors = listOf(palette.glowPrimary.copy(alpha = 0.36f), Color.Transparent),
+                        colors = listOf(palette.glowPrimary.copy(alpha = 0.34f), Color.Transparent),
                         center = Offset(size.width * (0.22f + drift), size.height * 0.18f),
                         radius = size.width * 0.92f,
                     ),
@@ -97,7 +71,7 @@ fun LivingAtmosphereBackground(
             drawCircle(
                 brush =
                     Brush.radialGradient(
-                        colors = listOf(palette.glowSecondary.copy(alpha = 0.28f), Color.Transparent),
+                        colors = listOf(palette.glowSecondary.copy(alpha = 0.26f), Color.Transparent),
                         center = Offset(size.width * (0.82f - drift), size.height * 0.52f),
                         radius = size.width * 0.85f,
                     ),
@@ -105,127 +79,38 @@ fun LivingAtmosphereBackground(
                 radius = size.width * 0.85f,
             )
 
-            if (scene == CoverScene.SNOW) {
-                drawSnowPeaks(palette)
-                drawSnowFlakes(flakes, phase, palette.isLight)
+            if (scene != null) {
+                drawSceneBackground(
+                    scene = scene,
+                    palette = palette,
+                    phase = phase,
+                    assets = assets,
+                )
             }
         }
     }
 }
 
-private fun DrawScope.drawSnowPeaks(palette: LivingPalette) {
-    val w = size.width
-    val h = size.height
-    val baseHorizon = h * 0.90f
-
-    // Far jagged peak range sitting calmly beneath the dissolved cover area
-    val farColor = lerp(palette.base, if (palette.isLight) Color(0xFF6E8299) else Color(0xFF2B4157), 0.44f)
-    val farPath =
-        Path().apply {
-            moveTo(0f, h)
-            lineTo(0f, baseHorizon - h * 0.08f)
-            lineTo(w * 0.16f, baseHorizon - h * 0.16f)
-            lineTo(w * 0.31f, baseHorizon - h * 0.09f)
-            lineTo(w * 0.49f, baseHorizon - h * 0.20f)
-            lineTo(w * 0.67f, baseHorizon - h * 0.11f)
-            lineTo(w * 0.84f, baseHorizon - h * 0.18f)
-            lineTo(w, baseHorizon - h * 0.10f)
-            lineTo(w, h)
-            close()
-        }
-    drawPath(path = farPath, color = farColor.copy(alpha = 0.34f))
-
-    // Foreground sharper ridge
-    val nearColor = lerp(palette.base, if (palette.isLight) Color(0xFF4F6278) else Color(0xFF1A2838), 0.56f)
-    val nearPath =
-        Path().apply {
-            moveTo(0f, h)
-            lineTo(0f, baseHorizon - h * 0.01f)
-            lineTo(w * 0.22f, baseHorizon - h * 0.11f)
-            lineTo(w * 0.42f, baseHorizon - h * 0.03f)
-            lineTo(w * 0.64f, baseHorizon - h * 0.13f)
-            lineTo(w * 0.88f, baseHorizon - h * 0.04f)
-            lineTo(w, baseHorizon - h * 0.09f)
-            lineTo(w, h)
-            close()
-        }
-    drawPath(path = nearPath, color = nearColor.copy(alpha = 0.46f))
-}
-
-private fun DrawScope.drawSnowFlakes(
-    flakes: List<SnowFlake>,
-    phase: Float,
-    isLight: Boolean,
-) {
-    val flakeColor = if (isLight) Color(0xFF5C7085) else Color(0xFFEAF4FF)
-    for (f in flakes) {
-        val y = ((f.yFrac + phase * f.speed) % 1f) * size.height
-        val x = ((f.xFrac + sin((phase * 2f + f.yFrac) * Math.PI * 2.0).toFloat() * f.drift + 1f) % 1f) * size.width
-        drawCircle(
-            color = flakeColor.copy(alpha = f.alpha),
-            radius = f.radiusDp.dp.toPx(),
-            center = Offset(x, y),
-        )
-    }
-}
-
 /**
  * Subtle scene-specific halo hugging the spinning vinyl record rim.
- * For [CoverScene.SNOW] (Kid A): a delicate scattered dotted frost-crystal ring.
+ * Dispatches all 15 moods to [drawVinylRim].
  */
 @Composable
 fun VinylRimEffect(
     scene: CoverScene?,
     accent: Color,
     modifier: Modifier = Modifier,
+    isLight: Boolean = false,
 ) {
-    if (scene != CoverScene.SNOW) return
-
-    val dots =
-        remember {
-            val rng = Random(20001002)
-            List(120) { i ->
-                val baseAngle = (i / 120f) * (Math.PI * 2.0)
-                val jitterAngle = (rng.nextFloat() - 0.5f) * 0.09
-                val radiusOffsetDp = -1.5f + rng.nextFloat() * 14f
-                val sizeDp = 0.7f + rng.nextFloat() * 1.6f
-                val alpha = 0.14f + rng.nextFloat() * 0.46f
-                Triple(baseAngle + jitterAngle, radiusOffsetDp, Pair(sizeDp, alpha))
-            }
-        }
+    if (scene == null) return
+    val assets = remember { LivingRimAssets() }
 
     Canvas(modifier = modifier) {
-        val center = Offset(size.width / 2f, size.height / 2f)
-        val radius = size.minDimension / 2f
-        val frostColor = lerp(Color(0xFFEAF4FF), accent, 0.18f)
-
-        // Soft outer frost aura
-        drawCircle(
-            brush =
-                Brush.radialGradient(
-                    colors =
-                        listOf(
-                            Color.Transparent,
-                            frostColor.copy(alpha = 0.18f),
-                            frostColor.copy(alpha = 0.0f),
-                        ),
-                    center = center,
-                    radius = radius * 1.12f,
-                ),
-            radius = radius * 1.12f,
-            center = center,
+        drawVinylRim(
+            scene = scene,
+            accent = accent,
+            isLight = isLight,
+            assets = assets,
         )
-
-        // Dotted frost-crystal ring orbiting just outside the record rim
-        for ((angle, radiusOffsetDp, sizeAndAlpha) in dots) {
-            val r = radius + radiusOffsetDp.dp.toPx()
-            val x = center.x + kotlin.math.cos(angle).toFloat() * r
-            val y = center.y + kotlin.math.sin(angle).toFloat() * r
-            drawCircle(
-                color = frostColor.copy(alpha = sizeAndAlpha.second),
-                radius = sizeAndAlpha.first.dp.toPx(),
-                center = Offset(x, y),
-            )
-        }
     }
 }

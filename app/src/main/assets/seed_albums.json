@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "updatedAt": "2026-12-28",
   "albums": [
     {
@@ -18,7 +18,8 @@
       "bestMoment": "After midnight, dim lights, headphones on.",
       "recordedAt": "Columbia 30th Street Studio, New York · 1959",
       "streamingUrl": "https://open.spotify.com/album/1weenld61qoidwYuZ1GESA",
-      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273387a29c90de3b2398c29c34f"
+      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273387a29c90de3b2398c29c34f",
+      "scene": "water"
     },
     {
       "id": "c9f7e1c2-5c41-3e2e-9421-383e2a628e60",
@@ -36,7 +37,8 @@
       "bestMoment": "Dusk drive with the windows cracked open.",
       "recordedAt": "Hospital Studios & Tottenham House, UK · 2007",
       "streamingUrl": "https://open.spotify.com/album/7eyQXxuf2nGj9d2367Gi5f",
-      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b27334733f87148c2fbe0176abdb"
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b27334733f87148c2fbe0176abdb",
+      "scene": "paint"
     },
     {
       "id": "a7f24d4e-789c-39e5-82bb-b2a19d821a73",
@@ -53,7 +55,8 @@
       "listenFor": "The sudden rhythmic lift when the horns burst into 'Sir Duke'.",
       "bestMoment": "Sunday morning with coffee and sunlight.",
       "recordedAt": "Crystal Sound & Record Plant, LA · 1976",
-      "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d1/f4/bb/d1f4bbe5-bac3-2cdb-eebb-bb30b0fbde4e/19UMGIM40715.rgb.jpg/600x600bb.jpg"
+      "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d1/f4/bb/d1f4bbe5-bac3-2cdb-eebb-bb30b0fbde4e/19UMGIM40715.rgb.jpg/600x600bb.jpg",
+      "scene": "grain"
     },
     {
       "id": "d21a8e41-2d8a-3e94-942f-10f0d1b0a1d4",
@@ -70,7 +73,8 @@
       "listenFor": "The exact second 'Nights' flips into its hushed, weightless second half.",
       "bestMoment": "Solo evening walk or quiet train ride.",
       "recordedAt": "London, Tokyo & Los Angeles · 2016",
-      "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/42/62/50/426250f9-7e39-f907-687c-442caa436636/dj.nhptxziz.jpg/600x600bb.jpg"
+      "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/42/62/50/426250f9-7e39-f907-687c-442caa436636/dj.nhptxziz.jpg/600x600bb.jpg",
+      "scene": "grain"
     },
     {
       "id": "e41f8b12-91e4-3c0f-9a51-f9a82b5c0c95",
@@ -87,7 +91,8 @@
       "listenFor": "The slow, menacing bassline pulling 'The Chain' into its final explosion.",
       "bestMoment": "Windows down on an open highway.",
       "recordedAt": "Record Plant, Sausalito · 1977",
-      "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/4d/13/ba/4d13bac3-d3d5-7581-2c74-034219eadf2b/081227970949.jpg/600x600bb.jpg"
+      "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/4d/13/ba/4d13bac3-d3d5-7581-2c74-034219eadf2b/081227970949.jpg/600x600bb.jpg",
+      "scene": "sunset"
     },
     {
       "id": "b1a7490c-73b2-3221-85b6-1d862a1d32a1",
@@ -105,7 +110,8 @@
       "bestMoment": "Deep focus work or watching rain on a window.",
       "recordedAt": "Cornwall, England · 1985–1992",
       "streamingUrl": "https://open.spotify.com/album/7aNclGRxTysfh6z0d8671k",
-      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b27338906032688bb13b135ce19a"
+      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b27338906032688bb13b135ce19a",
+      "scene": "night"
     },
     {
       "id": "f329a21b-54d0-394c-b41d-c0d98e62f128",
@@ -123,7 +129,8 @@
       "bestMoment": "Front-to-back listen with zero distractions.",
       "recordedAt": "Hitsville U.S.A., Detroit · 1971",
       "streamingUrl": "https://open.spotify.com/album/3OpydOJywRIIozfItYnQlr",
-      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273a50b1d091804aa030724874c"
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273a50b1d091804aa030724874c",
+      "scene": "grain"
     },
     {
       "id": "a08c7a3e-1a5f-3b31-93e4-57d9d14319b0",
@@ -140,7 +147,8 @@
       "listenFor": "The soaring vocal lift at the chorus of 'Cherry-Coloured Funk'.",
       "bestMoment": "Golden hour right before sunset.",
       "recordedAt": "September Sound, London · 1990",
-      "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/76/cd/61/76cd61e7-0714-dce5-c48e-0f05f8fcb84b/652637001280.png/600x600bb.jpg"
+      "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/76/cd/61/76cd61e7-0714-dce5-c48e-0f05f8fcb84b/652637001280.png/600x600bb.jpg",
+      "scene": "light"
     },
     {
       "id": "c30f1a4b-82de-35c9-b0f4-7c8d2a9e4102",
@@ -193,7 +201,8 @@
       "bestMoment": "Uninterrupted late-night listen, lights low.",
       "recordedAt": "Hotel2Tango, Montreal · 2000",
       "streamingUrl": "https://open.spotify.com/album/2rT82YYlV9UoxBYLIezkRq",
-      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b2730791c8a2dc44008c52b4883a"
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b2730791c8a2dc44008c52b4883a",
+      "scene": "light"
     },
     {
       "id": "mb-slint-spiderland",
@@ -211,7 +220,8 @@
       "bestMoment": "Late evening walk with headphones.",
       "recordedAt": "River North Recorders, Chicago · 1990",
       "streamingUrl": "https://open.spotify.com/album/0cp3HJ6szImZfnVSPHDqAU",
-      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b2733c1d085164d95d5bf4c322bb"
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b2733c1d085164d95d5bf4c322bb",
+      "scene": "mono"
     },
     {
       "id": "mb-th-remain-in-light",
@@ -229,7 +239,8 @@
       "bestMoment": "Driving fast at night or cooking with speakers up.",
       "recordedAt": "Compass Point, Nassau · 1980",
       "streamingUrl": "https://open.spotify.com/album/3AQgdwMNCiN7awXch5fAaG",
-      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273e56fa8c916dc6ce419dcf557"
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273e56fa8c916dc6ce419dcf557",
+      "scene": "city"
     },
     {
       "id": "mb-mbv-loveless",
@@ -265,7 +276,8 @@
       "bestMoment": "Early Sunday morning coffee.",
       "recordedAt": "Scepter Studios, New York · 1966",
       "streamingUrl": "https://open.spotify.com/album/4xwx0x7k6c5VuThz5qVqmV",
-      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b27398260c528e6eec9dd431c1d7"
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b27398260c528e6eec9dd431c1d7",
+      "scene": "mono"
     },
     {
       "id": "mb-kw-mbdtf",
@@ -283,7 +295,8 @@
       "bestMoment": "Front-to-back listen on good speakers.",
       "recordedAt": "Avex Recording Studio, Honolulu · 2010",
       "streamingUrl": "https://open.spotify.com/album/20r762YmB5HeofjMCiPMLv",
-      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273d9194aa18fa4c9362b47464f"
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273d9194aa18fa4c9362b47464f",
+      "scene": "fire"
     },
     {
       "id": "mb-ac-mpp",
@@ -301,7 +314,8 @@
       "bestMoment": "Warm summer afternoon outdoors.",
       "recordedAt": "Sweet Tea Recording, Oxford · 2008",
       "streamingUrl": "https://open.spotify.com/album/5O9OXl9zAWMJTzawofxuan",
-      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273400b0756273d1168643d8891"
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273400b0756273d1168643d8891",
+      "scene": "paint"
     },
     {
       "id": "mb-rh-kida",
@@ -338,7 +352,8 @@
       "bestMoment": "Golden hour daydreaming.",
       "recordedAt": "Gold Star & Western Studios, LA · 1965–1966",
       "streamingUrl": "https://open.spotify.com/album/6GphKx2QAPRoVGWE9D7ou8",
-      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273bde8dfd1922129f3d9e3732f"
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273bde8dfd1922129f3d9e3732f",
+      "scene": "clouds"
     },
     {
       "id": "mb-af-lp1",
@@ -356,7 +371,8 @@
       "bestMoment": "Quiet autumn evening indoors.",
       "recordedAt": "Private Studios, Urbana · 1999",
       "streamingUrl": "https://open.spotify.com/album/3wRBlpk5PRoixwOnLujTal",
-      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273d6dfafe62fef3ad433ff77d8"
+      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273d6dfafe62fef3ad433ff77d8",
+      "scene": "rain"
     },
     {
       "id": "mb-jb-grace",
@@ -374,7 +390,8 @@
       "bestMoment": "Late night when you want to feel everything.",
       "recordedAt": "Bearsville Studios, Woodstock · 1993–1994",
       "streamingUrl": "https://open.spotify.com/album/7yQtjAjhtNi76KRu05XWFS",
-      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273afc2d1d2c8703a10aeded0af"
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273afc2d1d2c8703a10aeded0af",
+      "scene": "rain"
     },
     {
       "id": "mb-es-eitheror",
@@ -392,7 +409,8 @@
       "bestMoment": "Rainy evening walk home.",
       "recordedAt": "Portland, Oregon · 1996",
       "streamingUrl": "https://open.spotify.com/album/6KMdn9HDIqcBPaaok0K34K",
-      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b27336e934bdc6f83dd9d022389d"
+      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b27336e934bdc6f83dd9d022389d",
+      "scene": "paper"
     },
     {
       "id": "mb-bjork-homogenic",
@@ -428,7 +446,8 @@
       "bestMoment": "Absolute quiet, late evening.",
       "recordedAt": "Wessex Studios, London · 1990–1991",
       "streamingUrl": "https://open.spotify.com/album/3NEa40lY9rNpSIALSIKn79",
-      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273a21ec108877d27b0550014d3"
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273a21ec108877d27b0550014d3",
+      "scene": "forest"
     },
     {
       "id": "mb-nirvana-inutero",
@@ -464,7 +483,8 @@
       "bestMoment": "Open road or workout burst.",
       "recordedAt": "Sound City Studios, Van Nuys · 1991",
       "streamingUrl": "https://open.spotify.com/album/2guirTSEqLizK7j9i1MTTZ",
-      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273e175a19e530c898d167d39bf"
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273e175a19e530c898d167d39bf",
+      "scene": "water"
     },
     {
       "id": "mb-sr-agaetis",
@@ -500,7 +520,8 @@
       "bestMoment": "Midnight drive or rainy window.",
       "recordedAt": "Courtyard Studio, Oxfordshire · 1992–1993",
       "streamingUrl": "https://open.spotify.com/album/53eHm1f3sFiSzWMaKOl98Z",
-      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273f6e31941d10e4819d290af41"
+      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273f6e31941d10e4819d290af41",
+      "scene": "clouds"
     },
     {
       "id": "mb-rh-okcomputer",
@@ -518,7 +539,8 @@
       "bestMoment": "Headphones on a night flight.",
       "recordedAt": "St. Catherine’s Court, Bath · 1996",
       "streamingUrl": "https://open.spotify.com/album/7dxKtc08dYeRVHt3p9CZJn",
-      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273adb1732fa8d44b8eb2f6c0bf"
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273adb1732fa8d44b8eb2f6c0bf",
+      "scene": "road"
     },
     {
       "id": "mb-gybe-fsharp",
@@ -536,7 +558,8 @@
       "bestMoment": "Deep late-night focus.",
       "recordedAt": "Hotel2Tango, Montreal · 1997",
       "streamingUrl": "https://open.spotify.com/album/7sh2Z8jj1iySpHRAnGd9w5",
-      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b2738239a94043f709d8c4d596e0"
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b2738239a94043f709d8c4d596e0",
+      "scene": "road"
     },
     {
       "id": "mb-sp-siamese",
@@ -554,7 +577,8 @@
       "bestMoment": "Loud afternoon nostalgia.",
       "recordedAt": "Triclops Sound, Marietta · 1992–1993",
       "streamingUrl": "https://open.spotify.com/album/0bQglEvsHphrS19FGODEGo",
-      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b2735274788f34fc7656d2856dfd"
+      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b2735274788f34fc7656d2856dfd",
+      "scene": "fire"
     },
     {
       "id": "mb-pavement-slanted",
@@ -572,7 +596,8 @@
       "bestMoment": "Sunny weekend errands.",
       "recordedAt": "Louder Than You Think, Stockton · 1991",
       "streamingUrl": "https://open.spotify.com/album/3EdtFWfLmkT5mC1QFXgqIW",
-      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273aabe76cc363bd4af9a389d91"
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273aabe76cc363bd4af9a389d91",
+      "scene": "paper"
     },
     {
       "id": "mb-grimes-visions",
@@ -644,7 +669,8 @@
       "bestMoment": "Long highway trip.",
       "recordedAt": "Clava Studios, Chicago · 1999",
       "streamingUrl": "https://open.spotify.com/album/5SbcupirEParczvqqyUPXL",
-      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b2738f7128431367ce70f773651c"
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b2738f7128431367ce70f773651c",
+      "scene": "snow"
     },
     {
       "id": "mb-bts-perfect",
@@ -734,7 +760,8 @@
       "bestMoment": "Midnight headphones in a rainy city.",
       "recordedAt": "Coach House Studios, Bristol · 1994",
       "streamingUrl": "https://open.spotify.com/album/3539EbNgIdEDGBKkUf4wno",
-      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273dc20397b139223620af148f6"
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273dc20397b139223620af148f6",
+      "scene": "night"
     },
     {
       "id": "mb-jb-jamesblake",
@@ -806,7 +833,8 @@
       "bestMoment": "Autumn dusk walk.",
       "recordedAt": "Dub Narcotic Studio, Olympia · 2000–2001",
       "streamingUrl": "https://open.spotify.com/album/6QYoRO2sXThCORAifrP4Bl",
-      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b27300c91ccec6800014b8513717"
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b27300c91ccec6800014b8513717",
+      "scene": "forest"
     },
     {
       "id": "mb-ti-lonerism",
@@ -824,7 +852,8 @@
       "bestMoment": "Bright afternoon walk with sunglasses.",
       "recordedAt": "Perth & Paris home studios · 2011–2012",
       "streamingUrl": "https://open.spotify.com/album/3C2MFZ2iHotUQOSBzdSvM7",
-      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273370c12f82872c9cfaee80193"
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273370c12f82872c9cfaee80193",
+      "scene": "sunset"
     },
     {
       "id": "mb-strokes-isthisit",
@@ -860,7 +889,8 @@
       "bestMoment": "Kitchen hangout turning into a dance floor.",
       "recordedAt": "DFA Studios, NYC · 2006",
       "streamingUrl": "https://open.spotify.com/album/1R8kkopLT4IAxzMMkjic6X",
-      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273e6272ad26e7a55bc342a6dd0"
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273e6272ad26e7a55bc342a6dd0",
+      "scene": "city"
     },
     {
       "id": "mb-mac-saladdays",
@@ -896,7 +926,8 @@
       "bestMoment": "3 AM headphones.",
       "recordedAt": "San Jose home studio · 1997–1998",
       "streamingUrl": "https://open.spotify.com/album/35QrvQ2SlbEwZD8oq2yxBH",
-      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273d27d0d7dfbdb9a0a101383a4"
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273d27d0d7dfbdb9a0a101383a4",
+      "scene": "night"
     }
   ]
 }

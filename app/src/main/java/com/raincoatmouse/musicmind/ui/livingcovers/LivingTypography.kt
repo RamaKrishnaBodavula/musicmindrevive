@@ -21,17 +21,47 @@ object LivingTypography {
                     fontWeight = FontWeight.Medium,
                     letterSpacing = 1.6.sp,
                 )
-            CoverScene.NIGHT ->
+            CoverScene.NIGHT,
+            CoverScene.CLOUDS,
+            CoverScene.RAIN,
+            ->
                 base.copy(
                     fontFamily = FontFamily.Serif,
                     fontWeight = FontWeight.Normal,
                     letterSpacing = 0.2.sp,
                 )
-            CoverScene.GRAIN ->
+            CoverScene.GRAIN,
+            CoverScene.FIRE,
+            ->
                 base.copy(
                     fontFamily = FontFamily.SansSerif,
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = (-0.8).sp,
+                )
+            CoverScene.PAPER,
+            CoverScene.FOREST,
+            ->
+                base.copy(
+                    fontFamily = FontFamily.Serif,
+                    fontWeight = FontWeight.Medium,
+                    letterSpacing = 0.1.sp,
+                )
+            CoverScene.MONO,
+            CoverScene.ROAD,
+            ->
+                base.copy(
+                    fontFamily = FontFamily.SansSerif,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 0.9.sp,
+                )
+            CoverScene.CITY,
+            CoverScene.LIGHT,
+            CoverScene.SUNSET,
+            ->
+                base.copy(
+                    fontFamily = FontFamily.SansSerif,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.3).sp,
                 )
             else -> base
         }
