@@ -65,10 +65,20 @@ class LocalAudioPlayerController(
 
             override fun onPlayerError(error: PlaybackException) {
                 cracklePlayer.setActive(false)
+                val friendly =
+                    if (
+                        error.errorCode == PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND ||
+                        error.errorCode == PlaybackException.ERROR_CODE_IO_NO_PERMISSION ||
+                        error.errorCode == PlaybackException.ERROR_CODE_IO_UNSPECIFIED
+                    ) {
+                        "File access expired — tap Load file to play again."
+                    } else {
+                        error.localizedMessage ?: "Couldn't play this audio file."
+                    }
                 _state.update {
                     it.copy(
                         isPlaying = false,
-                        errorMessage = error.localizedMessage ?: "Couldn't play this audio file.",
+                        errorMessage = friendly,
                     )
                 }
             }

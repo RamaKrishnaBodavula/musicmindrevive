@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "updatedAt": "2026-12-28",
   "albums": [
     {
@@ -17,7 +17,8 @@
       "listenFor": "Paul Chambers' opening bass motif on 'So What' leaving just enough silence for Bill Evans to float right in.",
       "bestMoment": "After midnight, dim lights, headphones on.",
       "recordedAt": "Columbia 30th Street Studio, New York · 1959",
-      "streamingUrl": "https://open.spotify.com/album/1weenld61qoidwYuZ1GESA"
+      "streamingUrl": "https://open.spotify.com/album/1weenld61qoidwYuZ1GESA",
+      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273387a29c90de3b2398c29c34f"
     },
     {
       "id": "c9f7e1c2-5c41-3e2e-9421-383e2a628e60",
@@ -34,7 +35,8 @@
       "listenFor": "The interlocking guitar arpeggios gradually blooming into full weight halfway through 'Weird Fishes'.",
       "bestMoment": "Dusk drive with the windows cracked open.",
       "recordedAt": "Hospital Studios & Tottenham House, UK · 2007",
-      "streamingUrl": "https://open.spotify.com/album/7eyQXxuf2nGj9d2367Gi5f"
+      "streamingUrl": "https://open.spotify.com/album/7eyQXxuf2nGj9d2367Gi5f",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b27334733f87148c2fbe0176abdb"
     },
     {
       "id": "a7f24d4e-789c-39e5-82bb-b2a19d821a73",
@@ -50,7 +52,8 @@
       "story": "Few double albums earn every single minute. Stevie Wonder plays across tenderness, groove, protest, and wonder with effortless generosity — like someone inviting the entire neighborhood into his studio.",
       "listenFor": "The sudden rhythmic lift when the horns burst into 'Sir Duke'.",
       "bestMoment": "Sunday morning with coffee and sunlight.",
-      "recordedAt": "Crystal Sound & Record Plant, LA · 1976"
+      "recordedAt": "Crystal Sound & Record Plant, LA · 1976",
+      "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/d1/f4/bb/d1f4bbe5-bac3-2cdb-eebb-bb30b0fbde4e/19UMGIM40715.rgb.jpg/600x600bb.jpg"
     },
     {
       "id": "d21a8e41-2d8a-3e94-942f-10f0d1b0a1d4",
@@ -66,7 +69,8 @@
       "story": "Instead of chasing big pop choruses, Blonde unfolds like half-remembered summers — pitching vocals up and down like old cassette tapes, letting guitars linger long after the beat drops away.",
       "listenFor": "The exact second 'Nights' flips into its hushed, weightless second half.",
       "bestMoment": "Solo evening walk or quiet train ride.",
-      "recordedAt": "London, Tokyo & Los Angeles · 2016"
+      "recordedAt": "London, Tokyo & Los Angeles · 2016",
+      "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/42/62/50/426250f9-7e39-f907-687c-442caa436636/dj.nhptxziz.jpg/600x600bb.jpg"
     },
     {
       "id": "e41f8b12-91e4-3c0f-9a51-f9a82b5c0c95",
@@ -82,7 +86,8 @@
       "story": "Recorded while nearly every relationship in the band was unraveling, Rumours somehow turns private heartbreak into impossibly bright, airtight hooks. You can feel the friction in every vocal harmony.",
       "listenFor": "The slow, menacing bassline pulling 'The Chain' into its final explosion.",
       "bestMoment": "Windows down on an open highway.",
-      "recordedAt": "Record Plant, Sausalito · 1977"
+      "recordedAt": "Record Plant, Sausalito · 1977",
+      "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/4d/13/ba/4d13bac3-d3d5-7581-2c74-034219eadf2b/081227970949.jpg/600x600bb.jpg"
     },
     {
       "id": "b1a7490c-73b2-3221-85b6-1d862a1d32a1",
@@ -99,7 +104,8 @@
       "listenFor": "The gentle melodic shimmer tucked beneath the muted thump of 'Xtal'.",
       "bestMoment": "Deep focus work or watching rain on a window.",
       "recordedAt": "Cornwall, England · 1985–1992",
-      "streamingUrl": "https://open.spotify.com/album/7aNclGRxTysfh6z0d8671k"
+      "streamingUrl": "https://open.spotify.com/album/7aNclGRxTysfh6z0d8671k",
+      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b27338906032688bb13b135ce19a"
     },
     {
       "id": "f329a21b-54d0-394c-b41d-c0d98e62f128",
@@ -116,7 +122,8 @@
       "listenFor": "The layered, conversational falsetto ad-libs gliding through the opening title track.",
       "bestMoment": "Front-to-back listen with zero distractions.",
       "recordedAt": "Hitsville U.S.A., Detroit · 1971",
-      "streamingUrl": "https://open.spotify.com/album/3OpydOJywRIIozfItYnQlr"
+      "streamingUrl": "https://open.spotify.com/album/3OpydOJywRIIozfItYnQlr",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273a50b1d091804aa030724874c"
     },
     {
       "id": "a08c7a3e-1a5f-3b31-93e4-57d9d14319b0",
@@ -132,7 +139,8 @@
       "story": "Elizabeth Fraser treats her voice like an instrument suspended in cathedral reverb, while Robin Guthrie stacks chorused guitars into glowing clouds of sound. It radiates pure warmth.",
       "listenFor": "The soaring vocal lift at the chorus of 'Cherry-Coloured Funk'.",
       "bestMoment": "Golden hour right before sunset.",
-      "recordedAt": "September Sound, London · 1990"
+      "recordedAt": "September Sound, London · 1990",
+      "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/76/cd/61/76cd61e7-0714-dce5-c48e-0f05f8fcb84b/652637001280.png/600x600bb.jpg"
     },
     {
       "id": "c30f1a4b-82de-35c9-b0f4-7c8d2a9e4102",
@@ -149,7 +157,8 @@
       "listenFor": "Elvin Jones driving waves of cymbal energy across 'Resolution'.",
       "bestMoment": "Uninterrupted evening listening, full volume.",
       "recordedAt": "Van Gelder Studio, Englewood Cliffs · 1964",
-      "streamingUrl": "https://open.spotify.com/album/7Eoz7hJvaX1eFkbpQxC5PA"
+      "streamingUrl": "https://open.spotify.com/album/7Eoz7hJvaX1eFkbpQxC5PA",
+      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273ea42191f549dce4d9c8ecd1a"
     },
     {
       "id": "d8e71a92-45c1-3f02-a18c-94b21d6f8015",
@@ -165,7 +174,8 @@
       "story": "Stripped down to voice, guitar, piano, and dulcimer, Blue removes every barrier between songwriter and listener. It feels less like an album and more like reading someone's favorite pages from a journal.",
       "listenFor": "The delicate open-tuned guitar harmonics carrying the ache of 'A Case of You'.",
       "bestMoment": "Quiet rainy afternoon indoors.",
-      "recordedAt": "A&M Studios, Hollywood · 1971"
+      "recordedAt": "A&M Studios, Hollywood · 1971",
+      "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/00/a2/43/00a24363-cf69-bfd2-a26a-a042d57ab141/075992719926.jpg/600x600bb.jpg"
     },
     {
       "id": "mb-gybe-lysflath",
@@ -182,7 +192,8 @@
       "listenFor": "The ecstatic brass swell in the first five minutes of Storm.",
       "bestMoment": "Uninterrupted late-night listen, lights low.",
       "recordedAt": "Hotel2Tango, Montreal · 2000",
-      "streamingUrl": "https://open.spotify.com/album/2rT82YYlV9UoxBYLIezkRq"
+      "streamingUrl": "https://open.spotify.com/album/2rT82YYlV9UoxBYLIezkRq",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b2730791c8a2dc44008c52b4883a"
     },
     {
       "id": "mb-slint-spiderland",
@@ -199,7 +210,8 @@
       "listenFor": "The breathless spoken-word build into the final crash of Good Morning, Captain.",
       "bestMoment": "Late evening walk with headphones.",
       "recordedAt": "River North Recorders, Chicago · 1990",
-      "streamingUrl": "https://open.spotify.com/album/0cp3HJ6szImZfnVSPHDqAU"
+      "streamingUrl": "https://open.spotify.com/album/0cp3HJ6szImZfnVSPHDqAU",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b2733c1d085164d95d5bf4c322bb"
     },
     {
       "id": "mb-th-remain-in-light",
@@ -216,7 +228,8 @@
       "listenFor": "The sudden spacious clarity of the chorus on Once in a Lifetime.",
       "bestMoment": "Driving fast at night or cooking with speakers up.",
       "recordedAt": "Compass Point, Nassau · 1980",
-      "streamingUrl": "https://open.spotify.com/album/3AQgdwMNCiN7awXch5fAaG"
+      "streamingUrl": "https://open.spotify.com/album/3AQgdwMNCiN7awXch5fAaG",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273e56fa8c916dc6ce419dcf557"
     },
     {
       "id": "mb-mbv-loveless",
@@ -233,7 +246,8 @@
       "listenFor": "The dizzying pitch-bend riff opening Only Shallow.",
       "bestMoment": "Loud headphones on a cloudy afternoon.",
       "recordedAt": "London studios · 1989–1991",
-      "streamingUrl": "https://open.spotify.com/album/3GH4IiI6jQAIvnHVdb5FB6"
+      "streamingUrl": "https://open.spotify.com/album/3GH4IiI6jQAIvnHVdb5FB6",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b27345d60424109af911a1a2b1ef"
     },
     {
       "id": "mb-vu-nico",
@@ -250,7 +264,8 @@
       "listenFor": "The hushed stillness of Sunday Morning before the noise arrives.",
       "bestMoment": "Early Sunday morning coffee.",
       "recordedAt": "Scepter Studios, New York · 1966",
-      "streamingUrl": "https://open.spotify.com/album/4xwx0x7k6c5VuThz5qVqmV"
+      "streamingUrl": "https://open.spotify.com/album/4xwx0x7k6c5VuThz5qVqmV",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b27398260c528e6eec9dd431c1d7"
     },
     {
       "id": "mb-kw-mbdtf",
@@ -267,7 +282,8 @@
       "listenFor": "The long, aching piano outro stretching across Runaway.",
       "bestMoment": "Front-to-back listen on good speakers.",
       "recordedAt": "Avex Recording Studio, Honolulu · 2010",
-      "streamingUrl": "https://open.spotify.com/album/20r762YmB5HeofjMCiPMLv"
+      "streamingUrl": "https://open.spotify.com/album/20r762YmB5HeofjMCiPMLv",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273d9194aa18fa4c9362b47464f"
     },
     {
       "id": "mb-ac-mpp",
@@ -284,7 +300,8 @@
       "listenFor": "The joyful burst of harmony in My Girls.",
       "bestMoment": "Warm summer afternoon outdoors.",
       "recordedAt": "Sweet Tea Recording, Oxford · 2008",
-      "streamingUrl": "https://open.spotify.com/album/5O9OXl9zAWMJTzawofxuan"
+      "streamingUrl": "https://open.spotify.com/album/5O9OXl9zAWMJTzawofxuan",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273400b0756273d1168643d8891"
     },
     {
       "id": "mb-rh-kida",
@@ -301,7 +318,8 @@
       "listenFor": "The warm horn swell arriving halfway through The National Anthem.",
       "bestMoment": "Late winter night, zero distractions.",
       "recordedAt": "Paris, Copenhagen & Oxfordshire · 1999–2000",
-      "streamingUrl": "https://open.spotify.com/album/19RUXBFyM4PpmrLRdtqWbp"
+      "streamingUrl": "https://open.spotify.com/album/19RUXBFyM4PpmrLRdtqWbp",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273c174bffb607ee576329291a6"
     },
     {
       "id": "mb-bb-petsounds",
@@ -318,7 +336,8 @@
       "listenFor": "The wordless choral fade at the heart of God Only Knows.",
       "bestMoment": "Golden hour daydreaming.",
       "recordedAt": "Gold Star & Western Studios, LA · 1965–1966",
-      "streamingUrl": "https://open.spotify.com/album/6GphKx2QAPRoVGWE9D7ou8"
+      "streamingUrl": "https://open.spotify.com/album/6GphKx2QAPRoVGWE9D7ou8",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273bde8dfd1922129f3d9e3732f"
     },
     {
       "id": "mb-af-lp1",
@@ -335,7 +354,8 @@
       "listenFor": "The trumpet line drifting through Never Meant.",
       "bestMoment": "Quiet autumn evening indoors.",
       "recordedAt": "Private Studios, Urbana · 1999",
-      "streamingUrl": "https://open.spotify.com/album/3wRBlpk5PRoixwOnLujTal"
+      "streamingUrl": "https://open.spotify.com/album/3wRBlpk5PRoixwOnLujTal",
+      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273d6dfafe62fef3ad433ff77d8"
     },
     {
       "id": "mb-jb-grace",
@@ -352,7 +372,8 @@
       "listenFor": "The hushed, suspended silence inside Hallelujah.",
       "bestMoment": "Late night when you want to feel everything.",
       "recordedAt": "Bearsville Studios, Woodstock · 1993–1994",
-      "streamingUrl": "https://open.spotify.com/album/7yQtjAjhtNi76KRu05XWFS"
+      "streamingUrl": "https://open.spotify.com/album/7yQtjAjhtNi76KRu05XWFS",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273afc2d1d2c8703a10aeded0af"
     },
     {
       "id": "mb-es-eitheror",
@@ -369,7 +390,8 @@
       "listenFor": "The delicate fingerpicking lifting Between the Bars.",
       "bestMoment": "Rainy evening walk home.",
       "recordedAt": "Portland, Oregon · 1996",
-      "streamingUrl": "https://open.spotify.com/album/6KMdn9HDIqcBPaaok0K34K"
+      "streamingUrl": "https://open.spotify.com/album/6KMdn9HDIqcBPaaok0K34K",
+      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b27336e934bdc6f83dd9d022389d"
     },
     {
       "id": "mb-bjork-homogenic",
@@ -386,7 +408,8 @@
       "listenFor": "The string crescendo exploding into Jóga.",
       "bestMoment": "Wide open headphones in a dark room.",
       "recordedAt": "El Cortijo, Spain · 1996–1997",
-      "streamingUrl": "https://open.spotify.com/album/0HMsmYvoT1h2x1C4di5faf"
+      "streamingUrl": "https://open.spotify.com/album/0HMsmYvoT1h2x1C4di5faf",
+      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b27361340a8868455be0d958fb39"
     },
     {
       "id": "mb-tt-laughingstock",
@@ -403,7 +426,8 @@
       "listenFor": "The fragile guitar flicker breaking through New Grass.",
       "bestMoment": "Absolute quiet, late evening.",
       "recordedAt": "Wessex Studios, London · 1990–1991",
-      "streamingUrl": "https://open.spotify.com/album/3NEa40lY9rNpSIALSIKn79"
+      "streamingUrl": "https://open.spotify.com/album/3NEa40lY9rNpSIALSIKn79",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273a21ec108877d27b0550014d3"
     },
     {
       "id": "mb-nirvana-inutero",
@@ -420,7 +444,8 @@
       "listenFor": "The cello warmth anchoring Dumb.",
       "bestMoment": "High volume when you need catharsis.",
       "recordedAt": "Pachyderm Studio, Cannon Falls · 1993",
-      "streamingUrl": "https://open.spotify.com/album/7wOOA7l306K8HfBKfPoafr"
+      "streamingUrl": "https://open.spotify.com/album/7wOOA7l306K8HfBKfPoafr",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273c4f52ef8782f0e8ede4c1aaf"
     },
     {
       "id": "mb-nirvana-nevermind",
@@ -437,7 +462,8 @@
       "listenFor": "The stark quiet opening of Something in the Way.",
       "bestMoment": "Open road or workout burst.",
       "recordedAt": "Sound City Studios, Van Nuys · 1991",
-      "streamingUrl": "https://open.spotify.com/album/2guirTSEqLizK7j9i1MTTZ"
+      "streamingUrl": "https://open.spotify.com/album/2guirTSEqLizK7j9i1MTTZ",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273e175a19e530c898d167d39bf"
     },
     {
       "id": "mb-sr-agaetis",
@@ -454,7 +480,8 @@
       "listenFor": "The soaring string rise at the center of Svefn-g-englar.",
       "bestMoment": "Foggy morning train ride.",
       "recordedAt": "Alafoss Studio, Iceland · 1998–1999",
-      "streamingUrl": "https://open.spotify.com/album/1DMMv1Kmoli3Y9fVEZDUVC"
+      "streamingUrl": "https://open.spotify.com/album/1DMMv1Kmoli3Y9fVEZDUVC",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b2737d5c9fa537845b71c4eb3b5e"
     },
     {
       "id": "mb-sd-souvlaki",
@@ -471,7 +498,8 @@
       "listenFor": "The shimmering guitar chorus washing over Alison.",
       "bestMoment": "Midnight drive or rainy window.",
       "recordedAt": "Courtyard Studio, Oxfordshire · 1992–1993",
-      "streamingUrl": "https://open.spotify.com/album/53eHm1f3sFiSzWMaKOl98Z"
+      "streamingUrl": "https://open.spotify.com/album/53eHm1f3sFiSzWMaKOl98Z",
+      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273f6e31941d10e4819d290af41"
     },
     {
       "id": "mb-rh-okcomputer",
@@ -488,7 +516,8 @@
       "listenFor": "The choral synth rise near the end of Exit Music (For a Film).",
       "bestMoment": "Headphones on a night flight.",
       "recordedAt": "St. Catherine’s Court, Bath · 1996",
-      "streamingUrl": "https://open.spotify.com/album/7dxKtc08dYeRVHt3p9CZJn"
+      "streamingUrl": "https://open.spotify.com/album/7dxKtc08dYeRVHt3p9CZJn",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273adb1732fa8d44b8eb2f6c0bf"
     },
     {
       "id": "mb-gybe-fsharp",
@@ -505,7 +534,8 @@
       "listenFor": "The lonely chime opening The Dead Flag Blues.",
       "bestMoment": "Deep late-night focus.",
       "recordedAt": "Hotel2Tango, Montreal · 1997",
-      "streamingUrl": "https://open.spotify.com/album/7sh2Z8jj1iySpHRAnGd9w5"
+      "streamingUrl": "https://open.spotify.com/album/7sh2Z8jj1iySpHRAnGd9w5",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b2738239a94043f709d8c4d596e0"
     },
     {
       "id": "mb-sp-siamese",
@@ -522,7 +552,8 @@
       "listenFor": "The gentle acoustic turn arriving inside Mayonaise.",
       "bestMoment": "Loud afternoon nostalgia.",
       "recordedAt": "Triclops Sound, Marietta · 1992–1993",
-      "streamingUrl": "https://open.spotify.com/album/0bQglEvsHphrS19FGODEGo"
+      "streamingUrl": "https://open.spotify.com/album/0bQglEvsHphrS19FGODEGo",
+      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b2735274788f34fc7656d2856dfd"
     },
     {
       "id": "mb-pavement-slanted",
@@ -539,7 +570,8 @@
       "listenFor": "The breezy guitar hook driving Summer Babe.",
       "bestMoment": "Sunny weekend errands.",
       "recordedAt": "Louder Than You Think, Stockton · 1991",
-      "streamingUrl": "https://open.spotify.com/album/3EdtFWfLmkT5mC1QFXgqIW"
+      "streamingUrl": "https://open.spotify.com/album/3EdtFWfLmkT5mC1QFXgqIW",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273aabe76cc363bd4af9a389d91"
     },
     {
       "id": "mb-grimes-visions",
@@ -556,7 +588,8 @@
       "listenFor": "The crisp bassline kicking off Oblivion.",
       "bestMoment": "Evening bike ride through city lights.",
       "recordedAt": "Montreal apartment · 2011",
-      "streamingUrl": "https://open.spotify.com/album/48a7rOjTzpD1zzJAteeveE"
+      "streamingUrl": "https://open.spotify.com/album/48a7rOjTzpD1zzJAteeveE",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273cdd80f8264878306d278cd2a"
     },
     {
       "id": "mb-fl-softbulletin",
@@ -573,7 +606,8 @@
       "listenFor": "The giant piano entrance of Race for the Prize.",
       "bestMoment": "Bright morning reset.",
       "recordedAt": "Tarbox Road Studios, Cassadaga · 1997–1999",
-      "streamingUrl": "https://open.spotify.com/album/1mJFgPeuLhU1PzLNBURdJC"
+      "streamingUrl": "https://open.spotify.com/album/1mJFgPeuLhU1PzLNBURdJC",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273a777ab30c4bfc17ea58ce019"
     },
     {
       "id": "mb-weezer-blue",
@@ -590,7 +624,8 @@
       "listenFor": "The dramatic solo build concluding Only in Dreams.",
       "bestMoment": "Windows down with friends.",
       "recordedAt": "Electric Lady Studios, NYC · 1993",
-      "streamingUrl": "https://open.spotify.com/album/1xpGyKyV26uPstk1Elgp9Q"
+      "streamingUrl": "https://open.spotify.com/album/1xpGyKyV26uPstk1Elgp9Q",
+      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273345536847e60f622ee0eae96"
     },
     {
       "id": "mb-mm-moon",
@@ -607,7 +642,8 @@
       "listenFor": "The crisp acoustic groove opening 3rd Planet.",
       "bestMoment": "Long highway trip.",
       "recordedAt": "Clava Studios, Chicago · 1999",
-      "streamingUrl": "https://open.spotify.com/album/5SbcupirEParczvqqyUPXL"
+      "streamingUrl": "https://open.spotify.com/album/5SbcupirEParczvqqyUPXL",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b2738f7128431367ce70f773651c"
     },
     {
       "id": "mb-bts-perfect",
@@ -624,7 +660,8 @@
       "listenFor": "The patient guitar interplay building across Randy Described Eternity.",
       "bestMoment": "Late afternoon daydream.",
       "recordedAt": "Bear Creek Studio, Woodinville · 1996",
-      "streamingUrl": "https://open.spotify.com/album/6DlZzUnITGI5cWGTjIWSBm"
+      "streamingUrl": "https://open.spotify.com/album/6DlZzUnITGI5cWGTjIWSBm",
+      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273394d5461e090a1ade16b12ed"
     },
     {
       "id": "mb-fugazi-repeater",
@@ -641,7 +678,8 @@
       "listenFor": "The unmistakable bass groove opening Waiting Room / Repeater.",
       "bestMoment": "Energy boost with volume up.",
       "recordedAt": "Inner Ear Studios, Arlington · 1989",
-      "streamingUrl": "https://open.spotify.com/album/3ZnF1cPxlqB48RyLiecDnv"
+      "streamingUrl": "https://open.spotify.com/album/3ZnF1cPxlqB48RyLiecDnv",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b2731868c772b665b9c1622c8058"
     },
     {
       "id": "mb-ylt-heart",
@@ -658,7 +696,8 @@
       "listenFor": "The steady hypnotic motorik pulse of Sugarcube.",
       "bestMoment": "Relaxed Sunday cooking.",
       "recordedAt": "House of Vibes, Highland Park · 1996",
-      "streamingUrl": "https://open.spotify.com/album/3NFNNMIWnByvVPvCf7LsRU"
+      "streamingUrl": "https://open.spotify.com/album/3NFNNMIWnByvVPvCf7LsRU",
+      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273af3486eb00344584683f0123"
     },
     {
       "id": "mb-spiritualized-ladies",
@@ -675,7 +714,8 @@
       "listenFor": "The overlapping lullaby melodies in the title track.",
       "bestMoment": "Dark room, full immersion.",
       "recordedAt": "Moles Studio, Bath · 1995–1997",
-      "streamingUrl": "https://open.spotify.com/album/56YzQ0dhmRMDryZsrjdHun"
+      "streamingUrl": "https://open.spotify.com/album/56YzQ0dhmRMDryZsrjdHun",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b2734ff03e0f8b9c600b6e48b382"
     },
     {
       "id": "mb-portishead-dummy",
@@ -692,7 +732,8 @@
       "listenFor": "The trembling guitar shimmer opening Roads.",
       "bestMoment": "Midnight headphones in a rainy city.",
       "recordedAt": "Coach House Studios, Bristol · 1994",
-      "streamingUrl": "https://open.spotify.com/album/3539EbNgIdEDGBKkUf4wno"
+      "streamingUrl": "https://open.spotify.com/album/3539EbNgIdEDGBKkUf4wno",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273dc20397b139223620af148f6"
     },
     {
       "id": "mb-jb-jamesblake",
@@ -709,7 +750,8 @@
       "listenFor": "The warm vocal harmonies swelling in The Wilhelm Scream.",
       "bestMoment": "Late-night quiet room.",
       "recordedAt": "London home studio · 2010",
-      "streamingUrl": "https://open.spotify.com/album/0qY6lBQSi8IMJjHYDPdAqX"
+      "streamingUrl": "https://open.spotify.com/album/0qY6lBQSi8IMJjHYDPdAqX",
+      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273a6b49ca72312383b72a8d9b4"
     },
     {
       "id": "mb-beck-seachange",
@@ -726,7 +768,8 @@
       "listenFor": "The warm acoustic swell launching The Golden Age.",
       "bestMoment": "Quiet evening after rain.",
       "recordedAt": "Ocean Way Recording, LA · 2002",
-      "streamingUrl": "https://open.spotify.com/album/5ieP11rJQvuYz0Ov3k03cy"
+      "streamingUrl": "https://open.spotify.com/album/5ieP11rJQvuYz0Ov3k03cy",
+      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273e7fc5b50ff71f92809db9d79"
     },
     {
       "id": "mb-sufjan-illinois",
@@ -743,7 +786,8 @@
       "listenFor": "The delicate hush descending across Casimir Pulaski Day.",
       "bestMoment": "Long cozy weekend afternoon.",
       "recordedAt": "New Jerusalem Recorders, Clarksboro · 2004",
-      "streamingUrl": "https://open.spotify.com/album/7j8lfKDdL7vE8OAM4cA3W3"
+      "streamingUrl": "https://open.spotify.com/album/7j8lfKDdL7vE8OAM4cA3W3",
+      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b273a7054529bcdd1ea5dcb852bc"
     },
     {
       "id": "mb-microphones-glow",
@@ -760,7 +804,8 @@
       "listenFor": "The breathless transition from I Want Wind to Go into The Glow Pt. 2.",
       "bestMoment": "Autumn dusk walk.",
       "recordedAt": "Dub Narcotic Studio, Olympia · 2000–2001",
-      "streamingUrl": "https://open.spotify.com/album/6QYoRO2sXThCORAifrP4Bl"
+      "streamingUrl": "https://open.spotify.com/album/6QYoRO2sXThCORAifrP4Bl",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b27300c91ccec6800014b8513717"
     },
     {
       "id": "mb-ti-lonerism",
@@ -777,7 +822,8 @@
       "listenFor": "The soaring synth chorus bursting open in Apocalypse Dreams.",
       "bestMoment": "Bright afternoon walk with sunglasses.",
       "recordedAt": "Perth & Paris home studios · 2011–2012",
-      "streamingUrl": "https://open.spotify.com/album/3C2MFZ2iHotUQOSBzdSvM7"
+      "streamingUrl": "https://open.spotify.com/album/3C2MFZ2iHotUQOSBzdSvM7",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273370c12f82872c9cfaee80193"
     },
     {
       "id": "mb-strokes-isthisit",
@@ -794,7 +840,8 @@
       "listenFor": "The interlocking twin guitars gliding through Hard to Explain.",
       "bestMoment": "Friday night heading out.",
       "recordedAt": "Transporterraum, NYC · 2001",
-      "streamingUrl": "https://open.spotify.com/album/2k8KgmDp9oHrmu0MIj4XDE"
+      "streamingUrl": "https://open.spotify.com/album/2k8KgmDp9oHrmu0MIj4XDE",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b27313f2466b83507515291acce4"
     },
     {
       "id": "mb-lcd-soundofsilver",
@@ -811,7 +858,8 @@
       "listenFor": "The sudden emotional bloom when drums drop in All My Friends.",
       "bestMoment": "Kitchen hangout turning into a dance floor.",
       "recordedAt": "DFA Studios, NYC · 2006",
-      "streamingUrl": "https://open.spotify.com/album/1R8kkopLT4IAxzMMkjic6X"
+      "streamingUrl": "https://open.spotify.com/album/1R8kkopLT4IAxzMMkjic6X",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273e6272ad26e7a55bc342a6dd0"
     },
     {
       "id": "mb-mac-saladdays",
@@ -828,7 +876,8 @@
       "listenFor": "The hazy synth drift floating across Chamber of Reflection.",
       "bestMoment": "Slow Sunday afternoon breeze.",
       "recordedAt": "Bedford-Stuyvesant apartment, Brooklyn · 2013",
-      "streamingUrl": "https://open.spotify.com/album/1l9d1Zj9Iv2eOcdObVhdMy"
+      "streamingUrl": "https://open.spotify.com/album/1l9d1Zj9Iv2eOcdObVhdMy",
+      "coverUrl": "https://image-cdn-fa.spotifycdn.com/image/ab67616d0000b2737da53b49b2eb7b7a695d9cca"
     },
     {
       "id": "mb-duster-stratosphere",
@@ -845,7 +894,8 @@
       "listenFor": "The warm fuzz drift carrying Inside Out.",
       "bestMoment": "3 AM headphones.",
       "recordedAt": "San Jose home studio · 1997–1998",
-      "streamingUrl": "https://open.spotify.com/album/35QrvQ2SlbEwZD8oq2yxBH"
+      "streamingUrl": "https://open.spotify.com/album/35QrvQ2SlbEwZD8oq2yxBH",
+      "coverUrl": "https://image-cdn-ak.spotifycdn.com/image/ab67616d0000b273d27d0d7dfbdb9a0a101383a4"
     }
   ]
 }

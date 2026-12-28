@@ -195,6 +195,7 @@ fun ListDetailScreen(
                             AlbumCoverImage(
                                 albumId = album.id,
                                 tags = album.tags,
+                                coverUrl = album.coverUrl,
                                 contentDescription = album.title,
                                 modifier =
                                     Modifier

@@ -67,6 +67,7 @@ class SpotlightRepositoryImpl(
             title = title,
             artistName = artist,
             releaseYear = year,
+            coverUrl = coverUrl,
             genres = tagsCsv.split(",").map(String::trim).filter(String::isNotEmpty),
             curatorNote = curatorNote,
             story = story,

@@ -1,11 +1,13 @@
 package com.raincoatmouse.musicmind.core.player
 
+import android.app.PendingIntent
 import android.content.Intent
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
+import com.raincoatmouse.musicmind.MainActivity
 
 /**
  * Background MediaSessionService providing system notification controls,
@@ -30,7 +32,24 @@ class PlaybackService : MediaSessionService() {
                 .setHandleAudioBecomingNoisy(true)
                 .build()
 
-        mediaSession = MediaSession.Builder(this, player).build()
+        val launchIntent =
+            Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra(EXTRA_OPEN_PLAYER, true)
+            }
+        val sessionActivity =
+            PendingIntent.getActivity(
+                this,
+                0,
+                launchIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+
+        mediaSession =
+            MediaSession
+                .Builder(this, player)
+                .setSessionActivity(sessionActivity)
+                .build()
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = mediaSession
@@ -49,5 +68,9 @@ class PlaybackService : MediaSessionService() {
             mediaSession = null
         }
         super.onDestroy()
+    }
+
+    companion object {
+        const val EXTRA_OPEN_PLAYER = "com.raincoatmouse.musicmind.EXTRA_OPEN_PLAYER"
     }
 }

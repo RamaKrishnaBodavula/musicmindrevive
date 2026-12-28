@@ -234,8 +234,9 @@ fun VinylPlayerOverlay(
         }
     }
 
+    // Positive rotation swings head LEFT onto outer vinyl grooves; negative swings head RIGHT fully off the disc
     val tonearmAngle by animateFloatAsState(
-        targetValue = if (state.isPlaying) 18f else -8f,
+        targetValue = if (state.isPlaying) 20f else -14f,
         animationSpec = tween(durationMillis = 550),
         label = "tonearm_angle",
     )
@@ -347,18 +348,18 @@ fun VinylPlayerOverlay(
                 }
             }
 
-            // Center Turntable (larger 272dp disc + bigger 128dp center art)
+            // Center Turntable (larger 300dp disc + 128dp center art + outer-rim tonearm)
             Box(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .height(310.dp),
+                        .height(340.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
                     modifier =
                         Modifier
-                            .size(272.dp)
+                            .size(300.dp)
                             .graphicsLayer { rotationZ = rotationAngle.value },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -383,7 +384,7 @@ fun VinylPlayerOverlay(
                             center = center,
                         )
 
-                        var r = maxR * 0.52f
+                        var r = maxR * 0.48f
                         while (r < maxR * 0.96f) {
                             drawCircle(
                                 color = Color.White.copy(alpha = 0.055f),
@@ -402,7 +403,7 @@ fun VinylPlayerOverlay(
                         )
                     }
 
-                    // Larger 128dp circular center cover art
+                    // 128dp circular center cover art
                     if (artBitmap != null) {
                         Image(
                             bitmap = artBitmap,
@@ -434,33 +435,33 @@ fun VinylPlayerOverlay(
                     )
                 }
 
-                // Brushed-silver minimalist tonearm
+                // Brushed-silver tonearm pivoted outside the top-right disc rim:
+                // playing (+20°) lands cleanly on outer grooves; paused (-14°) exits fully off the disc.
                 Canvas(
                     modifier =
                         Modifier
-                            .size(width = 120.dp, height = 250.dp)
+                            .size(width = 72.dp, height = 220.dp)
                             .align(Alignment.TopEnd)
-                            .padding(end = spacing.xs)
                             .graphicsLayer {
                                 rotationZ = tonearmAngle
                                 transformOrigin = TransformOrigin(0.75f, 0.08f)
                             },
                 ) {
                     val pivot = Offset(size.width * 0.75f, size.height * 0.08f)
-                    val head = Offset(size.width * 0.42f, size.height * 0.72f)
+                    val head = Offset(size.width * 0.75f, size.height * 0.72f)
                     drawCircle(color = Color(0xFFE5E5EA), radius = 11.dp.toPx(), center = pivot)
                     drawCircle(color = Color(0xFF2C2C32), radius = 4.dp.toPx(), center = pivot)
                     drawLine(
                         color = Color(0xFFE5E5EA),
                         start = pivot,
                         end = head,
-                        strokeWidth = 4.dp.toPx(),
+                        strokeWidth = 3.5.dp.toPx(),
                         cap = StrokeCap.Round,
                     )
                     drawRoundRect(
                         color = Color(0xFFD1D1D6),
-                        topLeft = Offset(head.x - 7.dp.toPx(), head.y - 6.dp.toPx()),
-                        size = Size(14.dp.toPx(), 22.dp.toPx()),
+                        topLeft = Offset(head.x - 6.dp.toPx(), head.y - 4.dp.toPx()),
+                        size = Size(12.dp.toPx(), 20.dp.toPx()),
                         cornerRadius = CornerRadius(3.dp.toPx()),
                     )
                 }

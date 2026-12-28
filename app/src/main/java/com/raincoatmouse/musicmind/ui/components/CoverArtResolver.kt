@@ -54,9 +54,12 @@ fun AlbumCoverImage(
     contentScale: ContentScale = ContentScale.Crop,
 ) {
     val fallbackRes = localCoverResForAlbum(albumId, tags)
+    val isUuid =
+        Regex("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", RegexOption.IGNORE_CASE)
+            .matches(albumId)
     val resolvedUrl =
         coverUrl?.takeIf { it.isNotBlank() }
-            ?: CoverArtUrls.releaseGroupFront500(albumId)
+            ?: if (isUuid) CoverArtUrls.releaseGroupFront500(albumId) else null
 
     AsyncImage(
         model =

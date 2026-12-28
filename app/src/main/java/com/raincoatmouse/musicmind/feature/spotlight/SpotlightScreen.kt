@@ -1,6 +1,8 @@
 package com.raincoatmouse.musicmind.feature.spotlight
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -56,6 +58,7 @@ fun SpotlightScreen(
     album: Album?,
     canGoPrevious: Boolean,
     isLoading: Boolean,
+    transitionDirection: Int = 1,
     onListenClick: (Album) -> Unit,
     onPreviousClick: () -> Unit,
     onSkipClick: () -> Unit,
@@ -105,9 +108,16 @@ fun SpotlightScreen(
             else -> {
                 AnimatedContent(
                     targetState = album,
+                    contentKey = { it.id },
                     transitionSpec = {
-                        (slideInHorizontally { width -> width / 3 } + fadeIn())
-                            .togetherWith(slideOutHorizontally { width -> -width / 3 } + fadeOut())
+                        val dir = if (transitionDirection >= 0) 1 else -1
+                        val spec = tween<androidx.compose.ui.unit.IntOffset>(durationMillis = 320, easing = FastOutSlowInEasing)
+                        val fadeSpec = tween<Float>(durationMillis = 280, easing = FastOutSlowInEasing)
+                        (slideInHorizontally(animationSpec = spec) { width -> dir * (width / 5) } + fadeIn(fadeSpec))
+                            .togetherWith(
+                                slideOutHorizontally(animationSpec = spec) { width -> -dir * (width / 5) } +
+                                    fadeOut(fadeSpec),
+                            )
                     },
                     label = "spotlight_album_transition",
                 ) { current ->

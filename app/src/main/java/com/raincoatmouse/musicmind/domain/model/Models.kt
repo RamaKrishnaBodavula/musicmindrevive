@@ -43,6 +43,7 @@ data class SeedAlbum(
     val bestMoment: String? = null,
     val recordedAt: String? = null,
     val streamingUrl: String? = null,
+    val coverUrl: String? = null,
 )
 
 data class Album(

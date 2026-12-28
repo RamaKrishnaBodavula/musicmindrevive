@@ -84,7 +84,10 @@ private val topLevelTabs =
     )
 
 @Composable
-fun MusicMindApp(appContainer: AppContainer) {
+fun MusicMindApp(
+    appContainer: AppContainer,
+    openPlayerEvent: Int = 0,
+) {
     val navController = rememberNavController()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -117,9 +120,10 @@ fun MusicMindApp(appContainer: AppContainer) {
     var streamingLoading by remember { mutableStateOf(false) }
     var saveToListAlbumId by remember { mutableStateOf<String?>(null) }
 
-    // In-session Spotlight history stack for Previous / Back browsing
+    // In-session Spotlight history stack for smooth Previous / Next browsing
     val spotlightHistory = remember { mutableStateListOf<Album>() }
     var overrideSpotlight by remember { mutableStateOf<Album?>(null) }
+    var spotlightDirection by remember { mutableStateOf(1) }
     val displayedSpotlight = overrideSpotlight ?: todaySpotlight
 
     val audioFilePicker =
@@ -127,10 +131,22 @@ fun MusicMindApp(appContainer: AppContainer) {
             contract = ActivityResultContracts.OpenDocument(),
         ) { uri ->
             if (uri != null) {
+                runCatching {
+                    context.contentResolver.takePersistableUriPermission(
+                        uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                    )
+                }
                 appContainer.localAudioPlayer.loadLocalUri(uri)
                 isPlayerExpanded = true
             }
         }
+
+    LaunchedEffect(openPlayerEvent) {
+        if (openPlayerEvent > 0) {
+            isPlayerExpanded = true
+        }
+    }
 
     LaunchedEffect(preferences.vinylCrackleEnabled) {
         appContainer.localAudioPlayer.setCrackleEnabled(preferences.vinylCrackleEnabled)
@@ -490,6 +506,7 @@ private fun SeedAlbum.toQuickAlbum(): Album =
         title = title,
         artistName = artist,
         releaseYear = year,
+        coverUrl = coverUrl,
         genres = tags,
         curatorNote = curatorNote,
         story = story,

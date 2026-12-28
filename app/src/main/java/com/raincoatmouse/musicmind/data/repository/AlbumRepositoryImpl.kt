@@ -84,7 +84,9 @@ class AlbumRepositoryImpl(
                                     ?: emptyList()
                             }
 
-                    val coverUrl = CoverArtUrls.releaseGroupFront500(rg.id)
+                    val coverUrl =
+                        seed?.coverUrl?.takeIf { it.isNotBlank() }
+                            ?: CoverArtUrls.releaseGroupFront500(rg.id)
                     val now = System.currentTimeMillis()
 
                     val albumEntity =
@@ -171,7 +173,9 @@ class AlbumRepositoryImpl(
                         title = seed.title,
                         artistName = seed.artist,
                         releaseYear = seed.year,
-                        coverUrl = CoverArtUrls.releaseGroupFront500(seed.id),
+                        coverUrl =
+                            seed.coverUrl?.takeIf { it.isNotBlank() }
+                                ?: if (isUuid(seed.id)) CoverArtUrls.releaseGroupFront500(seed.id) else null,
                         genres = seed.tagsCsv.split(",").map(String::trim).filter(String::isNotEmpty),
                         curatorNote = seed.curatorNote,
                         story = seed.story,
