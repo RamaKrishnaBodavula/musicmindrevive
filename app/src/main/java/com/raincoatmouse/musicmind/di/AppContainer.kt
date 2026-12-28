@@ -143,4 +143,7 @@ class AppContainer(context: Context) {
 
     val localAudioPlayer: com.raincoatmouse.musicmind.core.player.LocalAudioPlayerController =
         com.raincoatmouse.musicmind.core.player.LocalAudioPlayerController(context)
+
+    val firebaseManager: com.raincoatmouse.musicmind.core.firebase.FirebaseManager =
+        com.raincoatmouse.musicmind.core.firebase.FirebaseManager(context)
 }

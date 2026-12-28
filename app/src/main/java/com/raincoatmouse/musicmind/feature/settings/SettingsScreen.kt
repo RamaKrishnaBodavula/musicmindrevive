@@ -12,13 +12,25 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import com.raincoatmouse.musicmind.core.firebase.AuthState
 import com.raincoatmouse.musicmind.domain.model.ThemeMode
 import com.raincoatmouse.musicmind.domain.model.UserPreferences
 import com.raincoatmouse.musicmind.ui.components.EditorialDivider
@@ -32,6 +44,12 @@ fun SettingsScreen(
     onPreferredStreamingChange: (com.raincoatmouse.musicmind.domain.model.StreamingPlatform) -> Unit,
     onDynamicTintChange: (Boolean) -> Unit,
     onVinylCrackleChange: (Boolean) -> Unit,
+    authState: AuthState = AuthState(),
+    onSignInAnonymously: () -> Unit = {},
+    onSignInWithEmail: (String, String) -> Unit = { _, _ -> },
+    onCreateAccountWithEmail: (String, String) -> Unit = { _, _ -> },
+    onSignOut: () -> Unit = {},
+    onClearAuthError: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val spacing = MusicMindTheme.spacing
@@ -141,6 +159,15 @@ fun SettingsScreen(
             }
         }
 
+        AccountCard(
+            authState = authState,
+            onSignInAnonymously = onSignInAnonymously,
+            onSignInWithEmail = onSignInWithEmail,
+            onCreateAccountWithEmail = onCreateAccountWithEmail,
+            onSignOut = onSignOut,
+            onClearError = onClearAuthError,
+        )
+
         Spacer(modifier = Modifier.height(spacing.xs))
         Text(
             text = "Music Mind · v${com.raincoatmouse.musicmind.BuildConfig.VERSION_NAME}",
@@ -148,6 +175,164 @@ fun SettingsScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = spacing.xxs),
         )
+    }
+}
+
+@Composable
+private fun AccountCard(
+    authState: AuthState,
+    onSignInAnonymously: () -> Unit,
+    onSignInWithEmail: (String, String) -> Unit,
+    onCreateAccountWithEmail: (String, String) -> Unit,
+    onSignOut: () -> Unit,
+    onClearError: () -> Unit,
+) {
+    val spacing = MusicMindTheme.spacing
+    val touch = MusicMindTheme.touch
+    var showEmailForm by remember { mutableStateOf(false) }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+
+    GlassPanel(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(spacing.md),
+            verticalArrangement = Arrangement.spacedBy(spacing.sm),
+        ) {
+            Text(
+                text = "Account",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            when {
+                !authState.isConfigured -> {
+                    Text(
+                        text = "Cloud sign-in is not configured in this build.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                authState.isSignedIn -> {
+                    Text(
+                        text =
+                            if (authState.isAnonymous) {
+                                "Signed in as guest (${authState.userId?.take(8).orEmpty()})"
+                            } else {
+                                authState.email ?: "Signed in"
+                            },
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = "Ready for list sync and Vinyl Cafe rooms.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    OutlinedButton(
+                        onClick = onSignOut,
+                        enabled = !authState.isBusy,
+                        modifier = Modifier.heightIn(min = touch.min),
+                    ) {
+                        Text("Sign out")
+                    }
+                }
+
+                else -> {
+                    Text(
+                        text = "Optional — sign in later for cloud sync and Vinyl Cafe rooms.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (showEmailForm) {
+                        OutlinedTextField(
+                            value = email,
+                            onValueChange = {
+                                email = it
+                                onClearError()
+                            },
+                            label = { Text("Email") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        OutlinedTextField(
+                            value = password,
+                            onValueChange = {
+                                password = it
+                                onClearError()
+                            },
+                            label = { Text("Password (min 6 chars)") },
+                            singleLine = true,
+                            visualTransformation = PasswordVisualTransformation(),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Button(
+                                onClick = { onSignInWithEmail(email, password) },
+                                enabled = !authState.isBusy,
+                                modifier = Modifier.heightIn(min = touch.min),
+                            ) {
+                                Text("Sign in")
+                            }
+                            OutlinedButton(
+                                onClick = { onCreateAccountWithEmail(email, password) },
+                                enabled = !authState.isBusy,
+                                modifier = Modifier.heightIn(min = touch.min),
+                            ) {
+                                Text("Create")
+                            }
+                            TextButton(
+                                onClick = {
+                                    showEmailForm = false
+                                    onClearError()
+                                },
+                                modifier = Modifier.heightIn(min = touch.min),
+                            ) {
+                                Text("Cancel")
+                            }
+                        }
+                    } else {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Button(
+                                onClick = onSignInAnonymously,
+                                enabled = !authState.isBusy,
+                                modifier = Modifier.heightIn(min = touch.min),
+                            ) {
+                                if (authState.isBusy) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.height(18.dp),
+                                        strokeWidth = 2.dp,
+                                    )
+                                } else {
+                                    Text("Continue as guest")
+                                }
+                            }
+                            OutlinedButton(
+                                onClick = { showEmailForm = true },
+                                enabled = !authState.isBusy,
+                                modifier = Modifier.heightIn(min = touch.min),
+                            ) {
+                                Text("Email sign-in")
+                            }
+                        }
+                    }
+
+                    if (!authState.errorMessage.isNullOrBlank()) {
+                        Text(
+                            text = authState.errorMessage,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 

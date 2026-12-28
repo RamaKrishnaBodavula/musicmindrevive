@@ -10,5 +10,7 @@ class MusicMindApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         appContainer = AppContainer(this)
+        // Eagerly attach Crashlytics collection when google-services.json is bundled
+        appContainer.firebaseManager
     }
 }
