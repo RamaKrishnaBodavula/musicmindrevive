@@ -66,3 +66,15 @@ The app works cleanly with zero API keys. To unlock richer artist bios, tags, si
 2. **Local builds:** add `lastfm.api.key=YOUR_KEY` to `local.properties` (already gitignored).
 3. **CI / Release builds:** add a GitHub Actions secret named `LASTFM_API_KEY`.
 
+## 6. Firebase setup (`GOOGLE_SERVICES_JSON_BASE64`)
+
+1. Encode your downloaded `google-services.json` to a single-line base64 string:
+   - **Windows (PowerShell):** `[Convert]::ToBase64String([IO.File]::ReadAllBytes("google-services.json")) | Set-Clipboard`
+   - **macOS:** `base64 -i google-services.json | tr -d '\n' | pbcopy`
+   - **Linux:** `base64 -w 0 google-services.json`
+2. Add it as a GitHub Actions secret named **`GOOGLE_SERVICES_JSON_BASE64`**.
+3. For local Android Studio builds, place `google-services.json` inside `app/` (already gitignored).
+
+When `app/google-services.json` is present, Gradle automatically activates the Google Services and Firebase Crashlytics plugins; when absent, builds still succeed without Firebase.
+
+
