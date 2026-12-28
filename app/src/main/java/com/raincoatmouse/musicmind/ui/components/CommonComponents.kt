@@ -171,12 +171,6 @@ fun LinerNotesPanel(
             modifier = Modifier.padding(spacing.md),
             verticalArrangement = Arrangement.spacedBy(spacing.sm),
         ) {
-            Text(
-                text = "Liner notes",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-
             if (!story.isNullOrBlank()) {
                 Text(
                     text = story,

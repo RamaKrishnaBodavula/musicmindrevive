@@ -1,5 +1,11 @@
 package com.raincoatmouse.musicmind.feature.spotlight
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,8 +21,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,6 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -36,23 +41,23 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.raincoatmouse.musicmind.domain.model.Album
-import com.raincoatmouse.musicmind.domain.model.SeedAlbum
 import com.raincoatmouse.musicmind.ui.components.AlbumCoverImage
 import com.raincoatmouse.musicmind.ui.components.GenreTagRow
+import com.raincoatmouse.musicmind.ui.components.LinerNotesPanel
 import com.raincoatmouse.musicmind.ui.theme.MusicMindTheme
 
 @Composable
 fun SpotlightScreen(
     album: Album?,
-    rotationAlbums: List<SeedAlbum>,
+    canGoPrevious: Boolean,
     isLoading: Boolean,
     onListenClick: (Album) -> Unit,
+    onPreviousClick: () -> Unit,
     onSkipClick: () -> Unit,
     onSaveClick: () -> Unit,
     onOpenAlbum: (String) -> Unit,
@@ -98,213 +103,188 @@ fun SpotlightScreen(
             }
 
             else -> {
-                Column(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(bottom = spacing.xl),
-                ) {
-                    // Full-bleed edge-to-edge hero cover dissolving cleanly into canvas
-                    Box(
+                AnimatedContent(
+                    targetState = album,
+                    transitionSpec = {
+                        (slideInHorizontally { width -> width / 3 } + fadeIn())
+                            .togetherWith(slideOutHorizontally { width -> -width / 3 } + fadeOut())
+                    },
+                    label = "spotlight_album_transition",
+                ) { current ->
+                    Column(
                         modifier =
                             Modifier
-                                .fillMaxWidth()
-                                .height(390.dp)
-                                .clickable { onOpenAlbum(album.id) },
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .padding(bottom = spacing.xl),
                     ) {
-                        AlbumCoverImage(
-                            albumId = album.id,
-                            tags = album.genres,
-                            coverUrl = album.coverUrl,
-                            contentDescription = "${album.title} cover art",
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                        // Atmospheric dissolve into background
+                        // Full-bleed hero cover kept bright with a gentle bottom scrim only
                         Box(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .height(220.dp)
-                                    .align(Alignment.BottomCenter)
-                                    .background(
-                                        Brush.verticalGradient(
-                                            colors =
-                                                listOf(
-                                                    Color.Transparent,
-                                                    bgColor.copy(alpha = 0.65f),
-                                                    bgColor,
-                                                ),
-                                        ),
-                                    ),
-                        )
-                        Column(
-                            modifier =
-                                Modifier
-                                    .align(Alignment.BottomStart)
-                                    .padding(horizontal = spacing.lg, vertical = spacing.sm),
-                            verticalArrangement = Arrangement.spacedBy(spacing.xxs),
+                                    .height(380.dp)
+                                    .clickable { onOpenAlbum(current.id) },
                         ) {
-                            Text(
-                                text = album.title,
-                                style = MaterialTheme.typography.displaySmall,
-                                color = MaterialTheme.colorScheme.onBackground,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
+                            AlbumCoverImage(
+                                albumId = current.id,
+                                tags = current.genres,
+                                coverUrl = current.coverUrl,
+                                contentDescription = "${current.title} cover art",
+                                modifier = Modifier.fillMaxSize(),
                             )
-                            Text(
-                                text =
-                                    listOfNotNull(album.artistName, album.releaseYear?.toString())
-                                        .joinToString(" · "),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-
-                    Column(
-                        modifier = Modifier.padding(horizontal = spacing.lg),
-                        verticalArrangement = Arrangement.spacedBy(spacing.lg),
-                    ) {
-                        // Thumb-zone pill action row: Listen / Save / Skip
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Button(
-                                onClick = { onListenClick(album) },
-                                shape = RoundedCornerShape(radius.pill),
-                                colors =
-                                    ButtonDefaults.buttonColors(
-                                        containerColor = MaterialTheme.colorScheme.primary,
-                                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                                    ),
+                            Box(
                                 modifier =
                                     Modifier
-                                        .weight(1f)
-                                        .heightIn(min = touch.primaryButtonHeight),
+                                        .fillMaxWidth()
+                                        .height(120.dp)
+                                        .align(Alignment.BottomCenter)
+                                        .background(
+                                            Brush.verticalGradient(
+                                                colors =
+                                                    listOf(
+                                                        Color.Transparent,
+                                                        bgColor.copy(alpha = 0.55f),
+                                                        bgColor,
+                                                    ),
+                                            ),
+                                        ),
+                            )
+                            Column(
+                                modifier =
+                                    Modifier
+                                        .align(Alignment.BottomStart)
+                                        .padding(horizontal = spacing.lg, vertical = spacing.xs),
+                                verticalArrangement = Arrangement.spacedBy(spacing.xxs),
                             ) {
-                                Icon(Icons.Rounded.PlayArrow, contentDescription = null)
-                                Spacer(modifier = Modifier.width(spacing.xxs))
-                                Text("Listen")
-                            }
-
-                            Surface(
-                                onClick = onSaveClick,
-                                shape = RoundedCornerShape(radius.pill),
-                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-                                modifier = Modifier.heightIn(min = touch.primaryButtonHeight),
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = spacing.md),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(spacing.xxs),
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.BookmarkBorder,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurface,
-                                    )
-                                    Text(
-                                        text = "Save",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                    )
-                                }
-                            }
-
-                            Surface(
-                                onClick = onSkipClick,
-                                shape = CircleShape,
-                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-                                modifier = Modifier.size(touch.primaryButtonHeight),
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.SkipNext,
-                                        contentDescription = "Skip album",
-                                        tint = MaterialTheme.colorScheme.onSurface,
-                                    )
-                                }
+                                Text(
+                                    text = current.title,
+                                    style = MaterialTheme.typography.displaySmall,
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    text =
+                                        listOfNotNull(current.artistName, current.releaseYear?.toString())
+                                            .joinToString(" · "),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
                             }
                         }
 
-                        GenreTagRow(tags = album.genres)
-
-                        val mainStory = album.story ?: album.curatorNote
-                        com.raincoatmouse.musicmind.ui.components.LinerNotesPanel(
-                            story = mainStory,
-                            listenFor = album.listenFor,
-                            bestMoment = album.bestMoment,
-                            recordedAt = album.recordedAt,
-                            footer = {
-                                Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                                    TextButton(
-                                        onClick = { onOpenAlbum(album.id) },
-                                        contentPadding = PaddingValues(0.dp),
+                        Column(
+                            modifier = Modifier.padding(horizontal = spacing.lg, vertical = spacing.md),
+                            verticalArrangement = Arrangement.spacedBy(spacing.md),
+                        ) {
+                            // Thumb-zone pill action row: Previous / Listen / Save / Skip
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                if (canGoPrevious) {
+                                    Surface(
+                                        onClick = onPreviousClick,
+                                        shape = CircleShape,
+                                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                                        modifier = Modifier.size(touch.primaryButtonHeight),
                                     ) {
-                                        Text("Tracklist & credits ›")
-                                    }
-                                    TextButton(
-                                        onClick = { onOpenArtist(album.artistName) },
-                                        contentPadding = PaddingValues(0.dp),
-                                    ) {
-                                        Text("Artist ›")
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.SkipPrevious,
+                                                contentDescription = "Previous album",
+                                                tint = MaterialTheme.colorScheme.onSurface,
+                                            )
+                                        }
                                     }
                                 }
-                            },
-                        )
-                    }
 
-                    if (rotationAlbums.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(spacing.xl))
-                        Text(
-                            text = "More in rotation",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.padding(horizontal = spacing.lg),
-                        )
-                        Spacer(modifier = Modifier.height(spacing.sm))
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = spacing.lg),
-                            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                        ) {
-                            items(rotationAlbums.take(8), key = { it.id }) { item ->
-                                Column(
+                                Button(
+                                    onClick = { onListenClick(current) },
+                                    shape = RoundedCornerShape(radius.pill),
+                                    colors =
+                                        ButtonDefaults.buttonColors(
+                                            containerColor = MaterialTheme.colorScheme.primary,
+                                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                                        ),
                                     modifier =
                                         Modifier
-                                            .width(120.dp)
-                                            .clickable { onOpenAlbum(item.id) },
-                                    verticalArrangement = Arrangement.spacedBy(spacing.xxs),
+                                            .weight(1f)
+                                            .heightIn(min = touch.primaryButtonHeight),
                                 ) {
-                                    AlbumCoverImage(
-                                        albumId = item.id,
-                                        tags = item.tags,
-                                        contentDescription = item.title,
-                                        modifier =
-                                            Modifier
-                                                .size(120.dp)
-                                                .clip(RoundedCornerShape(radius.control)),
-                                    )
-                                    Text(
-                                        text = item.title,
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.onBackground,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                    Text(
-                                        text = item.artist,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
+                                    Icon(Icons.Rounded.PlayArrow, contentDescription = null)
+                                    Spacer(modifier = Modifier.width(spacing.xxs))
+                                    Text("Listen")
+                                }
+
+                                Surface(
+                                    onClick = onSaveClick,
+                                    shape = RoundedCornerShape(radius.pill),
+                                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                                    modifier = Modifier.heightIn(min = touch.primaryButtonHeight),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = spacing.md),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(spacing.xxs),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.BookmarkBorder,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                        Text(
+                                            text = "Save",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                    }
+                                }
+
+                                Surface(
+                                    onClick = onSkipClick,
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                                    modifier = Modifier.size(touch.primaryButtonHeight),
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.SkipNext,
+                                            contentDescription = "Next random album",
+                                            tint = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                    }
                                 }
                             }
+
+                            GenreTagRow(tags = current.genres)
+
+                            LinerNotesPanel(
+                                story = current.story ?: current.curatorNote,
+                                listenFor = current.listenFor,
+                                bestMoment = current.bestMoment,
+                                recordedAt = current.recordedAt,
+                                footer = {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                                        TextButton(
+                                            onClick = { onOpenAlbum(current.id) },
+                                            contentPadding = PaddingValues(0.dp),
+                                        ) {
+                                            Text("Tracklist & credits ›")
+                                        }
+                                        TextButton(
+                                            onClick = { onOpenArtist(current.artistName) },
+                                            contentPadding = PaddingValues(0.dp),
+                                        ) {
+                                            Text("Artist ›")
+                                        }
+                                    }
+                                },
+                            )
                         }
                     }
                 }

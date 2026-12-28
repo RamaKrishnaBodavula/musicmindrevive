@@ -26,6 +26,7 @@ class UserPreferencesDataStore(
         val DYNAMIC_ARTWORK_TINT = booleanPreferencesKey("dynamic_artwork_tint_enabled")
         val VINYL_CRACKLE = booleanPreferencesKey("vinyl_crackle_enabled")
         val LAST_SPOTLIGHT_DATE = stringPreferencesKey("last_spotlight_date")
+        val RECENT_SEARCHES = stringPreferencesKey("recent_searches_csv")
     }
 
     val preferences: Flow<UserPreferences> =
@@ -44,6 +45,33 @@ class UserPreferencesDataStore(
                 lastSpotlightDate = prefs[Keys.LAST_SPOTLIGHT_DATE],
             )
         }
+
+    val recentSearches: Flow<List<String>> =
+        context.userPreferencesDataStore.data.map { prefs ->
+            prefs[Keys.RECENT_SEARCHES]
+                ?.split("||")
+                ?.map(String::trim)
+                ?.filter(String::isNotEmpty)
+                ?: emptyList()
+        }
+
+    suspend fun addRecentSearch(query: String) {
+        val trimmed = query.trim()
+        if (trimmed.length < 2) return
+        context.userPreferencesDataStore.edit { prefs ->
+            val current =
+                prefs[Keys.RECENT_SEARCHES]
+                    ?.split("||")
+                    ?.map(String::trim)
+                    ?.filter { it.isNotEmpty() && !it.equals(trimmed, ignoreCase = true) }
+                    ?: emptyList()
+            prefs[Keys.RECENT_SEARCHES] = (listOf(trimmed) + current).take(8).joinToString("||")
+        }
+    }
+
+    suspend fun clearRecentSearches() {
+        context.userPreferencesDataStore.edit { it.remove(Keys.RECENT_SEARCHES) }
+    }
 
     suspend fun setThemeMode(mode: ThemeMode) {
         context.userPreferencesDataStore.edit { it[Keys.THEME_MODE] = mode.name }

@@ -68,4 +68,8 @@ interface UserListRepository {
         listId: Long,
         albumId: String,
     )
+
+    fun observeListAlbumIdsMap(): Flow<Map<Long, List<String>>>
+
+    fun observeListIdsContainingAlbum(albumId: String): Flow<List<Long>>
 }

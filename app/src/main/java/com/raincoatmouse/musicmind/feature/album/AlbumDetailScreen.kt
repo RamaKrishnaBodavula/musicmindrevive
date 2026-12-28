@@ -69,6 +69,7 @@ fun AlbumDetailScreen(
     onOpenArtist: (String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    initialAlbum: Album? = null,
 ) {
     val spacing = MusicMindTheme.spacing
     val radius = MusicMindTheme.radius
@@ -76,9 +77,9 @@ fun AlbumDetailScreen(
     val bgColor = MaterialTheme.colorScheme.background
     val scope = rememberCoroutineScope()
 
-    var isLoading by remember(albumId) { mutableStateOf(true) }
+    var isLoading by remember(albumId) { mutableStateOf(initialAlbum == null) }
     var errorMessage by remember(albumId) { mutableStateOf<String?>(null) }
-    var album by remember(albumId) { mutableStateOf<Album?>(null) }
+    var album by remember(albumId) { mutableStateOf(initialAlbum) }
 
     var activeLyricsTrack by remember { mutableStateOf<Track?>(null) }
     var lyricsLoading by remember { mutableStateOf(false) }
@@ -193,13 +194,15 @@ fun AlbumDetailScreen(
                         Box(
                             modifier =
                                 Modifier
-                                    .fillMaxSize()
+                                    .fillMaxWidth()
+                                    .height(140.dp)
+                                    .align(Alignment.BottomCenter)
                                     .background(
                                         Brush.verticalGradient(
                                             colors =
                                                 listOf(
-                                                    Color.Black.copy(alpha = 0.35f),
-                                                    bgColor.copy(alpha = 0.72f),
+                                                    Color.Transparent,
+                                                    bgColor.copy(alpha = 0.55f),
                                                     bgColor,
                                                 ),
                                         ),

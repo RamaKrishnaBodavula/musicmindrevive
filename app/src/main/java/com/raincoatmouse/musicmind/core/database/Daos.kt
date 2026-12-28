@@ -100,6 +100,12 @@ interface UserListDao {
         listId: Long,
         albumId: String,
     )
+
+    @Query("SELECT * FROM user_list_items ORDER BY position ASC, added_at DESC")
+    fun observeAllItems(): Flow<List<UserListItemEntity>>
+
+    @Query("SELECT list_id FROM user_list_items WHERE album_id = :albumId")
+    fun observeListIdsForAlbum(albumId: String): Flow<List<Long>>
 }
 
 data class UserListWithCount(

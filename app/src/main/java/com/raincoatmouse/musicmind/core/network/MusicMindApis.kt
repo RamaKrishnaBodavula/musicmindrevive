@@ -23,6 +23,11 @@ interface MusicBrainzApi {
     suspend fun getRelease(
         @Path("id") releaseId: String,
     ): MusicBrainzReleaseResponse
+
+    @GET("release-group/?fmt=json&limit=3")
+    suspend fun searchReleaseGroup(
+        @Query("query") query: String,
+    ): MusicBrainzReleaseGroupSearchResponse
 }
 
 interface LrcLibApi {

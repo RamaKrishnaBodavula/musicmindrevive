@@ -1,13 +1,18 @@
 package com.raincoatmouse.musicmind.core.player
 
+import android.content.ComponentName
 import android.content.Context
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.provider.OpenableColumns
+import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
-import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import com.google.common.util.concurrent.ListenableFuture
 import com.raincoatmouse.musicmind.domain.model.LocalTrack
 import com.raincoatmouse.musicmind.domain.model.VinylPlayerState
 import kotlinx.coroutines.CoroutineScope
@@ -24,14 +29,20 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Wraps Media3 ExoPlayer for solo local-file vinyl playback.
- * Uses Storage Access Framework URIs so no broad media permissions are required on Android 13+.
+ * Connects to [PlaybackService] via Media3 [MediaController] so playback runs in the
+ * background with full system notification, lock-screen, and headset controls.
+ * Also coordinates the procedural [VinylCracklePlayer] texture loop.
  */
 class LocalAudioPlayerController(
     private val context: Context,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var progressJob: Job? = null
+    private var controllerFuture: ListenableFuture<MediaController>? = null
+    private var mediaController: MediaController? = null
+    private var pendingUri: Uri? = null
+    private var crackleEnabled: Boolean = false
+    private val cracklePlayer = VinylCracklePlayer()
 
     private val _state = MutableStateFlow(VinylPlayerState())
     val state: StateFlow<VinylPlayerState> = _state.asStateFlow()
@@ -40,17 +51,20 @@ class LocalAudioPlayerController(
         object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 _state.update { it.copy(isPlaying = isPlaying) }
+                cracklePlayer.setActive(isPlaying && crackleEnabled)
                 if (isPlaying) startProgressLoop() else stopProgressLoop()
             }
 
             override fun onPlaybackStateChanged(playbackState: Int) {
+                val controller = mediaController ?: return
                 if (playbackState == Player.STATE_READY) {
-                    val dur = exoPlayer.duration.coerceAtLeast(0L)
+                    val dur = controller.duration.coerceAtLeast(0L)
                     _state.update { it.copy(durationMs = dur, errorMessage = null) }
                 }
             }
 
             override fun onPlayerError(error: PlaybackException) {
+                cracklePlayer.setActive(false)
                 _state.update {
                     it.copy(
                         isPlaying = false,
@@ -60,13 +74,48 @@ class LocalAudioPlayerController(
             }
         }
 
-    private val exoPlayer: ExoPlayer by lazy {
-        ExoPlayer.Builder(context.applicationContext).build().apply {
-            addListener(playerListener)
-        }
+    init {
+        connectController()
+    }
+
+    private fun connectController() {
+        val token = SessionToken(context, ComponentName(context, PlaybackService::class.java))
+        val future = MediaController.Builder(context, token).buildAsync()
+        controllerFuture = future
+        future.addListener(
+            {
+                runCatching { future.get() }.onSuccess { controller ->
+                    mediaController = controller
+                    controller.addListener(playerListener)
+                    pendingUri?.let { uri ->
+                        pendingUri = null
+                        playWithController(controller, uri)
+                    }
+                }
+            },
+            ContextCompat.getMainExecutor(context),
+        )
+    }
+
+    fun setCrackleEnabled(enabled: Boolean) {
+        crackleEnabled = enabled
+        cracklePlayer.setActive(_state.value.isPlaying && crackleEnabled)
     }
 
     fun loadLocalUri(uri: Uri) {
+        val controller = mediaController
+        if (controller != null) {
+            playWithController(controller, uri)
+        } else {
+            pendingUri = uri
+            if (controllerFuture == null) connectController()
+        }
+    }
+
+    private fun playWithController(
+        controller: MediaController,
+        uri: Uri,
+    ) {
         scope.launch {
             val track = withContext(Dispatchers.IO) { extractMetadata(uri) }
             _state.update {
@@ -77,33 +126,54 @@ class LocalAudioPlayerController(
                     errorMessage = null,
                 )
             }
-            exoPlayer.setMediaItem(MediaItem.fromUri(uri))
-            exoPlayer.prepare()
-            exoPlayer.playWhenReady = true
+
+            val metadataBuilder =
+                MediaMetadata
+                    .Builder()
+                    .setTitle(track.title)
+                    .setArtist(track.artist)
+                    .setAlbumTitle(track.album)
+            track.embeddedArtworkBytes?.let { bytes ->
+                metadataBuilder.setArtworkData(bytes, MediaMetadata.PICTURE_TYPE_FRONT_COVER)
+            }
+
+            val item =
+                MediaItem
+                    .Builder()
+                    .setUri(uri)
+                    .setMediaMetadata(metadataBuilder.build())
+                    .build()
+
+            controller.setMediaItem(item)
+            controller.prepare()
+            controller.playWhenReady = true
         }
     }
 
     fun togglePlayPause() {
+        val controller = mediaController ?: return
         if (_state.value.currentTrack == null) return
-        if (exoPlayer.isPlaying) {
-            exoPlayer.pause()
+        if (controller.isPlaying) {
+            controller.pause()
         } else {
-            if (exoPlayer.playbackState == Player.STATE_ENDED) {
-                exoPlayer.seekTo(0L)
+            if (controller.playbackState == Player.STATE_ENDED) {
+                controller.seekTo(0L)
             }
-            exoPlayer.play()
+            controller.play()
         }
     }
 
     fun seekTo(positionMs: Long) {
+        val controller = mediaController ?: return
         val clamped = positionMs.coerceIn(0L, _state.value.durationMs.coerceAtLeast(0L))
-        exoPlayer.seekTo(clamped)
+        controller.seekTo(clamped)
         _state.update { it.copy(positionMs = clamped) }
     }
 
     fun skipRelative(deltaMs: Long) {
+        val controller = mediaController ?: return
         val target =
-            (exoPlayer.currentPosition + deltaMs)
+            (controller.currentPosition + deltaMs)
                 .coerceIn(0L, _state.value.durationMs.coerceAtLeast(0L))
         seekTo(target)
     }
@@ -113,11 +183,14 @@ class LocalAudioPlayerController(
         progressJob =
             scope.launch {
                 while (isActive) {
-                    _state.update {
-                        it.copy(
-                            positionMs = exoPlayer.currentPosition.coerceAtLeast(0L),
-                            durationMs = exoPlayer.duration.takeIf { d -> d > 0L } ?: it.durationMs,
-                        )
+                    val controller = mediaController
+                    if (controller != null) {
+                        _state.update {
+                            it.copy(
+                                positionMs = controller.currentPosition.coerceAtLeast(0L),
+                                durationMs = controller.duration.takeIf { d -> d > 0L } ?: it.durationMs,
+                            )
+                        }
                     }
                     delay(250L)
                 }
@@ -142,8 +215,10 @@ class LocalAudioPlayerController(
             title = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE)
             artist = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST)
             album = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ALBUM)
-            durationMs = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
-                ?.toLongOrNull() ?: 0L
+            durationMs =
+                retriever
+                    .extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
+                    ?.toLongOrNull() ?: 0L
             artBytes = retriever.embeddedPicture
         }
         runCatching { retriever.release() }
@@ -166,7 +241,8 @@ class LocalAudioPlayerController(
 
     private fun queryDisplayName(uri: Uri): String? =
         runCatching {
-            context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+            context.contentResolver
+                .query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
                 ?.use { cursor ->
                     if (cursor.moveToFirst()) cursor.getString(0) else null
                 }
@@ -174,7 +250,10 @@ class LocalAudioPlayerController(
 
     fun release() {
         stopProgressLoop()
-        exoPlayer.removeListener(playerListener)
-        exoPlayer.release()
+        cracklePlayer.stop()
+        mediaController?.removeListener(playerListener)
+        controllerFuture?.let { MediaController.releaseFuture(it) }
+        controllerFuture = null
+        mediaController = null
     }
 }

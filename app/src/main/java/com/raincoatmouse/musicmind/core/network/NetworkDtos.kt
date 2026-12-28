@@ -4,6 +4,11 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
+data class MusicBrainzReleaseGroupSearchResponse(
+    @SerialName("release-groups") val releaseGroups: List<MusicBrainzReleaseGroupResponse> = emptyList(),
+)
+
+@Serializable
 data class MusicBrainzReleaseGroupResponse(
     val id: String,
     val title: String,

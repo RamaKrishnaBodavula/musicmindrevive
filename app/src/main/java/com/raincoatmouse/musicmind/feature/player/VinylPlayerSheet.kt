@@ -1,6 +1,7 @@
 package com.raincoatmouse.musicmind.feature.player
 
 import android.graphics.BitmapFactory
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -29,7 +30,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Forward10
@@ -44,12 +44,12 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -57,6 +57,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -64,13 +65,18 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.palette.graphics.Palette
 import com.raincoatmouse.musicmind.R
 import com.raincoatmouse.musicmind.domain.model.VinylPlayerState
+import com.raincoatmouse.musicmind.ui.components.BrandVinylLogo
 import com.raincoatmouse.musicmind.ui.components.GlassPanel
 import com.raincoatmouse.musicmind.ui.theme.MusicMindTheme
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 /**
  * Floating translucent mini-player docked above the bottom navigation bar.
+ * Uses the rotating vinyl+M brand mark when no embedded art is present.
  */
 @Composable
 fun FloatingMiniPlayer(
@@ -117,20 +123,10 @@ fun FloatingMiniPlayer(
                             .clip(RoundedCornerShape(10.dp)),
                 )
             } else {
-                Box(
-                    modifier =
-                        Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Album,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                BrandVinylLogo(
+                    size = 40.dp,
+                    isSpinning = state.isPlaying,
+                )
             }
 
             Spacer(modifier = Modifier.width(spacing.sm))
@@ -177,7 +173,9 @@ fun FloatingMiniPlayer(
 }
 
 /**
- * Full-bleed v2 "Now Spinning" local vinyl player with animated disc and pivoting tonearm.
+ * Full-bleed v2 "Now Spinning" local vinyl player with smooth non-snapping Animatable rotation,
+ * larger center cover artwork, Palette-extracted full-screen ambient gradient, gentle breathing
+ * rhythm pulse, and live procedural vinyl crackle control.
  */
 @Composable
 fun VinylPlayerOverlay(
@@ -197,32 +195,74 @@ fun VinylPlayerOverlay(
     val touch = MusicMindTheme.touch
     val bgColor = MaterialTheme.colorScheme.background
     val track = state.currentTrack
+    val scope = rememberCoroutineScope()
 
-    val artBitmap =
+    val rawBitmap =
         remember(track?.embeddedArtworkBytes) {
             track?.embeddedArtworkBytes?.let { bytes ->
-                runCatching { BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap() }.getOrNull()
+                runCatching { BitmapFactory.decodeByteArray(bytes, 0, bytes.size) }.getOrNull()
+            }
+        }
+    val artBitmap = remember(rawBitmap) { rawBitmap?.asImageBitmap() }
+
+    // Extract dominant + vibrant colors from embedded cover art using Palette
+    val paletteColors =
+        remember(rawBitmap) {
+            if (rawBitmap == null) {
+                Color(0xFF2D4356) to Color(0xFF4F6F8C)
+            } else {
+                val p = runCatching { Palette.from(rawBitmap).generate() }.getOrNull()
+                val dominant = p?.getDominantColor(0xFF2D4356.toInt()) ?: 0xFF2D4356.toInt()
+                val vibrant = p?.getVibrantColor(dominant) ?: dominant
+                Color(dominant) to Color(vibrant)
             }
         }
 
-    val infiniteTransition = rememberInfiniteTransition(label = "vinyl_spin")
-    val spinAngle by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec =
-            infiniteRepeatable(
-                animation = tween(durationMillis = 10_000, easing = LinearEasing),
-                repeatMode = RepeatMode.Restart,
-            ),
-        label = "disc_rotation",
-    )
-    val effectiveAngle = if (state.isPlaying) spinAngle else 0f
+    // Smooth Animatable rotation angle that NEVER snaps back to 0° on pause/seek
+    val rotationAngle = remember { Animatable(0f) }
+    LaunchedEffect(state.isPlaying) {
+        if (state.isPlaying) {
+            while (isActive) {
+                val next = rotationAngle.value + 360f
+                rotationAngle.animateTo(
+                    targetValue = next,
+                    animationSpec = tween(durationMillis = 10_000, easing = LinearEasing),
+                )
+            }
+        } else {
+            rotationAngle.stop()
+        }
+    }
 
     val tonearmAngle by animateFloatAsState(
         targetValue = if (state.isPlaying) 18f else -8f,
-        animationSpec = tween(durationMillis = 600),
+        animationSpec = tween(durationMillis = 550),
         label = "tonearm_angle",
     )
+
+    // Subtle full-screen rhythm breathing glow pulse while playing
+    val pulseTransition = rememberInfiniteTransition(label = "ambient_pulse")
+    val rawPulse by pulseTransition.animateFloat(
+        initialValue = 0.28f,
+        targetValue = 0.52f,
+        animationSpec =
+            infiniteRepeatable(
+                animation = tween(durationMillis = 1_800),
+                repeatMode = RepeatMode.Reverse,
+            ),
+        label = "glow_pulse",
+    )
+    val glowAlpha = if (state.isPlaying) rawPulse else 0.24f
+
+    fun nudgeVinyl(forward: Boolean) {
+        scope.launch {
+            val delta = if (forward) 24f else -24f
+            rotationAngle.animateTo(
+                targetValue = rotationAngle.value + delta,
+                animationSpec = tween(durationMillis = 220),
+            )
+        }
+    }
 
     Box(
         modifier =
@@ -230,31 +270,8 @@ fun VinylPlayerOverlay(
                 .fillMaxSize()
                 .background(bgColor),
     ) {
-        // Atmospheric blurred artwork wash
+        // Rich multi-stop Palette-extracted full-screen ambient gradient
         if (atmosphericBlurEnabled) {
-            if (artBitmap != null) {
-                Image(
-                    bitmap = artBitmap,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .blur(48.dp)
-                            .alpha(0.42f),
-                )
-            } else {
-                Image(
-                    painter = painterResource(id = R.drawable.cover_midnight_jazz),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .blur(48.dp)
-                            .alpha(0.32f),
-                )
-            }
             Box(
                 modifier =
                     Modifier
@@ -263,9 +280,9 @@ fun VinylPlayerOverlay(
                             Brush.verticalGradient(
                                 colors =
                                     listOf(
-                                        bgColor.copy(alpha = 0.25f),
-                                        bgColor.copy(alpha = 0.72f),
-                                        bgColor.copy(alpha = 0.94f),
+                                        paletteColors.second.copy(alpha = glowAlpha),
+                                        paletteColors.first.copy(alpha = glowAlpha * 0.7f),
+                                        bgColor.copy(alpha = 0.96f),
                                     ),
                             ),
                         ),
@@ -290,7 +307,7 @@ fun VinylPlayerOverlay(
                 Surface(
                     onClick = onClose,
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.70f),
                     modifier = Modifier.size(touch.min),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -304,7 +321,7 @@ fun VinylPlayerOverlay(
 
                 Surface(
                     shape = RoundedCornerShape(radius.pill),
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.70f),
                 ) {
                     Text(
                         text = "Solo · Vinyl",
@@ -317,7 +334,7 @@ fun VinylPlayerOverlay(
                 Surface(
                     onClick = onPickFile,
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.70f),
                     modifier = Modifier.size(touch.min),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
@@ -330,26 +347,25 @@ fun VinylPlayerOverlay(
                 }
             }
 
-            // Center Turntable
+            // Center Turntable (larger 272dp disc + bigger 128dp center art)
             Box(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .height(290.dp),
+                        .height(310.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
                     modifier =
                         Modifier
-                            .size(252.dp)
-                            .graphicsLayer { rotationZ = effectiveAngle },
+                            .size(272.dp)
+                            .graphicsLayer { rotationZ = rotationAngle.value },
                     contentAlignment = Alignment.Center,
                 ) {
                     Canvas(modifier = Modifier.fillMaxSize()) {
                         val center = Offset(size.width / 2f, size.height / 2f)
                         val maxR = size.minDimension / 2f
 
-                        // Matte black vinyl platter
                         drawCircle(
                             brush =
                                 Brush.sweepGradient(
@@ -367,8 +383,7 @@ fun VinylPlayerOverlay(
                             center = center,
                         )
 
-                        // Fine concentric grooves
-                        var r = maxR * 0.44f
+                        var r = maxR * 0.52f
                         while (r < maxR * 0.96f) {
                             drawCircle(
                                 color = Color.White.copy(alpha = 0.055f),
@@ -379,16 +394,15 @@ fun VinylPlayerOverlay(
                             r += 5.dp.toPx()
                         }
 
-                        // Subtle rim specular ring
                         drawCircle(
-                            color = Color.White.copy(alpha = 0.14f),
+                            color = Color.White.copy(alpha = 0.16f),
                             radius = maxR - 1.dp.toPx(),
                             center = center,
                             style = Stroke(width = 1.5.dp.toPx()),
                         )
                     }
 
-                    // Real cover art circular center label
+                    // Larger 128dp circular center cover art
                     if (artBitmap != null) {
                         Image(
                             bitmap = artBitmap,
@@ -396,7 +410,7 @@ fun VinylPlayerOverlay(
                             contentScale = ContentScale.Crop,
                             modifier =
                                 Modifier
-                                    .size(92.dp)
+                                    .size(128.dp)
                                     .clip(CircleShape),
                         )
                     } else {
@@ -406,12 +420,11 @@ fun VinylPlayerOverlay(
                             contentScale = ContentScale.Crop,
                             modifier =
                                 Modifier
-                                    .size(92.dp)
+                                    .size(128.dp)
                                     .clip(CircleShape),
                         )
                     }
 
-                    // Spindle hole
                     Box(
                         modifier =
                             Modifier
@@ -425,16 +438,16 @@ fun VinylPlayerOverlay(
                 Canvas(
                     modifier =
                         Modifier
-                            .size(width = 120.dp, height = 240.dp)
+                            .size(width = 120.dp, height = 250.dp)
                             .align(Alignment.TopEnd)
-                            .padding(end = spacing.sm)
+                            .padding(end = spacing.xs)
                             .graphicsLayer {
                                 rotationZ = tonearmAngle
-                                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.75f, 0.08f)
+                                transformOrigin = TransformOrigin(0.75f, 0.08f)
                             },
                 ) {
                     val pivot = Offset(size.width * 0.75f, size.height * 0.08f)
-                    val head = Offset(size.width * 0.42f, size.height * 0.74f)
+                    val head = Offset(size.width * 0.42f, size.height * 0.72f)
                     drawCircle(color = Color(0xFFE5E5EA), radius = 11.dp.toPx(), center = pivot)
                     drawCircle(color = Color(0xFF2C2C32), radius = 4.dp.toPx(), center = pivot)
                     drawLine(
@@ -487,7 +500,6 @@ fun VinylPlayerOverlay(
                     }
                 }
 
-                // Scrubber
                 Column {
                     Slider(
                         value = state.progress,
@@ -520,14 +532,16 @@ fun VinylPlayerOverlay(
                     }
                 }
 
-                // Transport Row
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     IconButton(
-                        onClick = { onSkipRelative(-10_000L) },
+                        onClick = {
+                            onSkipRelative(-10_000L)
+                            nudgeVinyl(forward = false)
+                        },
                         modifier = Modifier.size(touch.min),
                     ) {
                         Icon(
@@ -559,7 +573,10 @@ fun VinylPlayerOverlay(
                     }
 
                     IconButton(
-                        onClick = { onSkipRelative(10_000L) },
+                        onClick = {
+                            onSkipRelative(10_000L)
+                            nudgeVinyl(forward = true)
+                        },
                         modifier = Modifier.size(touch.min),
                     ) {
                         Icon(
@@ -570,7 +587,6 @@ fun VinylPlayerOverlay(
                     }
                 }
 
-                // Utility Pills
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(spacing.sm, Alignment.CenterHorizontally),

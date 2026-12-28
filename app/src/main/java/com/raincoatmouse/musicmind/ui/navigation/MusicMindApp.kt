@@ -1,5 +1,8 @@
 package com.raincoatmouse.musicmind.ui.navigation
 
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -7,6 +10,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -28,12 +32,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
@@ -42,15 +48,24 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.raincoatmouse.musicmind.di.AppContainer
+import com.raincoatmouse.musicmind.domain.model.Album
+import com.raincoatmouse.musicmind.domain.model.SeedAlbum
+import com.raincoatmouse.musicmind.domain.model.StreamingLink
+import com.raincoatmouse.musicmind.domain.model.StreamingPlatform
 import com.raincoatmouse.musicmind.domain.model.UserPreferences
 import com.raincoatmouse.musicmind.feature.album.AlbumDetailScreen
 import com.raincoatmouse.musicmind.feature.artist.ArtistDetailScreen
 import com.raincoatmouse.musicmind.feature.explore.ExploreScreen
+import com.raincoatmouse.musicmind.feature.lists.ListDetailScreen
 import com.raincoatmouse.musicmind.feature.lists.ListsScreen
 import com.raincoatmouse.musicmind.feature.player.FloatingMiniPlayer
 import com.raincoatmouse.musicmind.feature.player.VinylPlayerOverlay
 import com.raincoatmouse.musicmind.feature.settings.SettingsScreen
 import com.raincoatmouse.musicmind.feature.spotlight.SpotlightScreen
+import com.raincoatmouse.musicmind.ui.components.MusicMindSplashOverlay
+import com.raincoatmouse.musicmind.ui.components.SaveToListDialog
+import com.raincoatmouse.musicmind.ui.components.StreamingLinksDialog
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -72,26 +87,40 @@ private val topLevelTabs =
 fun MusicMindApp(appContainer: AppContainer) {
     val navController = rememberNavController()
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val todayKey = remember { LocalDate.now().toString() }
 
-    val seedAlbums by appContainer.seedCatalogRepository.observeSeedAlbums()
+    val seedAlbums by appContainer.seedCatalogRepository
+        .observeSeedAlbums()
         .collectAsStateWithLifecycle(initialValue = emptyList())
-    val todaySpotlight by appContainer.spotlightRepository.observeTodaySpotlight(todayKey)
+    val todaySpotlight by appContainer.spotlightRepository
+        .observeTodaySpotlight(todayKey)
         .collectAsStateWithLifecycle(initialValue = null)
-    val userLists by appContainer.userListRepository.observeLists()
+    val userLists by appContainer.userListRepository
+        .observeLists()
         .collectAsStateWithLifecycle(initialValue = emptyList())
+    val listAlbumIdsMap by appContainer.userListRepository
+        .observeListAlbumIdsMap()
+        .collectAsStateWithLifecycle(initialValue = emptyMap())
     val preferences by appContainer.preferencesDataStore.preferences
         .collectAsStateWithLifecycle(initialValue = UserPreferences())
+    val recentSearches by appContainer.preferencesDataStore.recentSearches
+        .collectAsStateWithLifecycle(initialValue = emptyList())
     val playerState by appContainer.localAudioPlayer.state
         .collectAsStateWithLifecycle()
 
+    var showSplash by remember { mutableStateOf(true) }
     var isSpotlightLoading by remember { mutableStateOf(true) }
     var isPlayerExpanded by remember { mutableStateOf(false) }
-    var streamingDialogAlbum by remember { mutableStateOf<com.raincoatmouse.musicmind.domain.model.Album?>(null) }
-    var streamingLinks by remember { mutableStateOf<List<com.raincoatmouse.musicmind.domain.model.StreamingLink>>(emptyList()) }
+    var streamingDialogAlbum by remember { mutableStateOf<Album?>(null) }
+    var streamingLinks by remember { mutableStateOf<List<StreamingLink>>(emptyList()) }
     var streamingLoading by remember { mutableStateOf(false) }
     var saveToListAlbumId by remember { mutableStateOf<String?>(null) }
-    val context = androidx.compose.ui.platform.LocalContext.current
+
+    // In-session Spotlight history stack for Previous / Back browsing
+    val spotlightHistory = remember { mutableStateListOf<Album>() }
+    var overrideSpotlight by remember { mutableStateOf<Album?>(null) }
+    val displayedSpotlight = overrideSpotlight ?: todaySpotlight
 
     val audioFilePicker =
         rememberLauncherForActivityResult(
@@ -103,7 +132,15 @@ fun MusicMindApp(appContainer: AppContainer) {
             }
         }
 
+    LaunchedEffect(preferences.vinylCrackleEnabled) {
+        appContainer.localAudioPlayer.setCrackleEnabled(preferences.vinylCrackleEnabled)
+    }
+
     LaunchedEffect(Unit) {
+        launch {
+            delay(1_150L)
+            showSplash = false
+        }
         appContainer.userListRepository.ensureDefaultSavedList()
         appContainer.seedCatalogRepository.refreshCatalog()
         appContainer.spotlightRepository.ensureDailySpotlight(todayKey)
@@ -170,25 +207,21 @@ fun MusicMindApp(appContainer: AppContainer) {
             ) {
                 composable<MusicMindRoute.Spotlight> {
                     SpotlightScreen(
-                        album = todaySpotlight,
-                        rotationAlbums = seedAlbums,
+                        album = displayedSpotlight,
+                        canGoPrevious = spotlightHistory.isNotEmpty(),
                         isLoading = isSpotlightLoading,
                         onListenClick = { album ->
                             scope.launch {
                                 val resolved = appContainer.albumRepository.resolveStreamingLinks(album)
                                 val preferred = preferences.preferredStreamingPlatform
                                 val direct =
-                                    if (preferred != com.raincoatmouse.musicmind.domain.model.StreamingPlatform.ASK) {
+                                    if (preferred != StreamingPlatform.ASK) {
                                         resolved.firstOrNull { it.platform == preferred }
                                     } else {
                                         null
                                     }
                                 if (direct != null) {
-                                    val intent =
-                                        android.content.Intent(
-                                            android.content.Intent.ACTION_VIEW,
-                                            android.net.Uri.parse(direct.url),
-                                        )
+                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(direct.url))
                                     runCatching { context.startActivity(intent) }
                                 } else {
                                     streamingDialogAlbum = album
@@ -197,14 +230,21 @@ fun MusicMindApp(appContainer: AppContainer) {
                                 }
                             }
                         },
+                        onPreviousClick = {
+                            if (spotlightHistory.isNotEmpty()) {
+                                overrideSpotlight = spotlightHistory.removeAt(spotlightHistory.lastIndex)
+                            }
+                        },
                         onSkipClick = {
-                            val current = todaySpotlight ?: return@SpotlightScreen
+                            val current = displayedSpotlight ?: return@SpotlightScreen
+                            spotlightHistory.add(current)
+                            overrideSpotlight = null
                             scope.launch {
                                 appContainer.spotlightRepository.skipCurrentSpotlight(todayKey, current.id)
                             }
                         },
                         onSaveClick = {
-                            val current = todaySpotlight ?: return@SpotlightScreen
+                            val current = displayedSpotlight ?: return@SpotlightScreen
                             saveToListAlbumId = current.id
                         },
                         onOpenAlbum = { albumId ->
@@ -219,6 +259,17 @@ fun MusicMindApp(appContainer: AppContainer) {
                 composable<MusicMindRoute.Explore> {
                     ExploreScreen(
                         albums = seedAlbums,
+                        recentSearches = recentSearches,
+                        onSearchSubmitted = { term ->
+                            scope.launch {
+                                appContainer.preferencesDataStore.addRecentSearch(term)
+                            }
+                        },
+                        onClearRecentSearches = {
+                            scope.launch {
+                                appContainer.preferencesDataStore.clearRecentSearches()
+                            }
+                        },
                         onAlbumClick = { albumId ->
                             navController.navigate(MusicMindRoute.AlbumDetail(albumId))
                         },
@@ -228,6 +279,7 @@ fun MusicMindApp(appContainer: AppContainer) {
                 composable<MusicMindRoute.Lists> {
                     ListsScreen(
                         lists = userLists,
+                        listAlbumIdsMap = listAlbumIdsMap,
                         catalogAlbums = seedAlbums,
                         onListClick = { listId ->
                             navController.navigate(MusicMindRoute.ListDetail(listId))
@@ -273,9 +325,18 @@ fun MusicMindApp(appContainer: AppContainer) {
 
                 composable<MusicMindRoute.AlbumDetail> { backStackEntry ->
                     val route = backStackEntry.toRoute<MusicMindRoute.AlbumDetail>()
+                    val initialAlbum =
+                        remember(route.albumId, displayedSpotlight, seedAlbums) {
+                            when {
+                                displayedSpotlight?.id == route.albumId -> displayedSpotlight
+                                else -> seedAlbums.firstOrNull { it.id == route.albumId }?.toQuickAlbum()
+                            }
+                        }
+
                     AlbumDetailScreen(
                         albumId = route.albumId,
                         albumRepository = appContainer.albumRepository,
+                        initialAlbum = initialAlbum,
                         onSaveAlbum = { albumId ->
                             saveToListAlbumId = albumId
                         },
@@ -305,7 +366,7 @@ fun MusicMindApp(appContainer: AppContainer) {
                         .observeAlbumIdsInList(route.listId)
                         .collectAsStateWithLifecycle(initialValue = emptyList())
 
-                    com.raincoatmouse.musicmind.feature.lists.ListDetailScreen(
+                    ListDetailScreen(
                         userList = list,
                         albumIds = albumIds,
                         catalogAlbums = seedAlbums,
@@ -356,7 +417,7 @@ fun MusicMindApp(appContainer: AppContainer) {
         }
 
         streamingDialogAlbum?.let { dialogAlbum ->
-            com.raincoatmouse.musicmind.ui.components.StreamingLinksDialog(
+            StreamingLinksDialog(
                 albumTitle = dialogAlbum.title,
                 links = streamingLinks,
                 isLoading = streamingLoading,
@@ -365,21 +426,74 @@ fun MusicMindApp(appContainer: AppContainer) {
         }
 
         saveToListAlbumId?.let { targetAlbumId ->
-            com.raincoatmouse.musicmind.ui.components.SaveToListDialog(
+            val currentListIds by appContainer.userListRepository
+                .observeListIdsContainingAlbum(targetAlbumId)
+                .collectAsStateWithLifecycle(initialValue = emptyList())
+            val initialSet = remember(currentListIds) { currentListIds.toSet() }
+
+            SaveToListDialog(
                 lists = userLists,
-                onSelectList = { listId ->
+                initialSelectedIds = initialSet,
+                onConfirmSave = { selectedIds, newListName ->
                     scope.launch {
-                        appContainer.userListRepository.addAlbumToList(listId, targetAlbumId)
-                    }
-                },
-                onCreateListAndSave = { newName ->
-                    scope.launch {
-                        val listId = appContainer.userListRepository.createList(newName)
-                        appContainer.userListRepository.addAlbumToList(listId, targetAlbumId)
+                        val toAdd = selectedIds - initialSet
+                        val toRemove = initialSet - selectedIds
+                        toAdd.forEach { id ->
+                            appContainer.userListRepository.addAlbumToList(id, targetAlbumId)
+                        }
+                        toRemove.forEach { id ->
+                            appContainer.userListRepository.removeAlbumFromList(id, targetAlbumId)
+                        }
+                        val createdCount =
+                            if (!newListName.isNullOrBlank()) {
+                                val newId = appContainer.userListRepository.createList(newListName)
+                                appContainer.userListRepository.addAlbumToList(newId, targetAlbumId)
+                                1
+                            } else {
+                                0
+                            }
+                        val totalSaved = selectedIds.size + createdCount
+                        val msg =
+                            if (totalSaved == 0) {
+                                "Removed from lists"
+                            } else {
+                                "Saved to $totalSaved ${if (totalSaved == 1) "list" else "lists"}"
+                            }
+                        Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
                     }
                 },
                 onDismiss = { saveToListAlbumId = null },
             )
         }
+
+        // Branded rotating vinyl+M splash overlay
+        AnimatedVisibility(
+            visible = showSplash,
+            enter = fadeIn(),
+            exit = fadeOut(),
+        ) {
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.background),
+            ) {
+                MusicMindSplashOverlay()
+            }
+        }
     }
 }
+
+private fun SeedAlbum.toQuickAlbum(): Album =
+    Album(
+        id = id,
+        title = title,
+        artistName = artist,
+        releaseYear = year,
+        genres = tags,
+        curatorNote = curatorNote,
+        story = story,
+        listenFor = listenFor,
+        bestMoment = bestMoment,
+        recordedAt = recordedAt,
+    )

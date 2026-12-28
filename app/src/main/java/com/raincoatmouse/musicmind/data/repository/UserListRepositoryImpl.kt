@@ -113,4 +113,11 @@ class UserListRepositoryImpl(
     ) {
         userListDao.removeItem(listId, albumId)
     }
+
+    override fun observeListAlbumIdsMap(): Flow<Map<Long, List<String>>> =
+        userListDao.observeAllItems().map { items ->
+            items.groupBy({ it.listId }, { it.albumId })
+        }
+
+    override fun observeListIdsContainingAlbum(albumId: String): Flow<List<Long>> = userListDao.observeListIdsForAlbum(albumId)
 }

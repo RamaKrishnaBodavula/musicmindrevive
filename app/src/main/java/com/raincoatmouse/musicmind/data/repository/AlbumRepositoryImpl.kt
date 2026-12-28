@@ -48,10 +48,19 @@ class AlbumRepositoryImpl(
                 )
             }
 
-            // Attempt live MusicBrainz enrichment
+            // Attempt live MusicBrainz enrichment (auto-resolving non-UUID seed IDs via search)
             val enriched =
                 runCatching {
-                    val rg = musicBrainzApi.getReleaseGroup(albumId)
+                    val resolvedMbid =
+                        if (isUuid(albumId)) {
+                            albumId
+                        } else if (seed != null) {
+                            val query = "releasegroup:\"${seed.title}\" AND artist:\"${seed.artist}\""
+                            musicBrainzApi.searchReleaseGroup(query).releaseGroups.firstOrNull()?.id ?: albumId
+                        } else {
+                            albumId
+                        }
+                    val rg = musicBrainzApi.getReleaseGroup(resolvedMbid)
                     val officialReleaseId =
                         rg.releases
                             .firstOrNull { it.status.equals("Official", ignoreCase = true) }?.id
@@ -275,4 +284,8 @@ class AlbumRepositoryImpl(
             personName = personName,
             artistId = artistId,
         )
+
+    private fun isUuid(value: String): Boolean =
+        Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+            .matches(value)
 }
