@@ -161,6 +161,9 @@ data class VinylPlayerState(
     val positionMs: Long = 0L,
     val durationMs: Long = 0L,
     val errorMessage: String? = null,
+    val queue: List<LocalTrack> = emptyList(),
+    val currentQueueIndex: Int = -1,
+    val isShuffleEnabled: Boolean = false,
 ) {
     val progress: Float
         get() = if (durationMs > 0L) (positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f) else 0f

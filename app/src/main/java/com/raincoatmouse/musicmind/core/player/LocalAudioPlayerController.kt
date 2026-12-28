@@ -40,7 +40,8 @@ class LocalAudioPlayerController(
     private var progressJob: Job? = null
     private var controllerFuture: ListenableFuture<MediaController>? = null
     private var mediaController: MediaController? = null
-    private var pendingUri: Uri? = null
+    private var pendingUris: List<Uri>? = null
+    private var pendingAppend: Boolean = false
     private var crackleEnabled: Boolean = false
     private val cracklePlayer = VinylCracklePlayer()
 
@@ -61,6 +62,33 @@ class LocalAudioPlayerController(
                     val dur = controller.duration.coerceAtLeast(0L)
                     _state.update { it.copy(durationMs = dur, errorMessage = null) }
                 }
+            }
+
+            override fun onMediaItemTransition(
+                mediaItem: MediaItem?,
+                reason: Int,
+            ) {
+                val controller = mediaController ?: return
+                val idx = controller.currentMediaItemIndex
+                _state.update { current ->
+                    val nextTrack =
+                        current.queue.getOrNull(idx)
+                            ?: mediaItem?.localConfiguration?.uri?.toString()?.let { uriStr ->
+                                current.queue.firstOrNull { it.uriString == uriStr }
+                            }
+                            ?: current.currentTrack
+                    current.copy(
+                        currentQueueIndex = if (idx in current.queue.indices) idx else current.currentQueueIndex,
+                        currentTrack = nextTrack,
+                        positionMs = 0L,
+                        durationMs = controller.duration.takeIf { it > 0L } ?: (nextTrack?.durationMs ?: 0L),
+                        errorMessage = null,
+                    )
+                }
+            }
+
+            override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
+                _state.update { it.copy(isShuffleEnabled = shuffleModeEnabled) }
             }
 
             override fun onPlayerError(error: PlaybackException) {
@@ -97,9 +125,12 @@ class LocalAudioPlayerController(
                 runCatching { future.get() }.onSuccess { controller ->
                     mediaController = controller
                     controller.addListener(playerListener)
-                    pendingUri?.let { uri ->
-                        pendingUri = null
-                        playWithController(controller, uri)
+                    _state.update { it.copy(isShuffleEnabled = controller.shuffleModeEnabled) }
+                    pendingUris?.let { uris ->
+                        val append = pendingAppend
+                        pendingUris = null
+                        pendingAppend = false
+                        loadWithController(controller, uris, append)
                     }
                 }
             },
@@ -112,52 +143,77 @@ class LocalAudioPlayerController(
         cracklePlayer.setActive(_state.value.isPlaying && crackleEnabled)
     }
 
-    fun loadLocalUri(uri: Uri) {
+    fun loadLocalUri(uri: Uri) = loadLocalUris(listOf(uri), append = false)
+
+    fun loadLocalUris(
+        uris: List<Uri>,
+        append: Boolean = false,
+    ) {
+        if (uris.isEmpty()) return
         val controller = mediaController
         if (controller != null) {
-            playWithController(controller, uri)
+            loadWithController(controller, uris, append)
         } else {
-            pendingUri = uri
+            pendingUris = uris
+            pendingAppend = append
             if (controllerFuture == null) connectController()
         }
     }
 
-    private fun playWithController(
+    private fun loadWithController(
         controller: MediaController,
-        uri: Uri,
+        uris: List<Uri>,
+        append: Boolean,
     ) {
         scope.launch {
-            val track = withContext(Dispatchers.IO) { extractMetadata(uri) }
-            _state.update {
-                it.copy(
-                    currentTrack = track,
-                    positionMs = 0L,
-                    durationMs = track.durationMs,
-                    errorMessage = null,
-                )
+            val newTracks = withContext(Dispatchers.IO) { uris.map { extractMetadata(it) } }
+            val newItems = newTracks.zip(uris).map { (track, uri) -> buildMediaItem(track, uri) }
+
+            if (append && _state.value.queue.isNotEmpty()) {
+                val updatedQueue = _state.value.queue + newTracks
+                controller.addMediaItems(newItems)
+                _state.update { it.copy(queue = updatedQueue, errorMessage = null) }
+                if (!controller.isPlaying && controller.playbackState == Player.STATE_IDLE) {
+                    controller.prepare()
+                    controller.playWhenReady = true
+                }
+            } else {
+                val first = newTracks.first()
+                _state.update {
+                    it.copy(
+                        queue = newTracks,
+                        currentQueueIndex = 0,
+                        currentTrack = first,
+                        positionMs = 0L,
+                        durationMs = first.durationMs,
+                        errorMessage = null,
+                    )
+                }
+                controller.setMediaItems(newItems, 0, 0L)
+                controller.prepare()
+                controller.playWhenReady = true
             }
-
-            val metadataBuilder =
-                MediaMetadata
-                    .Builder()
-                    .setTitle(track.title)
-                    .setArtist(track.artist)
-                    .setAlbumTitle(track.album)
-            track.embeddedArtworkBytes?.let { bytes ->
-                metadataBuilder.setArtworkData(bytes, MediaMetadata.PICTURE_TYPE_FRONT_COVER)
-            }
-
-            val item =
-                MediaItem
-                    .Builder()
-                    .setUri(uri)
-                    .setMediaMetadata(metadataBuilder.build())
-                    .build()
-
-            controller.setMediaItem(item)
-            controller.prepare()
-            controller.playWhenReady = true
         }
+    }
+
+    private fun buildMediaItem(
+        track: LocalTrack,
+        uri: Uri,
+    ): MediaItem {
+        val metadataBuilder =
+            MediaMetadata
+                .Builder()
+                .setTitle(track.title)
+                .setArtist(track.artist)
+                .setAlbumTitle(track.album)
+        track.embeddedArtworkBytes?.let { bytes ->
+            metadataBuilder.setArtworkData(bytes, MediaMetadata.PICTURE_TYPE_FRONT_COVER)
+        }
+        return MediaItem
+            .Builder()
+            .setUri(uri)
+            .setMediaMetadata(metadataBuilder.build())
+            .build()
     }
 
     fun togglePlayPause() {
@@ -170,6 +226,93 @@ class LocalAudioPlayerController(
                 controller.seekTo(0L)
             }
             controller.play()
+        }
+    }
+
+    fun skipNext() {
+        val controller = mediaController ?: return
+        if (controller.hasNextMediaItem()) {
+            controller.seekToNextMediaItem()
+        }
+    }
+
+    fun skipPrevious() {
+        val controller = mediaController ?: return
+        if (controller.currentPosition > 3_000L) {
+            controller.seekTo(0L)
+        } else if (controller.hasPreviousMediaItem()) {
+            controller.seekToPreviousMediaItem()
+        } else {
+            controller.seekTo(0L)
+        }
+    }
+
+    fun playQueueIndex(index: Int) {
+        val controller = mediaController ?: return
+        val q = _state.value.queue
+        if (index !in q.indices) return
+        controller.seekToDefaultPosition(index)
+        controller.prepare()
+        controller.play()
+        _state.update {
+            it.copy(
+                currentQueueIndex = index,
+                currentTrack = q[index],
+                positionMs = 0L,
+                durationMs = q[index].durationMs,
+                errorMessage = null,
+            )
+        }
+    }
+
+    fun toggleShuffle() {
+        val controller = mediaController ?: return
+        val next = !controller.shuffleModeEnabled
+        controller.shuffleModeEnabled = next
+        _state.update { it.copy(isShuffleEnabled = next) }
+    }
+
+    fun moveQueueItem(
+        fromIndex: Int,
+        toIndex: Int,
+    ) {
+        val controller = mediaController ?: return
+        val currentQueue = _state.value.queue
+        if (fromIndex !in currentQueue.indices || toIndex !in currentQueue.indices || fromIndex == toIndex) return
+        val mutable = currentQueue.toMutableList()
+        val moved = mutable.removeAt(fromIndex)
+        mutable.add(toIndex, moved)
+        controller.moveMediaItem(fromIndex, toIndex)
+        val newCurrentIdx =
+            when (val cur = _state.value.currentQueueIndex) {
+                fromIndex -> toIndex
+                in (fromIndex + 1)..toIndex -> cur - 1
+                in toIndex until fromIndex -> cur + 1
+                else -> cur
+            }
+        _state.update { it.copy(queue = mutable, currentQueueIndex = newCurrentIdx) }
+    }
+
+    fun removeQueueItem(index: Int) {
+        val controller = mediaController ?: return
+        val currentQueue = _state.value.queue
+        if (index !in currentQueue.indices) return
+        val mutable = currentQueue.toMutableList()
+        mutable.removeAt(index)
+        controller.removeMediaItem(index)
+        val newIdx =
+            when {
+                mutable.isEmpty() -> -1
+                index < _state.value.currentQueueIndex -> _state.value.currentQueueIndex - 1
+                index == _state.value.currentQueueIndex -> _state.value.currentQueueIndex.coerceAtMost(mutable.lastIndex)
+                else -> _state.value.currentQueueIndex
+            }
+        _state.update {
+            it.copy(
+                queue = mutable,
+                currentQueueIndex = newIdx,
+                currentTrack = mutable.getOrNull(newIdx),
+            )
         }
     }
 

@@ -6,7 +6,6 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.widget.Toast
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -80,22 +79,19 @@ fun CoverArtViewerDialog(
                 decorFitsSystemWindows = false,
             ),
     ) {
-        Box(
+        Column(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.94f))
-                    .clickable(onClick = onDismiss)
+                    .background(Color.Black.copy(alpha = 0.96f))
                     .padding(horizontal = spacing.lg)
-                    .padding(top = spacing.sm, bottom = spacing.lg),
+                    .padding(top = 48.dp, bottom = 40.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             // Top bar
             Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .align(Alignment.TopCenter)
-                        .padding(top = spacing.xl),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -131,7 +127,7 @@ fun CoverArtViewerDialog(
                 }
             }
 
-            // High-res centered cover art
+            // High-res centered cover art (tapping near or on art never dismisses viewer)
             AlbumCoverImage(
                 albumId = albumId,
                 tags = tags,
@@ -142,12 +138,10 @@ fun CoverArtViewerDialog(
                     Modifier
                         .fillMaxWidth()
                         .aspectRatio(1f)
-                        .clip(RoundedCornerShape(radius.card))
-                        .align(Alignment.Center)
-                        .clickable(enabled = false) {},
+                        .clip(RoundedCornerShape(radius.card)),
             )
 
-            // Bottom Save button
+            // Bottom Save button centered safely above navigation bar
             Button(
                 onClick = {
                     if (isSaving || coverUrl.isNullOrBlank()) return@Button
@@ -166,11 +160,7 @@ fun CoverArtViewerDialog(
                         containerColor = Color.White,
                         contentColor = Color.Black,
                     ),
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = spacing.xl)
-                        .heightIn(min = touch.primaryButtonHeight),
+                modifier = Modifier.heightIn(min = touch.primaryButtonHeight),
             ) {
                 if (isSaving) {
                     CircularProgressIndicator(

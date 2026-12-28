@@ -36,11 +36,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ArrowDownward
+import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Forward10
@@ -48,6 +54,9 @@ import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Replay10
+import androidx.compose.material.icons.rounded.Shuffle
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -87,8 +96,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.palette.graphics.Palette
+import coil.compose.AsyncImage
 import com.raincoatmouse.musicmind.R
 import com.raincoatmouse.musicmind.core.common.LrcParser
+import com.raincoatmouse.musicmind.core.network.SleeveArtwork
+import com.raincoatmouse.musicmind.core.network.SleeveArtworkResolver
+import com.raincoatmouse.musicmind.domain.model.LocalTrack
 import com.raincoatmouse.musicmind.domain.model.Lyrics
 import com.raincoatmouse.musicmind.domain.model.Track
 import com.raincoatmouse.musicmind.domain.model.VinylPlayerState
@@ -216,6 +229,13 @@ fun VinylPlayerOverlay(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     albumRepository: AlbumRepository? = null,
+    onSkipPreviousTrack: () -> Unit = {},
+    onSkipNextTrack: () -> Unit = {},
+    onPlayQueueIndex: (Int) -> Unit = {},
+    onToggleShuffle: () -> Unit = {},
+    onMoveQueueItem: (Int, Int) -> Unit = { _, _ -> },
+    onRemoveQueueItem: (Int) -> Unit = {},
+    onAddToQueue: () -> Unit = {},
 ) {
     val spacing = MusicMindTheme.spacing
     val radius = MusicMindTheme.radius
@@ -225,10 +245,19 @@ fun VinylPlayerOverlay(
     val scope = rememberCoroutineScope()
 
     var showLyrics by remember { mutableStateOf(false) }
+    var showQueue by remember { mutableStateOf(false) }
     var lyricsLoading by remember { mutableStateOf(false) }
     var lyricsData by remember(track?.uriString) { mutableStateOf<Lyrics?>(null) }
     var lyricsError by remember(track?.uriString) { mutableStateOf<String?>(null) }
+    var sleeveArtwork by remember(track?.artist, track?.album) { mutableStateOf(SleeveArtwork()) }
     var dragOffsetY by remember { mutableFloatStateOf(0f) }
+    val pagerState = rememberPagerState(initialPage = 0, pageCount = { 3 })
+
+    LaunchedEffect(track?.artist, track?.album) {
+        if (track != null && track.artist != "Unknown Artist" && track.album != "Local File") {
+            sleeveArtwork = SleeveArtworkResolver.resolve(track.artist, track.album)
+        }
+    }
 
     LaunchedEffect(showLyrics, track?.uriString) {
         if (showLyrics && track != null && albumRepository != null && lyricsData == null && !lyricsLoading) {
@@ -506,138 +535,278 @@ fun VinylPlayerOverlay(
                 }
             }
 
-            // Center Stage: Turntable OR Synced LRCLIB Lyrics panel
-            if (showLyrics) {
-                SyncedLyricsPanel(
-                    positionMs = state.positionMs,
-                    lyrics = lyricsData,
-                    isLoading = lyricsLoading,
-                    errorMessage = lyricsError,
-                    hasTrack = track != null,
-                    onSeekTo = onSeekTo,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .height(340.dp),
-                )
-            } else {
-                // Center Turntable (300dp disc + 128dp center art + on-screen outer-rim tonearm)
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .height(340.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Box(
+            // Center Stage: Queue OR Synced Lyrics OR 3-page Pager (Vinyl / Front Cover / Back Cover)
+            when {
+                showQueue -> {
+                    QueuePanel(
+                        queue = state.queue,
+                        currentIndex = state.currentQueueIndex,
+                        isShuffleEnabled = state.isShuffleEnabled,
+                        onPlayIndex = onPlayQueueIndex,
+                        onToggleShuffle = onToggleShuffle,
+                        onMoveItem = onMoveQueueItem,
+                        onRemoveItem = onRemoveQueueItem,
+                        onAddTracks = onAddToQueue,
                         modifier =
                             Modifier
-                                .size(300.dp)
-                                .graphicsLayer { rotationZ = rotationAngle.value },
-                        contentAlignment = Alignment.Center,
+                                .fillMaxWidth()
+                                .height(340.dp),
+                    )
+                }
+
+                showLyrics -> {
+                    SyncedLyricsPanel(
+                        positionMs = state.positionMs,
+                        lyrics = lyricsData,
+                        isLoading = lyricsLoading,
+                        errorMessage = lyricsError,
+                        hasTrack = track != null,
+                        onSeekTo = onSeekTo,
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .height(340.dp),
+                    )
+                }
+
+                else -> {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(spacing.xs),
                     ) {
-                        Canvas(modifier = Modifier.fillMaxSize()) {
-                            val center = Offset(size.width / 2f, size.height / 2f)
-                            val maxR = size.minDimension / 2f
-
-                            drawCircle(
-                                brush =
-                                    Brush.sweepGradient(
-                                        colors =
-                                            listOf(
-                                                Color(0xFF0A0A0D),
-                                                Color(0xFF202026),
-                                                Color(0xFF0C0C0F),
-                                                Color(0xFF1A1A20),
-                                                Color(0xFF0A0A0D),
-                                            ),
-                                        center = center,
-                                    ),
-                                radius = maxR,
-                                center = center,
-                            )
-
-                            var r = maxR * 0.48f
-                            while (r < maxR * 0.96f) {
-                                drawCircle(
-                                    color = Color.White.copy(alpha = 0.055f),
-                                    radius = r,
-                                    center = center,
-                                    style = Stroke(width = 1.dp.toPx()),
-                                )
-                                r += 5.dp.toPx()
-                            }
-
-                            drawCircle(
-                                color = Color.White.copy(alpha = 0.16f),
-                                radius = maxR - 1.dp.toPx(),
-                                center = center,
-                                style = Stroke(width = 1.5.dp.toPx()),
-                            )
-                        }
-
-                        // 128dp circular center cover art
-                        if (artBitmap != null) {
-                            Image(
-                                bitmap = artBitmap,
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier =
-                                    Modifier
-                                        .size(128.dp)
-                                        .clip(CircleShape),
-                            )
-                        } else {
-                            Image(
-                                painter = painterResource(id = R.drawable.cover_midnight_jazz),
-                                contentDescription = null,
-                                contentScale = ContentScale.Crop,
-                                modifier =
-                                    Modifier
-                                        .size(128.dp)
-                                        .clip(CircleShape),
-                            )
-                        }
-
-                        Box(
+                        HorizontalPager(
+                            state = pagerState,
                             modifier =
                                 Modifier
-                                    .size(12.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(0xFFE5E5EA)),
-                        )
-                    }
+                                    .fillMaxWidth()
+                                    .height(324.dp),
+                        ) { page ->
+                            when (page) {
+                                0 -> {
+                                    // Page 0: Spinning vinyl disc + tonearm
+                                    Box(
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Box(
+                                            modifier =
+                                                Modifier
+                                                    .size(292.dp)
+                                                    .graphicsLayer { rotationZ = rotationAngle.value },
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Canvas(modifier = Modifier.fillMaxSize()) {
+                                                val center = Offset(size.width / 2f, size.height / 2f)
+                                                val maxR = size.minDimension / 2f
 
-                    // Brushed-silver tonearm pivoted inside right margin:
-                    // playing (+20°) lands cleanly on outer grooves; paused (-8°) clears the disc while staying on-screen.
-                    Canvas(
-                        modifier =
-                            Modifier
-                                .size(width = 64.dp, height = 196.dp)
-                                .align(Alignment.TopEnd)
-                                .padding(end = 10.dp)
-                                .graphicsLayer {
-                                    rotationZ = tonearmAngle
-                                    transformOrigin = TransformOrigin(0.75f, 0.08f)
-                                },
-                    ) {
-                        val pivot = Offset(size.width * 0.75f, size.height * 0.08f)
-                        val head = Offset(size.width * 0.75f, size.height * 0.72f)
-                        drawCircle(color = Color(0xFFE5E5EA), radius = 10.dp.toPx(), center = pivot)
-                        drawCircle(color = Color(0xFF2C2C32), radius = 3.5.dp.toPx(), center = pivot)
-                        drawLine(
-                            color = Color(0xFFE5E5EA),
-                            start = pivot,
-                            end = head,
-                            strokeWidth = 3.5.dp.toPx(),
-                            cap = StrokeCap.Round,
-                        )
-                        drawRoundRect(
-                            color = Color(0xFFD1D1D6),
-                            topLeft = Offset(head.x - 5.5.dp.toPx(), head.y - 4.dp.toPx()),
-                            size = Size(11.dp.toPx(), 18.dp.toPx()),
-                            cornerRadius = CornerRadius(3.dp.toPx()),
-                        )
+                                                drawCircle(
+                                                    brush =
+                                                        Brush.sweepGradient(
+                                                            colors =
+                                                                listOf(
+                                                                    Color(0xFF0A0A0D),
+                                                                    Color(0xFF202026),
+                                                                    Color(0xFF0C0C0F),
+                                                                    Color(0xFF1A1A20),
+                                                                    Color(0xFF0A0A0D),
+                                                                ),
+                                                            center = center,
+                                                        ),
+                                                    radius = maxR,
+                                                    center = center,
+                                                )
+
+                                                var r = maxR * 0.48f
+                                                while (r < maxR * 0.96f) {
+                                                    drawCircle(
+                                                        color = Color.White.copy(alpha = 0.055f),
+                                                        radius = r,
+                                                        center = center,
+                                                        style = Stroke(width = 1.dp.toPx()),
+                                                    )
+                                                    r += 5.dp.toPx()
+                                                }
+
+                                                drawCircle(
+                                                    color = Color.White.copy(alpha = 0.16f),
+                                                    radius = maxR - 1.dp.toPx(),
+                                                    center = center,
+                                                    style = Stroke(width = 1.5.dp.toPx()),
+                                                )
+                                            }
+
+                                            if (artBitmap != null) {
+                                                Image(
+                                                    bitmap = artBitmap,
+                                                    contentDescription = null,
+                                                    contentScale = ContentScale.Crop,
+                                                    modifier =
+                                                        Modifier
+                                                            .size(124.dp)
+                                                            .clip(CircleShape),
+                                                )
+                                            } else {
+                                                Image(
+                                                    painter = painterResource(id = R.drawable.cover_midnight_jazz),
+                                                    contentDescription = null,
+                                                    contentScale = ContentScale.Crop,
+                                                    modifier =
+                                                        Modifier
+                                                            .size(124.dp)
+                                                            .clip(CircleShape),
+                                                )
+                                            }
+
+                                            Box(
+                                                modifier =
+                                                    Modifier
+                                                        .size(12.dp)
+                                                        .clip(CircleShape)
+                                                        .background(Color(0xFFE5E5EA)),
+                                            )
+                                        }
+
+                                        Canvas(
+                                            modifier =
+                                                Modifier
+                                                    .size(width = 64.dp, height = 192.dp)
+                                                    .align(Alignment.TopEnd)
+                                                    .padding(end = 10.dp)
+                                                    .graphicsLayer {
+                                                        rotationZ = tonearmAngle
+                                                        transformOrigin = TransformOrigin(0.75f, 0.08f)
+                                                    },
+                                        ) {
+                                            val pivot = Offset(size.width * 0.75f, size.height * 0.08f)
+                                            val head = Offset(size.width * 0.75f, size.height * 0.72f)
+                                            drawCircle(color = Color(0xFFE5E5EA), radius = 10.dp.toPx(), center = pivot)
+                                            drawCircle(color = Color(0xFF2C2C32), radius = 3.5.dp.toPx(), center = pivot)
+                                            drawLine(
+                                                color = Color(0xFFE5E5EA),
+                                                start = pivot,
+                                                end = head,
+                                                strokeWidth = 3.5.dp.toPx(),
+                                                cap = StrokeCap.Round,
+                                            )
+                                            drawRoundRect(
+                                                color = Color(0xFFD1D1D6),
+                                                topLeft = Offset(head.x - 5.5.dp.toPx(), head.y - 4.dp.toPx()),
+                                                size = Size(11.dp.toPx(), 18.dp.toPx()),
+                                                cornerRadius = CornerRadius(3.dp.toPx()),
+                                            )
+                                        }
+                                    }
+                                }
+
+                                1 -> {
+                                    // Page 1: Front vinyl sleeve artwork
+                                    Box(
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        val frontUrl = sleeveArtwork.frontUrl
+                                        when {
+                                            artBitmap != null -> {
+                                                Image(
+                                                    bitmap = artBitmap,
+                                                    contentDescription = "Front cover artwork",
+                                                    contentScale = ContentScale.Crop,
+                                                    modifier =
+                                                        Modifier
+                                                            .size(292.dp)
+                                                            .clip(RoundedCornerShape(radius.card)),
+                                                )
+                                            }
+
+                                            !frontUrl.isNullOrBlank() -> {
+                                                AsyncImage(
+                                                    model = frontUrl,
+                                                    contentDescription = "Front cover artwork",
+                                                    placeholder = painterResource(id = R.drawable.ic_launcher_foreground),
+                                                    error = painterResource(id = R.drawable.ic_launcher_foreground),
+                                                    contentScale = ContentScale.Crop,
+                                                    modifier =
+                                                        Modifier
+                                                            .size(292.dp)
+                                                            .clip(RoundedCornerShape(radius.card)),
+                                                )
+                                            }
+
+                                            else -> {
+                                                SleeveFallbackCard(
+                                                    label = "FRONT SLEEVE",
+                                                    title = track?.album ?: "No record loaded",
+                                                    subtitle = track?.artist ?: "",
+                                                    detail = track?.title ?: "",
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+
+                                else -> {
+                                    // Page 2: Back vinyl sleeve scan (or editorial back-sleeve card)
+                                    Box(
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        val backUrl = sleeveArtwork.backUrl
+                                        if (!backUrl.isNullOrBlank()) {
+                                            AsyncImage(
+                                                model = backUrl,
+                                                contentDescription = "Back cover artwork",
+                                                placeholder = painterResource(id = R.drawable.ic_launcher_foreground),
+                                                error = painterResource(id = R.drawable.ic_launcher_foreground),
+                                                contentScale = ContentScale.Crop,
+                                                modifier =
+                                                    Modifier
+                                                        .size(292.dp)
+                                                        .clip(RoundedCornerShape(radius.card)),
+                                            )
+                                        } else {
+                                            SleeveFallbackCard(
+                                                label = "BACK SLEEVE",
+                                                title = track?.title ?: "No record loaded",
+                                                subtitle =
+                                                    listOfNotNull(track?.artist, track?.album)
+                                                        .filter { it.isNotBlank() }
+                                                        .joinToString(" · "),
+                                                detail =
+                                                    if (state.durationMs > 0L) {
+                                                        "Duration ${formatTimestamp(state.durationMs)}"
+                                                    } else {
+                                                        "No back scan found on Cover Art Archive"
+                                                    },
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Subtle 3-dot indicator for Vinyl · Front · Back
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            repeat(3) { idx ->
+                                val active = pagerState.currentPage == idx
+                                Box(
+                                    modifier =
+                                        Modifier
+                                            .size(if (active) 7.dp else 5.dp)
+                                            .clip(CircleShape)
+                                            .background(
+                                                if (active) {
+                                                    MaterialTheme.colorScheme.onBackground
+                                                } else {
+                                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+                                                },
+                                            ),
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -690,6 +859,17 @@ fun VinylPlayerOverlay(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     IconButton(
+                        onClick = onSkipPreviousTrack,
+                        modifier = Modifier.size(touch.min),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.SkipPrevious,
+                            contentDescription = "Previous track",
+                            tint = MaterialTheme.colorScheme.onBackground,
+                        )
+                    }
+
+                    IconButton(
                         onClick = {
                             onSkipRelative(-10_000L)
                             nudgeVinyl(forward = false)
@@ -737,29 +917,23 @@ fun VinylPlayerOverlay(
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+
+                    IconButton(
+                        onClick = onSkipNextTrack,
+                        modifier = Modifier.size(touch.min),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.SkipNext,
+                            contentDescription = "Next track",
+                            tint = MaterialTheme.colorScheme.onBackground,
+                        )
+                    }
                 }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(spacing.sm, Alignment.CenterHorizontally),
                 ) {
-                    Surface(
-                        onClick = onPickFile,
-                        shape = RoundedCornerShape(radius.pill),
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
-                        modifier = Modifier.heightIn(min = touch.min),
-                    ) {
-                        Box(
-                            modifier = Modifier.padding(horizontal = spacing.md),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = "Load file",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                        }
-                    }
                     Surface(
                         onClick = { onToggleCrackle(!crackleEnabled) },
                         shape = RoundedCornerShape(radius.pill),
@@ -788,7 +962,10 @@ fun VinylPlayerOverlay(
                         }
                     }
                     Surface(
-                        onClick = { showLyrics = !showLyrics },
+                        onClick = {
+                            showLyrics = !showLyrics
+                            if (showLyrics) showQueue = false
+                        },
                         shape = RoundedCornerShape(radius.pill),
                         color =
                             if (showLyrics) {
@@ -819,6 +996,48 @@ fun VinylPlayerOverlay(
                                 style = MaterialTheme.typography.labelLarge,
                                 color =
                                     if (showLyrics) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                            )
+                        }
+                    }
+                    Surface(
+                        onClick = {
+                            showQueue = !showQueue
+                            if (showQueue) showLyrics = false
+                        },
+                        shape = RoundedCornerShape(radius.pill),
+                        color =
+                            if (showQueue) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)
+                            },
+                        modifier = Modifier.heightIn(min = touch.min),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = spacing.md),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(spacing.xxs),
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.QueueMusic,
+                                contentDescription = null,
+                                tint =
+                                    if (showQueue) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Text(
+                                text = if (state.queue.size > 1) "Queue (${state.queue.size})" else "Queue",
+                                style = MaterialTheme.typography.labelLarge,
+                                color =
+                                    if (showQueue) {
                                         MaterialTheme.colorScheme.onPrimaryContainer
                                     } else {
                                         MaterialTheme.colorScheme.onSurfaceVariant
@@ -1077,6 +1296,254 @@ private fun AppleMusicScrubber(
                 text = formatTimestamp(durationMs),
                 style = MaterialTheme.typography.labelSmall,
                 color = onMuted,
+            )
+        }
+    }
+}
+
+@Composable
+private fun QueuePanel(
+    queue: List<LocalTrack>,
+    currentIndex: Int,
+    isShuffleEnabled: Boolean,
+    onPlayIndex: (Int) -> Unit,
+    onToggleShuffle: () -> Unit,
+    onMoveItem: (Int, Int) -> Unit,
+    onRemoveItem: (Int) -> Unit,
+    onAddTracks: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = MusicMindTheme.spacing
+    val radius = MusicMindTheme.radius
+    val touch = MusicMindTheme.touch
+
+    GlassPanel(modifier = modifier) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = spacing.md, vertical = spacing.sm),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = if (queue.isEmpty()) "Queue" else "Up next · ${queue.size}",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Surface(
+                        onClick = onToggleShuffle,
+                        shape = RoundedCornerShape(radius.pill),
+                        color =
+                            if (isShuffleEnabled) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
+                            },
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = spacing.sm, vertical = spacing.xxs + 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Shuffle,
+                                contentDescription = "Toggle shuffle",
+                                tint =
+                                    if (isShuffleEnabled) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Text(
+                                text = "Shuffle",
+                                style = MaterialTheme.typography.labelSmall,
+                                color =
+                                    if (isShuffleEnabled) {
+                                        MaterialTheme.colorScheme.onPrimaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                            )
+                        }
+                    }
+                    IconButton(
+                        onClick = onAddTracks,
+                        modifier = Modifier.size(touch.min),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Add,
+                            contentDescription = "Add tracks to queue",
+                            tint = MaterialTheme.colorScheme.onBackground,
+                        )
+                    }
+                }
+            }
+
+            if (queue.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = "Tap + to add songs, albums, or mixes.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    itemsIndexed(queue, key = { idx, t -> "${t.uriString}-$idx" }) { idx, item ->
+                        val isCurrent = idx == currentIndex
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(
+                                        if (isCurrent) {
+                                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                                        } else {
+                                            Color.Transparent
+                                        },
+                                    )
+                                    .clickable { onPlayIndex(idx) }
+                                    .padding(start = spacing.xs, end = 2.dp, top = 4.dp, bottom = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = item.title,
+                                    style =
+                                        if (isCurrent) {
+                                            MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
+                                        } else {
+                                            MaterialTheme.typography.bodyMedium
+                                        },
+                                    color =
+                                        if (isCurrent) {
+                                            MaterialTheme.colorScheme.onBackground
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        },
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    text = item.artist,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            if (idx > 0) {
+                                IconButton(
+                                    onClick = { onMoveItem(idx, idx - 1) },
+                                    modifier = Modifier.size(32.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.ArrowUpward,
+                                        contentDescription = "Move up",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                }
+                            }
+                            if (idx < queue.lastIndex) {
+                                IconButton(
+                                    onClick = { onMoveItem(idx, idx + 1) },
+                                    modifier = Modifier.size(32.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.ArrowDownward,
+                                        contentDescription = "Move down",
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                }
+                            }
+                            IconButton(
+                                onClick = { onRemoveItem(idx) },
+                                modifier = Modifier.size(32.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Close,
+                                    contentDescription = "Remove from queue",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SleeveFallbackCard(
+    label: String,
+    title: String,
+    subtitle: String,
+    detail: String,
+) {
+    val spacing = MusicMindTheme.spacing
+    val radius = MusicMindTheme.radius
+    GlassPanel(
+        modifier = Modifier.size(292.dp),
+        cornerRadius = radius.card,
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(spacing.lg),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (subtitle.isNotBlank()) {
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            Text(
+                text = detail,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.78f),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }

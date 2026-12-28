@@ -130,17 +130,41 @@ fun MusicMindApp(
 
     val audioFilePicker =
         rememberLauncherForActivityResult(
-            contract = ActivityResultContracts.OpenDocument(),
-        ) { uri ->
-            if (uri != null) {
-                runCatching {
-                    context.contentResolver.takePersistableUriPermission(
-                        uri,
-                        Intent.FLAG_GRANT_READ_URI_PERMISSION,
-                    )
+            contract = ActivityResultContracts.OpenMultipleDocuments(),
+        ) { uris ->
+            if (uris.isNotEmpty()) {
+                uris.forEach { uri ->
+                    runCatching {
+                        context.contentResolver.takePersistableUriPermission(
+                            uri,
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                        )
+                    }
                 }
-                appContainer.localAudioPlayer.loadLocalUri(uri)
+                appContainer.localAudioPlayer.loadLocalUris(uris, append = false)
                 isPlayerExpanded = true
+            }
+        }
+
+    val addToQueuePicker =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.OpenMultipleDocuments(),
+        ) { uris ->
+            if (uris.isNotEmpty()) {
+                uris.forEach { uri ->
+                    runCatching {
+                        context.contentResolver.takePersistableUriPermission(
+                            uri,
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                        )
+                    }
+                }
+                appContainer.localAudioPlayer.loadLocalUris(uris, append = true)
+                Toast.makeText(
+                    context,
+                    "Added ${uris.size} ${if (uris.size == 1) "track" else "tracks"} to queue",
+                    Toast.LENGTH_SHORT,
+                ).show()
             }
         }
 
@@ -446,6 +470,13 @@ fun MusicMindApp(
                 },
                 onClose = { isPlayerExpanded = false },
                 albumRepository = appContainer.albumRepository,
+                onSkipPreviousTrack = { appContainer.localAudioPlayer.skipPrevious() },
+                onSkipNextTrack = { appContainer.localAudioPlayer.skipNext() },
+                onPlayQueueIndex = { appContainer.localAudioPlayer.playQueueIndex(it) },
+                onToggleShuffle = { appContainer.localAudioPlayer.toggleShuffle() },
+                onMoveQueueItem = { from, to -> appContainer.localAudioPlayer.moveQueueItem(from, to) },
+                onRemoveQueueItem = { appContainer.localAudioPlayer.removeQueueItem(it) },
+                onAddToQueue = { addToQueuePicker.launch(arrayOf("audio/*")) },
             )
         }
 
