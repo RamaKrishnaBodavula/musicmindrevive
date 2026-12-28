@@ -4,6 +4,7 @@ import android.graphics.BitmapFactory
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
@@ -13,9 +14,12 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -48,8 +52,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,6 +61,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,8 +76,10 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -198,7 +203,6 @@ fun FloatingMiniPlayer(
  * larger center cover artwork, Palette-extracted full-screen ambient gradient, gentle breathing
  * rhythm pulse, and live procedural vinyl crackle control.
  */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun VinylPlayerOverlay(
     state: VinylPlayerState,
@@ -672,45 +676,13 @@ fun VinylPlayerOverlay(
                     }
                 }
 
-                Column {
-                    val sliderColors =
-                        SliderDefaults.colors(
-                            thumbColor = MaterialTheme.colorScheme.onBackground,
-                            activeTrackColor = MaterialTheme.colorScheme.onBackground,
-                            inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
-                        )
-                    Slider(
-                        value = state.progress,
-                        onValueChange = { fraction ->
-                            if (state.durationMs > 0L) {
-                                onSeekTo((fraction * state.durationMs).toLong())
-                            }
-                        },
-                        colors = sliderColors,
-                        track = { sliderState ->
-                            SliderDefaults.Track(
-                                sliderState = sliderState,
-                                colors = sliderColors,
-                                drawStopIndicator = null,
-                            )
-                        },
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text(
-                            text = formatTimestamp(state.positionMs),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            text = formatTimestamp(state.durationMs),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
+                AppleMusicScrubber(
+                    progress = state.progress,
+                    positionMs = state.positionMs,
+                    durationMs = state.durationMs,
+                    accentTint = meshColors[0],
+                    onSeekTo = onSeekTo,
+                )
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -965,6 +937,147 @@ private fun SyncedLyricsPanel(
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * Minimal Apple Music-style scrubber: thin translucent pill track with no resting knob
+ * that expands smoothly, brightens, and shows a floating time tooltip while dragging.
+ */
+@Composable
+private fun AppleMusicScrubber(
+    progress: Float,
+    positionMs: Long,
+    durationMs: Long,
+    accentTint: Color,
+    onSeekTo: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val onBg = MaterialTheme.colorScheme.onBackground
+    val onMuted = MaterialTheme.colorScheme.onSurfaceVariant
+    val currentDuration by rememberUpdatedState(durationMs)
+    val currentOnSeek by rememberUpdatedState(onSeekTo)
+
+    var isDragging by remember { mutableStateOf(false) }
+    var dragFraction by remember { mutableFloatStateOf(progress.coerceIn(0f, 1f)) }
+
+    val displayFraction = if (isDragging) dragFraction else progress.coerceIn(0f, 1f)
+    val displayPositionMs =
+        if (isDragging && durationMs > 0L) {
+            (dragFraction * durationMs).toLong()
+        } else {
+            positionMs
+        }
+
+    val trackHeight by animateDpAsState(
+        targetValue = if (isDragging) 10.dp else 4.dp,
+        animationSpec = tween(durationMillis = 160),
+        label = "scrubber_height",
+    )
+    val fillColor =
+        if (isDragging) {
+            lerp(onBg, accentTint, 0.10f)
+        } else {
+            lerp(onBg, accentTint, 0.28f).copy(alpha = 0.88f)
+        }
+    val trackBgColor = onBg.copy(alpha = if (isDragging) 0.24f else 0.16f)
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        BoxWithConstraints(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(36.dp)
+                    .pointerInput(Unit) {
+                        detectTapGestures { offset ->
+                            if (currentDuration <= 0L || size.width <= 0) return@detectTapGestures
+                            val frac = (offset.x / size.width.toFloat()).coerceIn(0f, 1f)
+                            currentOnSeek((frac * currentDuration).toLong())
+                        }
+                    }
+                    .pointerInput(Unit) {
+                        detectHorizontalDragGestures(
+                            onDragStart = { offset ->
+                                if (currentDuration <= 0L || size.width <= 0) return@detectHorizontalDragGestures
+                                isDragging = true
+                                dragFraction = (offset.x / size.width.toFloat()).coerceIn(0f, 1f)
+                            },
+                            onDragEnd = {
+                                if (isDragging && currentDuration > 0L) {
+                                    currentOnSeek((dragFraction * currentDuration).toLong())
+                                }
+                                isDragging = false
+                            },
+                            onDragCancel = { isDragging = false },
+                            onHorizontalDrag = { change, _ ->
+                                if (currentDuration <= 0L || size.width <= 0) return@detectHorizontalDragGestures
+                                change.consume()
+                                dragFraction = (change.position.x / size.width.toFloat()).coerceIn(0f, 1f)
+                            },
+                        )
+                    },
+            contentAlignment = Alignment.Center,
+        ) {
+            val density = LocalDensity.current
+            val widthPx = with(density) { maxWidth.toPx() }
+
+            // Floating scrub time tooltip visible only while dragging
+            if (isDragging && durationMs > 0L) {
+                val pillWidthPx = with(density) { 48.dp.toPx() }
+                val rawX = (displayFraction * widthPx - pillWidthPx / 2f)
+                val clampedX = rawX.coerceIn(0f, (widthPx - pillWidthPx).coerceAtLeast(0f))
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopStart)
+                            .offset { IntOffset(clampedX.roundToInt(), -with(density) { 20.dp.roundToPx() }) },
+                ) {
+                    Text(
+                        text = formatTimestamp(displayPositionMs),
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                        color = onBg,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                    )
+                }
+            }
+
+            // Pill track (no resting knob)
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(trackHeight)
+                        .clip(RoundedCornerShape(50))
+                        .background(trackBgColor),
+            ) {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth(displayFraction.coerceIn(0f, 1f))
+                            .height(trackHeight)
+                            .clip(RoundedCornerShape(50))
+                            .background(fillColor),
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = formatTimestamp(displayPositionMs),
+                style = MaterialTheme.typography.labelSmall,
+                color = if (isDragging) onBg else onMuted,
+            )
+            Text(
+                text = formatTimestamp(durationMs),
+                style = MaterialTheme.typography.labelSmall,
+                color = onMuted,
+            )
         }
     }
 }
