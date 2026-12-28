@@ -10,4 +10,5 @@ captures
 .cxx
 *.keystore
 *.jks
+keystore.properties
 google-services.json
