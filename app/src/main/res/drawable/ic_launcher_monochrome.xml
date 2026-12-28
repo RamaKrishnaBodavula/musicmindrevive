@@ -1,0 +1,28 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer vinyl disc ring (hollow so Android monochrome tint preserves grooves & M) -->
+    <path
+        android:strokeColor="#000000"
+        android:strokeWidth="3.2"
+        android:pathData="M54,22a32,32 0 1,0 0,64a32,32 0 1,0 0,-64z" />
+    <!-- Groove ring -->
+    <path
+        android:strokeColor="#000000"
+        android:strokeWidth="1.8"
+        android:pathData="M54,29a25,25 0 1,0 0,50a25,25 0 1,0 0,-50z" />
+    <!-- Center record label ring -->
+    <path
+        android:strokeColor="#000000"
+        android:strokeWidth="2.4"
+        android:pathData="M54,39a15,15 0 1,0 0,30a15,15 0 1,0 0,-30z" />
+    <!-- Bold M glyph in center -->
+    <path
+        android:strokeColor="#000000"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M46.5,60.5 L46.5,47.5 L54,55.5 L61.5,47.5 L61.5,60.5" />
+</vector>
