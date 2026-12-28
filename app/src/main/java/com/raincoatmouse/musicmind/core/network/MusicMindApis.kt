@@ -14,6 +14,9 @@ interface SeedCatalogApi {
 interface MusicBrainzApi {
     @GET("release-group/{id}?fmt=json&inc=artist-credits+releases+tags")
     suspend fun getReleaseGroup(@Path("id") mbid: String): MusicBrainzReleaseGroupResponse
+
+    @GET("release/{id}?fmt=json&inc=recordings+artist-credits+artist-rels")
+    suspend fun getRelease(@Path("id") releaseId: String): MusicBrainzReleaseResponse
 }
 
 interface LrcLibApi {
@@ -22,5 +25,6 @@ interface LrcLibApi {
         @Query("track_name") trackName: String,
         @Query("artist_name") artistName: String,
         @Query("album_name") albumName: String? = null,
+        @Query("duration") durationSeconds: Int? = null,
     ): LrcLibResponse
 }

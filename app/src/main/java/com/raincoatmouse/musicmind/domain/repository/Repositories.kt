@@ -1,7 +1,9 @@
 package com.raincoatmouse.musicmind.domain.repository
 
 import com.raincoatmouse.musicmind.domain.model.Album
+import com.raincoatmouse.musicmind.domain.model.Lyrics
 import com.raincoatmouse.musicmind.domain.model.SeedAlbum
+import com.raincoatmouse.musicmind.domain.model.Track
 import com.raincoatmouse.musicmind.domain.model.UserList
 import kotlinx.coroutines.flow.Flow
 
@@ -14,6 +16,11 @@ interface SpotlightRepository {
     fun observeTodaySpotlight(dateKey: String): Flow<Album?>
     suspend fun ensureDailySpotlight(dateKey: String): Result<Album?>
     suspend fun skipCurrentSpotlight(dateKey: String, currentAlbumId: String): Result<Album?>
+}
+
+interface AlbumRepository {
+    suspend fun getAlbumDetail(albumId: String, forceRefresh: Boolean = false): Result<Album>
+    suspend fun getLyrics(track: Track, artistName: String, albumTitle: String): Result<Lyrics>
 }
 
 interface UserListRepository {

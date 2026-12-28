@@ -94,4 +94,12 @@ class AppContainer(context: Context) {
     val userListRepository: UserListRepository = UserListRepositoryImpl(
         userListDao = database.userListDao(),
     )
+
+    val albumRepository: com.raincoatmouse.musicmind.domain.repository.AlbumRepository =
+        com.raincoatmouse.musicmind.data.repository.AlbumRepositoryImpl(
+            seedAlbumDao = database.seedAlbumDao(),
+            albumCacheDao = database.albumCacheDao(),
+            musicBrainzApi = musicBrainzApi,
+            lrcLibApi = lrcLibApi,
+        )
 }

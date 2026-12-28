@@ -99,3 +99,36 @@ data class UserListWithCount(
     @androidx.room.ColumnInfo(name = "updated_at") val updatedAt: Long,
     @androidx.room.ColumnInfo(name = "item_count") val itemCount: Int,
 )
+
+@Dao
+interface AlbumCacheDao {
+    @Query("SELECT * FROM albums WHERE id = :albumId LIMIT 1")
+    suspend fun getAlbum(albumId: String): AlbumEntity?
+
+    @Query("SELECT * FROM tracks WHERE album_id = :albumId ORDER BY number ASC")
+    suspend fun getTracks(albumId: String): List<TrackEntity>
+
+    @Query("SELECT * FROM credits WHERE album_id = :albumId ORDER BY role ASC")
+    suspend fun getCredits(albumId: String): List<CreditEntity>
+
+    @Query("SELECT * FROM lyrics WHERE track_id = :trackId LIMIT 1")
+    suspend fun getLyrics(trackId: String): LyricsEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAlbum(album: AlbumEntity)
+
+    @Query("DELETE FROM tracks WHERE album_id = :albumId")
+    suspend fun deleteTracksForAlbum(albumId: String)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertTracks(tracks: List<TrackEntity>)
+
+    @Query("DELETE FROM credits WHERE album_id = :albumId")
+    suspend fun deleteCreditsForAlbum(albumId: String)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertCredits(credits: List<CreditEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertLyrics(lyrics: LyricsEntity)
+}

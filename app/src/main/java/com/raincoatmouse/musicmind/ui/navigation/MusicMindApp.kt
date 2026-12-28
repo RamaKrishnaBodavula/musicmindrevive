@@ -194,6 +194,16 @@ fun MusicMindApp(
                 val route = backStackEntry.toRoute<MusicMindRoute.AlbumDetail>()
                 AlbumDetailScreen(
                     albumId = route.albumId,
+                    albumRepository = appContainer.albumRepository,
+                    onSaveAlbum = { albumId ->
+                        scope.launch {
+                            val savedList = appContainer.userListRepository.ensureDefaultSavedList()
+                            appContainer.userListRepository.addAlbumToList(savedList.id, albumId)
+                        }
+                    },
+                    onOpenArtist = { artistName ->
+                        navController.navigate(MusicMindRoute.ArtistDetail(artistName))
+                    },
                     onBack = { navController.popBackStack() },
                 )
             }

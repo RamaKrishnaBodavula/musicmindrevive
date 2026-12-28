@@ -1,0 +1,234 @@
+package com.raincoatmouse.musicmind.data.repository
+
+import com.raincoatmouse.musicmind.core.database.AlbumCacheDao
+import com.raincoatmouse.musicmind.core.database.AlbumEntity
+import com.raincoatmouse.musicmind.core.database.CreditEntity
+import com.raincoatmouse.musicmind.core.database.LyricsEntity
+import com.raincoatmouse.musicmind.core.database.SeedAlbumDao
+import com.raincoatmouse.musicmind.core.database.TrackEntity
+import com.raincoatmouse.musicmind.core.network.CoverArtUrls
+import com.raincoatmouse.musicmind.core.network.LrcLibApi
+import com.raincoatmouse.musicmind.core.network.MusicBrainzApi
+import com.raincoatmouse.musicmind.domain.model.Album
+import com.raincoatmouse.musicmind.domain.model.Credit
+import com.raincoatmouse.musicmind.domain.model.Lyrics
+import com.raincoatmouse.musicmind.domain.model.Track
+import com.raincoatmouse.musicmind.domain.repository.AlbumRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/**
+ * Offline-first composite repository combining seed catalog metadata,
+ * MusicBrainz (release-group + release tracklist & credits),
+ * Cover Art Archive URLs, and LRCLIB lyrics with Room caching.
+ */
+class AlbumRepositoryImpl(
+    private val seedAlbumDao: SeedAlbumDao,
+    private val albumCacheDao: AlbumCacheDao,
+    private val musicBrainzApi: MusicBrainzApi,
+    private val lrcLibApi: LrcLibApi,
+) : AlbumRepository {
+
+    override suspend fun getAlbumDetail(
+        albumId: String,
+        forceRefresh: Boolean,
+    ): Result<Album> = withContext(Dispatchers.IO) {
+        val seed = seedAlbumDao.getById(albumId)
+        val cachedAlbum = albumCacheDao.getAlbum(albumId)
+        val cachedTracks = albumCacheDao.getTracks(albumId)
+        val cachedCredits = albumCacheDao.getCredits(albumId)
+
+        if (!forceRefresh && cachedAlbum != null && cachedTracks.isNotEmpty()) {
+            return@withContext Result.success(
+                cachedAlbum.toDomain(
+                    tracks = cachedTracks.map { it.toDomain() },
+                    credits = cachedCredits.map { it.toDomain() },
+                ),
+            )
+        }
+
+        // Attempt live MusicBrainz enrichment
+        val enriched = runCatching {
+            val rg = musicBrainzApi.getReleaseGroup(albumId)
+            val officialReleaseId = rg.releases
+                .firstOrNull { it.status.equals("Official", ignoreCase = true) }?.id
+                ?: rg.releases.firstOrNull()?.id
+
+            val release = officialReleaseId?.let { musicBrainzApi.getRelease(it) }
+            val primaryArtist = rg.artistCredit.firstOrNull()
+            val releaseYear = rg.firstReleaseDate
+                ?.take(4)
+                ?.toIntOrNull()
+                ?: seed?.year
+
+            val tags = rg.tags
+                .sortedByDescending { it.count }
+                .take(5)
+                .map { it.name }
+                .ifEmpty {
+                    seed?.tagsCsv?.split(",")?.map(String::trim)?.filter(String::isNotEmpty)
+                        ?: emptyList()
+                }
+
+            val coverUrl = CoverArtUrls.releaseGroupFront500(rg.id)
+            val now = System.currentTimeMillis()
+
+            val albumEntity = AlbumEntity(
+                id = rg.id,
+                title = rg.title,
+                artistId = primaryArtist?.artist?.id,
+                artistName = primaryArtist?.name ?: seed?.artist ?: "Unknown Artist",
+                releaseYear = releaseYear,
+                coverUrl = coverUrl,
+                about = seed?.curatorNote,
+                genresCsv = tags.joinToString(","),
+                curatorNote = seed?.curatorNote,
+                lastFetchedAt = now,
+            )
+
+            val trackEntities = release?.media
+                ?.sortedBy { it.position }
+                ?.flatMap { media ->
+                    media.tracks.mapIndexed { idx, t ->
+                        TrackEntity(
+                            id = t.id,
+                            albumId = rg.id,
+                            number = t.position.takeIf { it > 0 } ?: (idx + 1),
+                            title = t.title,
+                            durationMs = t.length,
+                            hasLyrics = false,
+                        )
+                    }
+                }
+                ?: emptyList()
+
+            val creditEntities = release?.relations
+                ?.mapNotNull { rel ->
+                    val artistName = rel.artist?.name ?: return@mapNotNull null
+                    CreditEntity(
+                        albumId = rg.id,
+                        role = rel.type.replaceFirstChar { it.uppercase() },
+                        personName = artistName,
+                        artistId = rel.artist.id,
+                    )
+                }
+                ?.distinctBy { "${it.role}:${it.personName}" }
+                ?: emptyList()
+
+            albumCacheDao.upsertAlbum(albumEntity)
+            if (trackEntities.isNotEmpty()) {
+                albumCacheDao.deleteTracksForAlbum(rg.id)
+                albumCacheDao.insertTracks(trackEntities)
+            }
+            if (creditEntities.isNotEmpty()) {
+                albumCacheDao.deleteCreditsForAlbum(rg.id)
+                albumCacheDao.insertCredits(creditEntities)
+            }
+
+            albumEntity.toDomain(
+                tracks = trackEntities.map { it.toDomain() },
+                credits = creditEntities.map { it.toDomain() },
+            )
+        }
+
+        if (enriched.isSuccess) return@withContext enriched
+
+        // Graceful offline fallback: cached album or seed metadata
+        if (cachedAlbum != null) {
+            return@withContext Result.success(
+                cachedAlbum.toDomain(
+                    tracks = cachedTracks.map { it.toDomain() },
+                    credits = cachedCredits.map { it.toDomain() },
+                ),
+            )
+        }
+
+        if (seed != null) {
+            return@withContext Result.success(
+                Album(
+                    id = seed.id,
+                    title = seed.title,
+                    artistName = seed.artist,
+                    releaseYear = seed.year,
+                    coverUrl = CoverArtUrls.releaseGroupFront500(seed.id),
+                    genres = seed.tagsCsv.split(",").map(String::trim).filter(String::isNotEmpty),
+                    curatorNote = seed.curatorNote,
+                ),
+            )
+        }
+
+        Result.failure(enriched.exceptionOrNull() ?: IllegalStateException("Album not found"))
+    }
+
+    override suspend fun getLyrics(
+        track: Track,
+        artistName: String,
+        albumTitle: String,
+    ): Result<Lyrics> = withContext(Dispatchers.IO) {
+        val cached = albumCacheDao.getLyrics(track.id)
+        if (cached != null && (!cached.plainLyrics.isNullOrBlank() || !cached.syncedLyrics.isNullOrBlank())) {
+            return@withContext Result.success(
+                Lyrics(
+                    trackId = cached.trackId,
+                    plainLyrics = cached.plainLyrics,
+                    syncedLyrics = cached.syncedLyrics,
+                    source = cached.source,
+                ),
+            )
+        }
+
+        runCatching {
+            val response = lrcLibApi.getLyrics(
+                trackName = track.title,
+                artistName = artistName,
+                albumName = albumTitle,
+                durationSeconds = track.durationMs?.div(1000L)?.toInt(),
+            )
+            val entity = LyricsEntity(
+                trackId = track.id,
+                plainLyrics = response.plainLyrics,
+                syncedLyrics = response.syncedLyrics,
+                source = "LRCLIB",
+            )
+            albumCacheDao.upsertLyrics(entity)
+            Lyrics(
+                trackId = entity.trackId,
+                plainLyrics = entity.plainLyrics,
+                syncedLyrics = entity.syncedLyrics,
+                source = entity.source,
+            )
+        }
+    }
+
+    private fun AlbumEntity.toDomain(
+        tracks: List<Track>,
+        credits: List<Credit>,
+    ): Album = Album(
+        id = id,
+        title = title,
+        artistId = artistId,
+        artistName = artistName,
+        releaseYear = releaseYear,
+        coverUrl = coverUrl,
+        about = about,
+        genres = genresCsv.split(",").map(String::trim).filter(String::isNotEmpty),
+        curatorNote = curatorNote,
+        tracks = tracks,
+        credits = credits,
+    )
+
+    private fun TrackEntity.toDomain(): Track = Track(
+        id = id,
+        albumId = albumId,
+        number = number,
+        title = title,
+        durationMs = durationMs,
+        hasLyrics = hasLyrics,
+    )
+
+    private fun CreditEntity.toDomain(): Credit = Credit(
+        role = role,
+        personName = personName,
+        artistId = artistId,
+    )
+}
