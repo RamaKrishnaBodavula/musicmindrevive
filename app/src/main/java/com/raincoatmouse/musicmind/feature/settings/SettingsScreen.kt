@@ -10,15 +10,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -57,6 +60,20 @@ fun SettingsScreen(
 ) {
     val spacing = MusicMindTheme.spacing
     val touch = MusicMindTheme.touch
+    val chipColors =
+        FilterChipDefaults.filterChipColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            selectedContainerColor = MaterialTheme.colorScheme.primary,
+            selectedLabelColor = MaterialTheme.colorScheme.onPrimary,
+        )
+    val chipBorder =
+        FilterChipDefaults.filterChipBorder(
+            enabled = true,
+            selected = false,
+            borderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f),
+            selectedBorderColor = MaterialTheme.colorScheme.primary,
+        )
 
     Column(
         modifier =
@@ -91,18 +108,24 @@ fun SettingsScreen(
                         selected = preferences.themeMode == ThemeMode.DARK_VINYL,
                         onClick = { onThemeModeChange(ThemeMode.DARK_VINYL) },
                         label = { Text("Obsidian") },
+                        colors = chipColors,
+                        border = chipBorder,
                         modifier = Modifier.heightIn(min = touch.min),
                     )
                     FilterChip(
                         selected = preferences.themeMode == ThemeMode.LIGHT_EDITORIAL,
                         onClick = { onThemeModeChange(ThemeMode.LIGHT_EDITORIAL) },
                         label = { Text("Gallery Light") },
+                        colors = chipColors,
+                        border = chipBorder,
                         modifier = Modifier.heightIn(min = touch.min),
                     )
                     FilterChip(
                         selected = preferences.themeMode == ThemeMode.SYSTEM,
                         onClick = { onThemeModeChange(ThemeMode.SYSTEM) },
                         label = { Text("System") },
+                        colors = chipColors,
+                        border = chipBorder,
                         modifier = Modifier.heightIn(min = touch.min),
                     )
                 }
@@ -155,6 +178,8 @@ fun SettingsScreen(
                             label = {
                                 Text(com.raincoatmouse.musicmind.core.network.StreamingLinkResolver.displayName(platform))
                             },
+                            colors = chipColors,
+                            border = chipBorder,
                             modifier = Modifier.heightIn(min = touch.min),
                         )
                     }
@@ -337,8 +362,9 @@ private fun AccountCard(
                             ) {
                                 if (authState.isBusy) {
                                     CircularProgressIndicator(
-                                        modifier = Modifier.height(18.dp),
+                                        modifier = Modifier.size(18.dp),
                                         strokeWidth = 2.dp,
+                                        color = MaterialTheme.colorScheme.onPrimary,
                                     )
                                 } else {
                                     Text("Continue as guest")
@@ -407,6 +433,14 @@ private fun SettingsToggleRow(
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
+            colors =
+                SwitchDefaults.colors(
+                    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                    checkedTrackColor = MaterialTheme.colorScheme.primary,
+                    uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    uncheckedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f),
+                ),
         )
     }
 }

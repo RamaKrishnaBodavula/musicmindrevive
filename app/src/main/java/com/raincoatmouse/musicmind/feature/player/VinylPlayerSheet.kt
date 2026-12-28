@@ -265,19 +265,26 @@ fun VinylPlayerOverlay(
     LaunchedEffect(showCafeSheet) {
         vinylCafeManager?.setChatOpen(showCafeSheet)
     }
+    androidx.activity.compose.BackHandler(enabled = showCafeSheet) {
+        showCafeSheet = false
+    }
     LaunchedEffect(track?.uriString, cafeRoomState.playback?.trackTitle) {
         if (cafeRoomState.isInRoom) {
             vinylCafeManager?.updateLocalTrack(track)
         }
     }
-    LaunchedEffect(vinylCafeManager, state.isPlaying, state.positionMs) {
+    val latestState = androidx.compose.runtime.rememberUpdatedState(state)
+    val latestTogglePlayPause = androidx.compose.runtime.rememberUpdatedState(onTogglePlayPause)
+    val latestSeekTo = androidx.compose.runtime.rememberUpdatedState(onSeekTo)
+    LaunchedEffect(vinylCafeManager) {
         if (vinylCafeManager == null) return@LaunchedEffect
         vinylCafeManager.remotePlaybackEvents.collect { remote ->
-            if (remote.isPlaying != state.isPlaying) {
-                onTogglePlayPause()
+            val current = latestState.value
+            if (remote.isPlaying != current.isPlaying) {
+                latestTogglePlayPause.value()
             }
-            if (kotlin.math.abs(remote.positionMs - state.positionMs) > 2_000L) {
-                onSeekTo(remote.positionMs)
+            if (kotlin.math.abs(remote.positionMs - current.positionMs) > 2_000L) {
+                latestSeekTo.value(remote.positionMs)
             }
         }
     }
@@ -461,13 +468,29 @@ fun VinylPlayerOverlay(
                     }
 
                     Surface(
+                        onClick = { showCafeSheet = true },
                         shape = RoundedCornerShape(radius.pill),
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.70f),
+                        color =
+                            if (cafeRoomState.isInRoom) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.surface.copy(alpha = 0.70f)
+                            },
                     ) {
                         Text(
-                            text = "Solo · Vinyl",
+                            text =
+                                if (cafeRoomState.isInRoom) {
+                                    "Cafe · ${cafeRoomState.roomCode.orEmpty()} · ${cafeRoomState.members.size}"
+                                } else {
+                                    "Solo · Vinyl"
+                                },
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurface,
+                            color =
+                                if (cafeRoomState.isInRoom) {
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
                             modifier = Modifier.padding(horizontal = spacing.sm, vertical = spacing.xs),
                         )
                     }
@@ -814,7 +837,16 @@ fun VinylPlayerOverlay(
                     positionMs = state.positionMs,
                     durationMs = state.durationMs,
                     accentTint = activePalette.accent,
-                    onSeekTo = onSeekTo,
+                    onSeekTo = { posMs ->
+                        onSeekTo(posMs)
+                        if (cafeRoomState.isInRoom) {
+                            vinylCafeManager?.publishPlayback(
+                                isPlaying = state.isPlaying,
+                                positionMs = posMs,
+                                track = track,
+                            )
+                        }
+                    },
                     onTextPrimary = activePalette.onSurface,
                     onTextMuted = activePalette.onSurfaceMuted,
                 )
@@ -839,6 +871,14 @@ fun VinylPlayerOverlay(
                         onClick = {
                             onSkipRelative(-10_000L)
                             nudgeVinyl(forward = false)
+                            if (cafeRoomState.isInRoom) {
+                                val target = (state.positionMs - 10_000L).coerceAtLeast(0L)
+                                vinylCafeManager?.publishPlayback(
+                                    isPlaying = state.isPlaying,
+                                    positionMs = target,
+                                    track = track,
+                                )
+                            }
                         },
                         modifier = Modifier.size(touch.min),
                     ) {
@@ -887,6 +927,19 @@ fun VinylPlayerOverlay(
                         onClick = {
                             onSkipRelative(10_000L)
                             nudgeVinyl(forward = true)
+                            if (cafeRoomState.isInRoom) {
+                                val target =
+                                    if (state.durationMs > 0L) {
+                                        (state.positionMs + 10_000L).coerceAtMost(state.durationMs)
+                                    } else {
+                                        state.positionMs + 10_000L
+                                    }
+                                vinylCafeManager?.publishPlayback(
+                                    isPlaying = state.isPlaying,
+                                    positionMs = target,
+                                    track = track,
+                                )
+                            }
                         },
                         modifier = Modifier.size(touch.min),
                     ) {
@@ -911,7 +964,7 @@ fun VinylPlayerOverlay(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(spacing.sm, Alignment.CenterHorizontally),
+                    horizontalArrangement = Arrangement.spacedBy(spacing.xs, Alignment.CenterHorizontally),
                 ) {
                     Surface(
                         onClick = { onToggleCrackle(!crackleEnabled) },
@@ -922,15 +975,16 @@ fun VinylPlayerOverlay(
                             } else {
                                 MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)
                             },
-                        modifier = Modifier.heightIn(min = touch.min),
+                        modifier = Modifier.heightIn(min = 42.dp),
                     ) {
                         Box(
-                            modifier = Modifier.padding(horizontal = spacing.md),
+                            modifier = Modifier.padding(horizontal = 12.dp),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                text = if (crackleEnabled) "Crackle On" else "Crackle Off",
-                                style = MaterialTheme.typography.labelLarge,
+                                text = "Crackle",
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
                                 color =
                                     if (crackleEnabled) {
                                         MaterialTheme.colorScheme.onPrimaryContainer
@@ -952,12 +1006,12 @@ fun VinylPlayerOverlay(
                             } else {
                                 MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)
                             },
-                        modifier = Modifier.heightIn(min = touch.min),
+                        modifier = Modifier.heightIn(min = 42.dp),
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = spacing.md),
+                            modifier = Modifier.padding(horizontal = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(spacing.xxs),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Lyrics,
@@ -968,11 +1022,12 @@ fun VinylPlayerOverlay(
                                     } else {
                                         MaterialTheme.colorScheme.onSurfaceVariant
                                     },
-                                modifier = Modifier.size(18.dp),
+                                modifier = Modifier.size(16.dp),
                             )
                             Text(
                                 text = "Lyrics",
-                                style = MaterialTheme.typography.labelLarge,
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
                                 color =
                                     if (showLyrics) {
                                         MaterialTheme.colorScheme.onPrimaryContainer
@@ -994,12 +1049,12 @@ fun VinylPlayerOverlay(
                             } else {
                                 MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)
                             },
-                        modifier = Modifier.heightIn(min = touch.min),
+                        modifier = Modifier.heightIn(min = 42.dp),
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = spacing.md),
+                            modifier = Modifier.padding(horizontal = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(spacing.xxs),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.QueueMusic,
@@ -1010,11 +1065,12 @@ fun VinylPlayerOverlay(
                                     } else {
                                         MaterialTheme.colorScheme.onSurfaceVariant
                                     },
-                                modifier = Modifier.size(18.dp),
+                                modifier = Modifier.size(16.dp),
                             )
                             Text(
                                 text = if (state.queue.size > 1) "Queue (${state.queue.size})" else "Queue",
-                                style = MaterialTheme.typography.labelLarge,
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
                                 color =
                                     if (showQueue) {
                                         MaterialTheme.colorScheme.onPrimaryContainer
@@ -1033,10 +1089,10 @@ fun VinylPlayerOverlay(
                             } else {
                                 MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)
                             },
-                        modifier = Modifier.heightIn(min = touch.min),
+                        modifier = Modifier.heightIn(min = 42.dp),
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = spacing.sm),
+                            modifier = Modifier.padding(horizontal = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
@@ -1049,16 +1105,17 @@ fun VinylPlayerOverlay(
                                     } else {
                                         MaterialTheme.colorScheme.onSurfaceVariant
                                     },
-                                modifier = Modifier.size(18.dp),
+                                modifier = Modifier.size(16.dp),
                             )
                             Text(
                                 text =
                                     if (cafeRoomState.isInRoom) {
-                                        "${cafeRoomState.members.size}"
+                                        "Cafe · ${cafeRoomState.members.size}"
                                     } else {
                                         "Cafe"
                                     },
-                                style = MaterialTheme.typography.labelLarge,
+                                style = MaterialTheme.typography.labelMedium,
+                                maxLines = 1,
                                 color =
                                     if (cafeRoomState.isInRoom) {
                                         MaterialTheme.colorScheme.onPrimaryContainer

@@ -1,6 +1,5 @@
 package com.raincoatmouse.musicmind.feature.player
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -9,11 +8,13 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,16 +27,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -64,13 +69,12 @@ import com.raincoatmouse.musicmind.core.firebase.CafeMessage
 import com.raincoatmouse.musicmind.core.firebase.CafeReaction
 import com.raincoatmouse.musicmind.core.firebase.CafeRoomState
 import com.raincoatmouse.musicmind.core.firebase.VinylCafeHelpers
-import com.raincoatmouse.musicmind.ui.components.GlassPanel
 import com.raincoatmouse.musicmind.ui.theme.MusicMindTheme
 import kotlinx.coroutines.delay
 
 /**
  * Quiet single-line live ticker displaying the latest Vinyl Cafe chat message.
- * Tapping opens the full Cafe chat drawer without taking over the spinning vinyl.
+ * Tapping opens the full Cafe sheet without covering the spinning vinyl.
  */
 @Composable
 fun CafeMessageTicker(
@@ -86,11 +90,12 @@ fun CafeMessageTicker(
     Surface(
         onClick = onOpenChat,
         shape = RoundedCornerShape(radius.pill),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
         modifier = modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = spacing.md, vertical = 7.dp),
+            modifier = Modifier.padding(horizontal = spacing.md, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(spacing.xs),
         ) {
@@ -122,8 +127,8 @@ fun CafeMessageTicker(
 }
 
 /**
- * Subtle floating glyph that drifts softly upward and fades out whenever anyone
- * in the Vinyl Cafe taps a silent reaction (♥ · ♪ · ✨ · ☕).
+ * Subtle floating emoji that drifts softly upward and fades out whenever anyone
+ * in the Vinyl Cafe taps a silent reaction (❤️ · 🎵 · ✨ · ☕).
  */
 @Composable
 fun FloatingCafeReactionOverlay(
@@ -135,7 +140,6 @@ fun FloatingCafeReactionOverlay(
 
     LaunchedEffect(reaction?.id) {
         if (reaction == null) return@LaunchedEffect
-        // Ignore stale historical reactions older than 8s on initial join
         if (System.currentTimeMillis() - reaction.ts > 8_000L) return@LaunchedEffect
         visibleReaction = reaction
         progress.snapTo(0f)
@@ -154,7 +158,7 @@ fun FloatingCafeReactionOverlay(
     ) {
         Text(
             text = current.type,
-            fontSize = 30.sp,
+            fontSize = 32.sp,
             modifier =
                 Modifier.graphicsLayer {
                     translationY = -progress.value * 140.dp.toPx()
@@ -173,7 +177,9 @@ fun FloatingCafeReactionOverlay(
 }
 
 /**
- * In-window Vinyl Cafe overlay sheet (never uses Android Dialog, preserving edge-to-edge insets).
+ * Solid, high-contrast in-window Vinyl Cafe bottom sheet.
+ * Back navigation is handled by the single parent BackHandler in VinylPlayerOverlay so
+ * one back press closes this sheet and the next closes the player cleanly.
  */
 @Composable
 fun VinylCafeSheet(
@@ -195,7 +201,6 @@ fun VinylCafeSheet(
         enter = slideInVertically(initialOffsetY = { it / 2 }) + fadeIn(),
         exit = slideOutVertically(targetOffsetY = { it / 2 }) + fadeOut(),
     ) {
-        BackHandler(onBack = onDismiss)
         val spacing = MusicMindTheme.spacing
         val radius = MusicMindTheme.radius
         val touch = MusicMindTheme.touch
@@ -217,26 +222,31 @@ fun VinylCafeSheet(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.52f))
+                    .background(Color.Black.copy(alpha = 0.72f))
                     .clickable(onClick = onDismiss)
                     .statusBarsPadding()
                     .navigationBarsPadding()
                     .imePadding(),
             contentAlignment = Alignment.BottomCenter,
         ) {
-            GlassPanel(
-                cornerRadius = radius.card,
+            Surface(
+                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 20.dp, bottomEnd = 20.dp),
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = 0.dp,
+                shadowElevation = 16.dp,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.18f)),
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = spacing.sm, vertical = spacing.sm)
+                        .padding(horizontal = spacing.xs, vertical = spacing.xs)
                         .clickable(enabled = false) {},
             ) {
                 Column(
                     modifier =
                         Modifier
                             .fillMaxWidth()
-                            .padding(spacing.md),
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = spacing.lg, vertical = spacing.md),
                     verticalArrangement = Arrangement.spacedBy(spacing.sm),
                 ) {
                     // Header
@@ -248,7 +258,7 @@ fun VinylCafeSheet(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = if (roomState.isInRoom) roomState.roomName else "Vinyl Cafe",
-                                style = MaterialTheme.typography.titleLarge,
+                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -273,12 +283,15 @@ fun VinylCafeSheet(
                         }
                     }
 
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.14f))
+
                     when {
                         !roomState.isConfigured -> {
                             Text(
                                 text = "Realtime Database is not configured in this build.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(vertical = spacing.sm),
                             )
                         }
 
@@ -287,6 +300,7 @@ fun VinylCafeSheet(
                                 text = "Sign in (or tap Continue as guest) in Settings to open or join a Vinyl Cafe.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(vertical = spacing.sm),
                             )
                         }
 
@@ -301,7 +315,8 @@ fun VinylCafeSheet(
                             OutlinedTextField(
                                 value = roomLabel,
                                 onValueChange = { roomLabel = it.take(32) },
-                                label = { Text("Room label (optional, e.g. Late Night Jazz)") },
+                                label = { Text("Room label (optional)") },
+                                placeholder = { Text("e.g. Late Night Jazz") },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
                             )
@@ -311,11 +326,19 @@ fun VinylCafeSheet(
                                 modifier = Modifier.fillMaxWidth().heightIn(min = touch.min),
                             ) {
                                 if (roomState.isBusy) {
-                                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(18.dp),
+                                        strokeWidth = 2.dp,
+                                        color = MaterialTheme.colorScheme.onPrimary,
+                                    )
                                 } else {
                                     Text("Open a new table")
                                 }
                             }
+
+                            Spacer(modifier = Modifier.height(2.dp))
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.14f))
+                            Spacer(modifier = Modifier.height(2.dp))
 
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -335,7 +358,7 @@ fun VinylCafeSheet(
                                 OutlinedButton(
                                     onClick = { onJoinRoom(joinCode, displayName) },
                                     enabled = !roomState.isBusy && joinCode.length >= 4,
-                                    modifier = Modifier.heightIn(min = touch.min),
+                                    modifier = Modifier.heightIn(min = 52.dp),
                                 ) {
                                     Text("Join")
                                 }
@@ -343,10 +366,11 @@ fun VinylCafeSheet(
                         }
 
                         else -> {
-                            // Table code pass + copy
+                            // Table code pass card
                             Surface(
                                 shape = RoundedCornerShape(radius.card),
-                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Row(
@@ -367,25 +391,27 @@ fun VinylCafeSheet(
                                             letterSpacing = 2.sp,
                                         )
                                     }
-                                    Row(horizontalArrangement = Arrangement.spacedBy(spacing.xxs)) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
                                         OutlinedButton(
                                             onClick = {
                                                 clipboard.setText(AnnotatedString(roomState.roomCode.orEmpty()))
                                                 copiedBanner = true
                                             },
-                                            modifier = Modifier.heightIn(min = 40.dp),
+                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                            modifier = Modifier.heightIn(min = 38.dp),
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Rounded.ContentCopy,
                                                 contentDescription = null,
-                                                modifier = Modifier.size(16.dp),
+                                                modifier = Modifier.size(15.dp),
                                             )
                                             Spacer(modifier = Modifier.size(4.dp))
                                             Text(if (copiedBanner) "Copied" else "Copy")
                                         }
                                         OutlinedButton(
                                             onClick = onLeaveRoom,
-                                            modifier = Modifier.heightIn(min = 40.dp),
+                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                            modifier = Modifier.heightIn(min = 38.dp),
                                         ) {
                                             Text("Leave")
                                         }
@@ -397,32 +423,42 @@ fun VinylCafeSheet(
                             val trackTitle = roomState.playback?.trackTitle.orEmpty()
                             val me = roomState.members.firstOrNull { it.uid == currentUserId }
                             if (trackTitle.isNotBlank() && me != null && !me.matched) {
-                                Text(
-                                    text = "Load \"$trackTitle\" to spin in sync.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Text(
+                                        text = "Load \"$trackTitle\" to spin in sync.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.padding(horizontal = spacing.sm, vertical = 6.dp),
+                                    )
+                                }
                             }
 
-                            // Listener pills
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
+                            // Listener pills (deduplicated by uid, clear (You) label)
+                            LazyRow(
                                 horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                                modifier = Modifier.fillMaxWidth(),
                             ) {
-                                roomState.members.take(5).forEach { member ->
+                                items(roomState.members.distinctBy { it.uid }, key = { it.uid }) { member ->
+                                    val isMe = member.uid == currentUserId
+                                    val label = if (isMe) "${member.displayName} (You)" else member.displayName
                                     Surface(
                                         shape = RoundedCornerShape(radius.pill),
-                                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f),
+                                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                                        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)),
                                     ) {
                                         Row(
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                                             verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
                                         ) {
                                             Box(
                                                 modifier =
                                                     Modifier
-                                                        .size(6.dp)
+                                                        .size(7.dp)
                                                         .clip(CircleShape)
                                                         .background(
                                                             if (member.matched) {
@@ -433,8 +469,8 @@ fun VinylCafeSheet(
                                                         ),
                                             )
                                             Text(
-                                                text = member.displayName,
-                                                style = MaterialTheme.typography.labelSmall,
+                                                text = label,
+                                                style = MaterialTheme.typography.labelMedium,
                                                 color = MaterialTheme.colorScheme.onSurface,
                                                 maxLines = 1,
                                             )
@@ -443,77 +479,92 @@ fun VinylCafeSheet(
                                 }
                             }
 
-                            // Silent reactions row
+                            // Silent reaction buttons with visible color emojis
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(spacing.xs, Alignment.CenterHorizontally),
+                                horizontalArrangement = Arrangement.spacedBy(spacing.sm, Alignment.CenterHorizontally),
                             ) {
                                 VinylCafeHelpers.REACTIONS.forEach { glyph ->
                                     Surface(
                                         onClick = { onSendReaction(glyph) },
                                         shape = CircleShape,
-                                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
-                                        modifier = Modifier.size(44.dp),
+                                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
+                                        border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.28f)),
+                                        modifier = Modifier.size(46.dp),
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
-                                            Text(text = glyph, fontSize = 18.sp)
+                                            Text(text = glyph, fontSize = 20.sp)
                                         }
                                     }
                                 }
                             }
 
-                            // Compact chat list
+                            // Dedicated opaque chat box container
                             val listState = rememberLazyListState()
                             LaunchedEffect(roomState.messages.size) {
                                 if (roomState.messages.isNotEmpty()) {
                                     listState.animateScrollToItem(roomState.messages.lastIndex)
                                 }
                             }
-                            LazyColumn(
-                                state = listState,
-                                modifier = Modifier.fillMaxWidth().height(168.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.38f),
+                                border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.18f)),
+                                modifier = Modifier.fillMaxWidth().height(172.dp),
                             ) {
-                                if (roomState.messages.isEmpty()) {
-                                    item {
-                                        Text(
-                                            text = "No notes yet — drop a thought about this record.",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.padding(vertical = spacing.md),
-                                        )
-                                    }
-                                } else {
-                                    items(roomState.messages, key = { it.id }) { msg ->
-                                        val isMine = msg.senderUid == currentUserId
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = if (isMine) Arrangement.End else Arrangement.Start,
-                                        ) {
-                                            Surface(
-                                                shape = RoundedCornerShape(14.dp),
-                                                color =
-                                                    if (isMine) {
-                                                        MaterialTheme.colorScheme.primaryContainer
-                                                    } else {
-                                                        MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
-                                                    },
+                                LazyColumn(
+                                    state = listState,
+                                    contentPadding = PaddingValues(spacing.sm),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    if (roomState.messages.isEmpty()) {
+                                        item {
+                                            Text(
+                                                text = "No notes yet — drop a thought about this record.",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                    } else {
+                                        items(roomState.messages, key = { it.id }) { msg ->
+                                            val isMine = msg.senderUid == currentUserId
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = if (isMine) Arrangement.End else Arrangement.Start,
                                             ) {
-                                                Column(
-                                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                                Surface(
+                                                    shape = RoundedCornerShape(14.dp),
+                                                    color =
+                                                        if (isMine) {
+                                                            MaterialTheme.colorScheme.primary
+                                                        } else {
+                                                            MaterialTheme.colorScheme.surfaceVariant
+                                                        },
                                                 ) {
-                                                    if (!isMine) {
+                                                    Column(
+                                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                                    ) {
+                                                        if (!isMine) {
+                                                            Text(
+                                                                text = msg.from,
+                                                                style =
+                                                                    MaterialTheme.typography.labelSmall.copy(
+                                                                        fontWeight = FontWeight.SemiBold,
+                                                                    ),
+                                                                color = MaterialTheme.colorScheme.primary,
+                                                            )
+                                                        }
                                                         Text(
-                                                            text = msg.from,
-                                                            style = MaterialTheme.typography.labelSmall,
-                                                            color = MaterialTheme.colorScheme.primary,
+                                                            text = msg.text,
+                                                            style = MaterialTheme.typography.bodySmall,
+                                                            color =
+                                                                if (isMine) {
+                                                                    MaterialTheme.colorScheme.onPrimary
+                                                                } else {
+                                                                    MaterialTheme.colorScheme.onSurface
+                                                                },
                                                         )
                                                     }
-                                                    Text(
-                                                        text = msg.text,
-                                                        style = MaterialTheme.typography.bodySmall,
-                                                        color = MaterialTheme.colorScheme.onSurface,
-                                                    )
                                                 }
                                             }
                                         }
@@ -534,19 +585,35 @@ fun VinylCafeSheet(
                                     singleLine = true,
                                     modifier = Modifier.weight(1f),
                                 )
-                                IconButton(
+                                Surface(
                                     onClick = {
-                                        onSendMessage(messageInput)
-                                        messageInput = ""
+                                        if (messageInput.isNotBlank()) {
+                                            onSendMessage(messageInput)
+                                            messageInput = ""
+                                        }
                                     },
-                                    enabled = messageInput.isNotBlank(),
+                                    shape = CircleShape,
+                                    color =
+                                        if (messageInput.isNotBlank()) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            MaterialTheme.colorScheme.surfaceVariant
+                                        },
                                     modifier = Modifier.size(touch.min),
                                 ) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Rounded.Send,
-                                        contentDescription = "Send message",
-                                        tint = MaterialTheme.colorScheme.primary,
-                                    )
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Rounded.Send,
+                                            contentDescription = "Send message",
+                                            tint =
+                                                if (messageInput.isNotBlank()) {
+                                                    MaterialTheme.colorScheme.onPrimary
+                                                } else {
+                                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                                },
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                    }
                                 }
                             }
                         }

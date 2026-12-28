@@ -476,7 +476,11 @@ fun MusicMindApp(
             val authState by appContainer.firebaseManager.authState.collectAsStateWithLifecycle()
             val displayName =
                 authState.email?.substringBefore("@")?.takeIf { it.isNotBlank() }
-                    ?: if (authState.isAnonymous) "Guest" else "Listener"
+                    ?: if (authState.isAnonymous) {
+                        "Guest · ${authState.userId?.take(4)?.uppercase().orEmpty()}"
+                    } else {
+                        "Listener"
+                    }
             VinylPlayerOverlay(
                 state = playerState,
                 crackleEnabled = preferences.vinylCrackleEnabled,

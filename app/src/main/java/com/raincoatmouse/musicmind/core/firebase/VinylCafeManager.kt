@@ -73,7 +73,7 @@ object VinylCafeHelpers {
     private const val CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
     const val ROOM_CODE_LENGTH = 6
     const val DURATION_MATCH_TOLERANCE_MS = 2_000L
-    val REACTIONS = listOf("♥", "♪", "✨", "☕")
+    val REACTIONS = listOf("❤️", "🎵", "✨", "☕")
 
     fun generateRoomCode(rng: Random = Random.Default): String =
         buildString(ROOM_CODE_LENGTH) {
