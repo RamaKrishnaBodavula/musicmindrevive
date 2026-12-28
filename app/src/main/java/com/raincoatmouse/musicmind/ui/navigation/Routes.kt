@@ -20,4 +20,7 @@ sealed interface MusicMindRoute {
 
     @Serializable
     data class ArtistDetail(val artistName: String, val artistId: String? = null) : MusicMindRoute
+
+    @Serializable
+    data class ListDetail(val listId: Long) : MusicMindRoute
 }

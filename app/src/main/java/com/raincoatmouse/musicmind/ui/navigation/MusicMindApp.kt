@@ -91,6 +91,7 @@ fun MusicMindApp(
     var streamingDialogAlbum by remember { mutableStateOf<com.raincoatmouse.musicmind.domain.model.Album?>(null) }
     var streamingLinks by remember { mutableStateOf<List<com.raincoatmouse.musicmind.domain.model.StreamingLink>>(emptyList()) }
     var streamingLoading by remember { mutableStateOf(false) }
+    var saveToListAlbumId by remember { mutableStateOf<String?>(null) }
     val context = androidx.compose.ui.platform.LocalContext.current
 
     val audioFilePicker = rememberLauncherForActivityResult(
@@ -200,10 +201,7 @@ fun MusicMindApp(
                         },
                         onSaveClick = {
                             val current = todaySpotlight ?: return@SpotlightScreen
-                            scope.launch {
-                                val savedList = appContainer.userListRepository.ensureDefaultSavedList()
-                                appContainer.userListRepository.addAlbumToList(savedList.id, current.id)
-                            }
+                            saveToListAlbumId = current.id
                         },
                         onOpenAlbum = { albumId ->
                             navController.navigate(MusicMindRoute.AlbumDetail(albumId))
@@ -226,6 +224,9 @@ fun MusicMindApp(
                 composable<MusicMindRoute.Lists> {
                     ListsScreen(
                         lists = userLists,
+                        onListClick = { listId ->
+                            navController.navigate(MusicMindRoute.ListDetail(listId))
+                        },
                         onCreateList = { name ->
                             scope.launch {
                                 appContainer.userListRepository.createList(name)
@@ -258,10 +259,7 @@ fun MusicMindApp(
                         albumId = route.albumId,
                         albumRepository = appContainer.albumRepository,
                         onSaveAlbum = { albumId ->
-                            scope.launch {
-                                val savedList = appContainer.userListRepository.ensureDefaultSavedList()
-                                appContainer.userListRepository.addAlbumToList(savedList.id, albumId)
-                            }
+                            saveToListAlbumId = albumId
                         },
                         onOpenArtist = { artistName ->
                             navController.navigate(MusicMindRoute.ArtistDetail(artistName))
@@ -277,6 +275,40 @@ fun MusicMindApp(
                         catalogAlbums = seedAlbums,
                         onAlbumClick = { albumId ->
                             navController.navigate(MusicMindRoute.AlbumDetail(albumId))
+                        },
+                        onBack = { navController.popBackStack() },
+                    )
+                }
+
+                composable<MusicMindRoute.ListDetail> { backStackEntry ->
+                    val route = backStackEntry.toRoute<MusicMindRoute.ListDetail>()
+                    val list = userLists.firstOrNull { it.id == route.listId }
+                    val albumIds by appContainer.userListRepository
+                        .observeAlbumIdsInList(route.listId)
+                        .collectAsStateWithLifecycle(initialValue = emptyList())
+
+                    com.raincoatmouse.musicmind.feature.lists.ListDetailScreen(
+                        userList = list,
+                        albumIds = albumIds,
+                        catalogAlbums = seedAlbums,
+                        onAlbumClick = { albumId ->
+                            navController.navigate(MusicMindRoute.AlbumDetail(albumId))
+                        },
+                        onRemoveAlbum = { albumId ->
+                            scope.launch {
+                                appContainer.userListRepository.removeAlbumFromList(route.listId, albumId)
+                            }
+                        },
+                        onRenameList = { newName ->
+                            scope.launch {
+                                appContainer.userListRepository.renameList(route.listId, newName)
+                            }
+                        },
+                        onDeleteList = {
+                            scope.launch {
+                                appContainer.userListRepository.deleteList(route.listId)
+                                navController.popBackStack()
+                            }
                         },
                         onBack = { navController.popBackStack() },
                     )
@@ -311,6 +343,24 @@ fun MusicMindApp(
                 links = streamingLinks,
                 isLoading = streamingLoading,
                 onDismiss = { streamingDialogAlbum = null },
+            )
+        }
+
+        saveToListAlbumId?.let { targetAlbumId ->
+            com.raincoatmouse.musicmind.ui.components.SaveToListDialog(
+                lists = userLists,
+                onSelectList = { listId ->
+                    scope.launch {
+                        appContainer.userListRepository.addAlbumToList(listId, targetAlbumId)
+                    }
+                },
+                onCreateListAndSave = { newName ->
+                    scope.launch {
+                        val listId = appContainer.userListRepository.createList(newName)
+                        appContainer.userListRepository.addAlbumToList(listId, targetAlbumId)
+                    }
+                },
+                onDismiss = { saveToListAlbumId = null },
             )
         }
     }

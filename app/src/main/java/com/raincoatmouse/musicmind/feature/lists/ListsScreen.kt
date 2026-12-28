@@ -2,6 +2,7 @@ package com.raincoatmouse.musicmind.feature.lists
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -49,6 +50,7 @@ import com.raincoatmouse.musicmind.ui.theme.MusicMindTheme
 @Composable
 fun ListsScreen(
     lists: List<UserList>,
+    onListClick: (Long) -> Unit,
     onCreateList: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -119,6 +121,7 @@ fun ListsScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .clickable { onListClick(list.id) }
                                     .padding(spacing.sm),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
