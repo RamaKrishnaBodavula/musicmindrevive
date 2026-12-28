@@ -77,4 +77,18 @@ The app works cleanly with zero API keys. To unlock richer artist bios, tags, si
 
 When `app/google-services.json` is present, Gradle automatically activates the Google Services and Firebase Crashlytics plugins; when absent, builds still succeed without Firebase.
 
+### Firestore Security Rules (paste in Firebase Console → Firestore → Rules)
+
+```javascript
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/lists/{listId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
+```
+
+
 

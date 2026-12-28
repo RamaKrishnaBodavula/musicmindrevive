@@ -146,4 +146,10 @@ class AppContainer(context: Context) {
 
     val firebaseManager: com.raincoatmouse.musicmind.core.firebase.FirebaseManager =
         com.raincoatmouse.musicmind.core.firebase.FirebaseManager(context)
+
+    val firestoreSyncManager: com.raincoatmouse.musicmind.core.firebase.FirestoreSyncManager =
+        com.raincoatmouse.musicmind.core.firebase.FirestoreSyncManager(
+            context = context,
+            userListDao = database.userListDao(),
+        )
 }

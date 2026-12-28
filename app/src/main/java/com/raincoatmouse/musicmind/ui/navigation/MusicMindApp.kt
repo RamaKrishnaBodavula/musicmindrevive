@@ -357,6 +357,7 @@ fun MusicMindApp(
 
                 composable<MusicMindRoute.Settings> {
                     val authState by appContainer.firebaseManager.authState.collectAsStateWithLifecycle()
+                    val syncState by appContainer.firestoreSyncManager.syncState.collectAsStateWithLifecycle()
                     SettingsScreen(
                         preferences = preferences,
                         onThemeModeChange = { mode ->
@@ -372,11 +373,16 @@ fun MusicMindApp(
                             scope.launch { appContainer.preferencesDataStore.setVinylCrackle(enabled) }
                         },
                         authState = authState,
+                        syncState = syncState,
                         onSignInAnonymously = appContainer.firebaseManager::signInAnonymously,
                         onSignInWithEmail = appContainer.firebaseManager::signInWithEmail,
                         onCreateAccountWithEmail = appContainer.firebaseManager::createAccountWithEmail,
                         onSignOut = appContainer.firebaseManager::signOut,
                         onClearAuthError = appContainer.firebaseManager::clearError,
+                        onSyncLists = {
+                            val uid = authState.userId ?: return@SettingsScreen
+                            scope.launch { appContainer.firestoreSyncManager.syncLists(uid) }
+                        },
                     )
                 }
 

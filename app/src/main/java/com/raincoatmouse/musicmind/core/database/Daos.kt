@@ -104,6 +104,12 @@ interface UserListDao {
     @Query("SELECT * FROM user_list_items ORDER BY position ASC, added_at DESC")
     fun observeAllItems(): Flow<List<UserListItemEntity>>
 
+    @Query("SELECT * FROM user_lists ORDER BY is_default DESC, updated_at DESC")
+    suspend fun getAllLists(): List<UserListEntity>
+
+    @Query("SELECT * FROM user_list_items ORDER BY position ASC, added_at DESC")
+    suspend fun getAllItems(): List<UserListItemEntity>
+
     @Query("SELECT list_id FROM user_list_items WHERE album_id = :albumId")
     fun observeListIdsForAlbum(albumId: String): Flow<List<Long>>
 }

@@ -33,8 +33,8 @@ android {
         applicationId = "com.raincoatmouse.musicmind"
         minSdk = 33
         targetSdk = 35
-        versionCode = 16
-        versionName = "0.15.0"
+        versionCode = 17
+        versionName = "0.16.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -47,7 +47,7 @@ android {
         buildConfigField(
             "String",
             "MUSICBRAINZ_USER_AGENT",
-            "\"MusicMind/0.15.0 (https://github.com/RamaKrishnaBodavula/musicmindrevive)\"",
+            "\"MusicMind/0.16.0 (https://github.com/RamaKrishnaBodavula/musicmindrevive)\"",
         )
         buildConfigField(
             "String",
@@ -157,6 +157,7 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.crashlytics.ktx)
     implementation(libs.firebase.auth.ktx)
+    implementation(libs.firebase.firestore.ktx)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

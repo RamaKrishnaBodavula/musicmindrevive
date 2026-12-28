@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.raincoatmouse.musicmind.core.firebase.AuthState
+import com.raincoatmouse.musicmind.core.firebase.SyncState
 import com.raincoatmouse.musicmind.domain.model.ThemeMode
 import com.raincoatmouse.musicmind.domain.model.UserPreferences
 import com.raincoatmouse.musicmind.ui.components.EditorialDivider
@@ -45,11 +46,13 @@ fun SettingsScreen(
     onDynamicTintChange: (Boolean) -> Unit,
     onVinylCrackleChange: (Boolean) -> Unit,
     authState: AuthState = AuthState(),
+    syncState: SyncState = SyncState(),
     onSignInAnonymously: () -> Unit = {},
     onSignInWithEmail: (String, String) -> Unit = { _, _ -> },
     onCreateAccountWithEmail: (String, String) -> Unit = { _, _ -> },
     onSignOut: () -> Unit = {},
     onClearAuthError: () -> Unit = {},
+    onSyncLists: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val spacing = MusicMindTheme.spacing
@@ -161,11 +164,13 @@ fun SettingsScreen(
 
         AccountCard(
             authState = authState,
+            syncState = syncState,
             onSignInAnonymously = onSignInAnonymously,
             onSignInWithEmail = onSignInWithEmail,
             onCreateAccountWithEmail = onCreateAccountWithEmail,
             onSignOut = onSignOut,
             onClearError = onClearAuthError,
+            onSyncLists = onSyncLists,
         )
 
         Spacer(modifier = Modifier.height(spacing.xs))
@@ -181,11 +186,13 @@ fun SettingsScreen(
 @Composable
 private fun AccountCard(
     authState: AuthState,
+    syncState: SyncState,
     onSignInAnonymously: () -> Unit,
     onSignInWithEmail: (String, String) -> Unit,
     onCreateAccountWithEmail: (String, String) -> Unit,
     onSignOut: () -> Unit,
     onClearError: () -> Unit,
+    onSyncLists: () -> Unit,
 ) {
     val spacing = MusicMindTheme.spacing
     val touch = MusicMindTheme.touch
@@ -225,16 +232,40 @@ private fun AccountCard(
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Text(
-                        text = "Ready for list sync and Vinyl Cafe rooms.",
+                        text =
+                            when {
+                                syncState.isSyncing -> "Syncing your lists..."
+                                !syncState.statusMessage.isNullOrBlank() -> syncState.statusMessage
+                                else -> "Ready to back up your custom lists to the cloud."
+                            },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    OutlinedButton(
-                        onClick = onSignOut,
-                        enabled = !authState.isBusy,
-                        modifier = Modifier.heightIn(min = touch.min),
+                    if (!syncState.errorMessage.isNullOrBlank()) {
+                        Text(
+                            text = syncState.errorMessage,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("Sign out")
+                        Button(
+                            onClick = onSyncLists,
+                            enabled = !syncState.isSyncing && !authState.isBusy,
+                            modifier = Modifier.heightIn(min = touch.min),
+                        ) {
+                            Text(if (syncState.isSyncing) "Syncing..." else "Sync lists now")
+                        }
+                        OutlinedButton(
+                            onClick = onSignOut,
+                            enabled = !authState.isBusy && !syncState.isSyncing,
+                            modifier = Modifier.heightIn(min = touch.min),
+                        ) {
+                            Text("Sign out")
+                        }
                     }
                 }
 
