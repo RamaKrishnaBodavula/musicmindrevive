@@ -42,7 +42,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.raincoatmouse.musicmind.domain.model.SeedAlbum
-import com.raincoatmouse.musicmind.ui.components.localCoverResForAlbum
+import com.raincoatmouse.musicmind.ui.components.AlbumCoverImage
 import com.raincoatmouse.musicmind.ui.theme.MusicMindTheme
 
 @Composable
@@ -147,12 +147,10 @@ fun ExploreScreen(
                             .clip(RoundedCornerShape(radius.coverHero))
                             .clickable { onAlbumClick(album.id) },
                     ) {
-                        Image(
-                            painter = painterResource(
-                                id = localCoverResForAlbum(album.id, album.tags),
-                            ),
+                        AlbumCoverImage(
+                            albumId = album.id,
+                            tags = album.tags,
                             contentDescription = album.title,
-                            contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize(),
                         )
                         Box(

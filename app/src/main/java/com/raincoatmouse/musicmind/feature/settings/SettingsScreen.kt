@@ -29,6 +29,7 @@ import com.raincoatmouse.musicmind.ui.theme.MusicMindTheme
 fun SettingsScreen(
     preferences: UserPreferences,
     onThemeModeChange: (ThemeMode) -> Unit,
+    onPreferredStreamingChange: (com.raincoatmouse.musicmind.domain.model.StreamingPlatform) -> Unit,
     onDynamicTintChange: (Boolean) -> Unit,
     onVinylCrackleChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -101,6 +102,41 @@ fun SettingsScreen(
                     checked = preferences.vinylCrackleEnabled,
                     onCheckedChange = onVinylCrackleChange,
                 )
+            }
+        }
+
+        GlassPanel(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.padding(spacing.md),
+                verticalArrangement = Arrangement.spacedBy(spacing.sm),
+            ) {
+                Text(
+                    text = "Streaming redirect",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                androidx.compose.foundation.layout.FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                    verticalArrangement = Arrangement.spacedBy(spacing.xs),
+                ) {
+                    listOf(
+                        com.raincoatmouse.musicmind.domain.model.StreamingPlatform.ASK,
+                        com.raincoatmouse.musicmind.domain.model.StreamingPlatform.SPOTIFY,
+                        com.raincoatmouse.musicmind.domain.model.StreamingPlatform.APPLE_MUSIC,
+                        com.raincoatmouse.musicmind.domain.model.StreamingPlatform.YOUTUBE_MUSIC,
+                        com.raincoatmouse.musicmind.domain.model.StreamingPlatform.TIDAL,
+                    ).forEach { platform ->
+                        FilterChip(
+                            selected = preferences.preferredStreamingPlatform == platform,
+                            onClick = { onPreferredStreamingChange(platform) },
+                            label = {
+                                Text(com.raincoatmouse.musicmind.core.network.StreamingLinkResolver.displayName(platform))
+                            },
+                            modifier = Modifier.heightIn(min = touch.min),
+                        )
+                    }
+                }
             }
         }
 

@@ -28,3 +28,10 @@ interface LrcLibApi {
         @Query("duration") durationSeconds: Int? = null,
     ): LrcLibResponse
 }
+
+interface OdesliApi {
+    @GET("v1-alpha.1/links")
+    suspend fun getLinks(
+        @Query("url") sourceUrl: String,
+    ): OdesliResponse
+}

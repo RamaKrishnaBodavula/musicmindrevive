@@ -1,11 +1,19 @@
 package com.raincoatmouse.musicmind.ui.components
 
 import androidx.annotation.DrawableRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.raincoatmouse.musicmind.R
+import com.raincoatmouse.musicmind.core.network.CoverArtUrls
 
 /**
- * Deterministic fallback mapper to bundled photographic covers until live Cover Art Archive
- * URLs are fetched via Coil. Ensures the app feels visually rich from the very first frame.
+ * Deterministic fallback mapper to bundled photographic covers when Cover Art Archive
+ * is offline or has no release-group artwork yet.
  */
 @DrawableRes
 fun localCoverResForAlbum(albumId: String, tags: List<String> = emptyList()): Int {
@@ -25,4 +33,34 @@ fun localCoverResForAlbum(albumId: String, tags: List<String> = emptyList()): In
             }
         }
     }
+}
+
+/**
+ * Loads live album cover artwork from Cover Art Archive via Coil with crossfade,
+ * falling back seamlessly to our bundled photographic covers when offline or unavailable.
+ */
+@Composable
+fun AlbumCoverImage(
+    albumId: String,
+    tags: List<String>,
+    contentDescription: String?,
+    modifier: Modifier = Modifier,
+    coverUrl: String? = null,
+    contentScale: ContentScale = ContentScale.Crop,
+) {
+    val fallbackRes = localCoverResForAlbum(albumId, tags)
+    val resolvedUrl = coverUrl?.takeIf { it.isNotBlank() }
+        ?: CoverArtUrls.releaseGroupFront500(albumId)
+
+    AsyncImage(
+        model = ImageRequest.Builder(LocalContext.current)
+            .data(resolvedUrl)
+            .crossfade(true)
+            .build(),
+        contentDescription = contentDescription,
+        placeholder = painterResource(id = fallbackRes),
+        error = painterResource(id = fallbackRes),
+        contentScale = contentScale,
+        modifier = modifier,
+    )
 }

@@ -46,9 +46,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.raincoatmouse.musicmind.domain.model.Album
 import com.raincoatmouse.musicmind.domain.model.SeedAlbum
+import com.raincoatmouse.musicmind.ui.components.AlbumCoverImage
 import com.raincoatmouse.musicmind.ui.components.GenreTagRow
 import com.raincoatmouse.musicmind.ui.components.GlassPanel
-import com.raincoatmouse.musicmind.ui.components.localCoverResForAlbum
 import com.raincoatmouse.musicmind.ui.theme.MusicMindTheme
 
 @Composable
@@ -56,6 +56,7 @@ fun SpotlightScreen(
     album: Album?,
     rotationAlbums: List<SeedAlbum>,
     isLoading: Boolean,
+    onListenClick: (Album) -> Unit,
     onSkipClick: () -> Unit,
     onSaveClick: () -> Unit,
     onOpenAlbum: (String) -> Unit,
@@ -99,7 +100,6 @@ fun SpotlightScreen(
             }
 
             else -> {
-                val coverRes = localCoverResForAlbum(album.id, album.genres)
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -113,10 +113,11 @@ fun SpotlightScreen(
                             .height(390.dp)
                             .clickable { onOpenAlbum(album.id) },
                     ) {
-                        Image(
-                            painter = painterResource(id = coverRes),
+                        AlbumCoverImage(
+                            albumId = album.id,
+                            tags = album.genres,
+                            coverUrl = album.coverUrl,
                             contentDescription = "${album.title} cover art",
-                            contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize(),
                         )
                         // Atmospheric dissolve into background
@@ -170,7 +171,7 @@ fun SpotlightScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Button(
-                                onClick = { onOpenAlbum(album.id) },
+                                onClick = { onListenClick(album) },
                                 shape = RoundedCornerShape(radius.pill),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = MaterialTheme.colorScheme.primary,
@@ -282,12 +283,10 @@ fun SpotlightScreen(
                                         .clickable { onOpenAlbum(item.id) },
                                     verticalArrangement = Arrangement.spacedBy(spacing.xxs),
                                 ) {
-                                    Image(
-                                        painter = painterResource(
-                                            id = localCoverResForAlbum(item.id, item.tags),
-                                        ),
+                                    AlbumCoverImage(
+                                        albumId = item.id,
+                                        tags = item.tags,
                                         contentDescription = item.title,
-                                        contentScale = ContentScale.Crop,
                                         modifier = Modifier
                                             .size(120.dp)
                                             .clip(RoundedCornerShape(radius.control)),

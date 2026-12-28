@@ -95,12 +95,20 @@ class AppContainer(context: Context) {
         userListDao = database.userListDao(),
     )
 
+    val odesliApi: com.raincoatmouse.musicmind.core.network.OdesliApi = Retrofit.Builder()
+        .baseUrl("https://api.song.link/")
+        .client(baseOkHttpClient)
+        .addConverterFactory(json.asConverterFactory(jsonMediaType))
+        .build()
+        .create(com.raincoatmouse.musicmind.core.network.OdesliApi::class.java)
+
     val albumRepository: com.raincoatmouse.musicmind.domain.repository.AlbumRepository =
         com.raincoatmouse.musicmind.data.repository.AlbumRepositoryImpl(
             seedAlbumDao = database.seedAlbumDao(),
             albumCacheDao = database.albumCacheDao(),
             musicBrainzApi = musicBrainzApi,
             lrcLibApi = lrcLibApi,
+            odesliApi = odesliApi,
         )
 
     val localAudioPlayer: com.raincoatmouse.musicmind.core.player.LocalAudioPlayerController =

@@ -27,6 +27,7 @@ class AlbumRepositoryImpl(
     private val albumCacheDao: AlbumCacheDao,
     private val musicBrainzApi: MusicBrainzApi,
     private val lrcLibApi: LrcLibApi,
+    private val odesliApi: com.raincoatmouse.musicmind.core.network.OdesliApi? = null,
 ) : AlbumRepository {
 
     override suspend fun getAlbumDetail(
@@ -198,6 +199,24 @@ class AlbumRepositoryImpl(
                 source = entity.source,
             )
         }
+    }
+
+    override suspend fun resolveStreamingLinks(
+        album: Album,
+    ): List<com.raincoatmouse.musicmind.domain.model.StreamingLink> = withContext(Dispatchers.IO) {
+        val seedUrl = seedAlbumDao.getById(album.id)?.streamingUrl
+        if (!seedUrl.isNullOrBlank() && odesliApi != null) {
+            val resolved = runCatching {
+                com.raincoatmouse.musicmind.core.network.StreamingLinkResolver.mapOdesliLinks(
+                    odesliApi.getLinks(seedUrl),
+                )
+            }.getOrNull()
+            if (!resolved.isNullOrEmpty()) return@withContext resolved
+        }
+        com.raincoatmouse.musicmind.core.network.StreamingLinkResolver.fallbackSearchLinks(
+            albumTitle = album.title,
+            artistName = album.artistName,
+        )
     }
 
     private fun AlbumEntity.toDomain(

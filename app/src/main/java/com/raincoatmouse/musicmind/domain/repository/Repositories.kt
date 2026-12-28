@@ -21,6 +21,7 @@ interface SpotlightRepository {
 interface AlbumRepository {
     suspend fun getAlbumDetail(albumId: String, forceRefresh: Boolean = false): Result<Album>
     suspend fun getLyrics(track: Track, artistName: String, albumTitle: String): Result<Lyrics>
+    suspend fun resolveStreamingLinks(album: Album): List<com.raincoatmouse.musicmind.domain.model.StreamingLink>
 }
 
 interface UserListRepository {

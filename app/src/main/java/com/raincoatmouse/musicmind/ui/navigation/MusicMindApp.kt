@@ -88,6 +88,10 @@ fun MusicMindApp(
 
     var isSpotlightLoading by remember { mutableStateOf(true) }
     var isPlayerExpanded by remember { mutableStateOf(false) }
+    var streamingDialogAlbum by remember { mutableStateOf<com.raincoatmouse.musicmind.domain.model.Album?>(null) }
+    var streamingLinks by remember { mutableStateOf<List<com.raincoatmouse.musicmind.domain.model.StreamingLink>>(emptyList()) }
+    var streamingLoading by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     val audioFilePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument(),
@@ -166,6 +170,28 @@ fun MusicMindApp(
                         album = todaySpotlight,
                         rotationAlbums = seedAlbums,
                         isLoading = isSpotlightLoading,
+                        onListenClick = { album ->
+                            scope.launch {
+                                val resolved = appContainer.albumRepository.resolveStreamingLinks(album)
+                                val preferred = preferences.preferredStreamingPlatform
+                                val direct = if (preferred != com.raincoatmouse.musicmind.domain.model.StreamingPlatform.ASK) {
+                                    resolved.firstOrNull { it.platform == preferred }
+                                } else {
+                                    null
+                                }
+                                if (direct != null) {
+                                    val intent = android.content.Intent(
+                                        android.content.Intent.ACTION_VIEW,
+                                        android.net.Uri.parse(direct.url),
+                                    )
+                                    runCatching { context.startActivity(intent) }
+                                } else {
+                                    streamingDialogAlbum = album
+                                    streamingLinks = resolved
+                                    streamingLoading = false
+                                }
+                            }
+                        },
                         onSkipClick = {
                             val current = todaySpotlight ?: return@SpotlightScreen
                             scope.launch {
@@ -213,6 +239,9 @@ fun MusicMindApp(
                         preferences = preferences,
                         onThemeModeChange = { mode ->
                             scope.launch { appContainer.preferencesDataStore.setThemeMode(mode) }
+                        },
+                        onPreferredStreamingChange = { platform ->
+                            scope.launch { appContainer.preferencesDataStore.setPreferredStreaming(platform) }
                         },
                         onDynamicTintChange = { enabled ->
                             scope.launch { appContainer.preferencesDataStore.setDynamicArtworkTint(enabled) }
@@ -269,6 +298,15 @@ fun MusicMindApp(
                     scope.launch { appContainer.preferencesDataStore.setVinylCrackle(enabled) }
                 },
                 onClose = { isPlayerExpanded = false },
+            )
+        }
+
+        streamingDialogAlbum?.let { dialogAlbum ->
+            com.raincoatmouse.musicmind.ui.components.StreamingLinksDialog(
+                albumTitle = dialogAlbum.title,
+                links = streamingLinks,
+                isLoading = streamingLoading,
+                onDismiss = { streamingDialogAlbum = null },
             )
         }
     }
