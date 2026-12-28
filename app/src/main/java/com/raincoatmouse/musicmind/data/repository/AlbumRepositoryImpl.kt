@@ -84,6 +84,10 @@ class AlbumRepositoryImpl(
                 about = seed?.curatorNote,
                 genresCsv = tags.joinToString(","),
                 curatorNote = seed?.curatorNote,
+                story = seed?.story,
+                listenFor = seed?.listenFor,
+                bestMoment = seed?.bestMoment,
+                recordedAt = seed?.recordedAt,
                 lastFetchedAt = now,
             )
 
@@ -154,6 +158,10 @@ class AlbumRepositoryImpl(
                     coverUrl = CoverArtUrls.releaseGroupFront500(seed.id),
                     genres = seed.tagsCsv.split(",").map(String::trim).filter(String::isNotEmpty),
                     curatorNote = seed.curatorNote,
+                    story = seed.story,
+                    listenFor = seed.listenFor,
+                    bestMoment = seed.bestMoment,
+                    recordedAt = seed.recordedAt,
                 ),
             )
         }
@@ -232,6 +240,10 @@ class AlbumRepositoryImpl(
         about = about,
         genres = genresCsv.split(",").map(String::trim).filter(String::isNotEmpty),
         curatorNote = curatorNote,
+        story = story,
+        listenFor = listenFor,
+        bestMoment = bestMoment,
+        recordedAt = recordedAt,
         tracks = tracks,
         credits = credits,
     )

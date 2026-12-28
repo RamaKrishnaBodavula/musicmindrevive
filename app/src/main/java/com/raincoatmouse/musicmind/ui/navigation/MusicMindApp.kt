@@ -274,6 +274,10 @@ fun MusicMindApp(
                     val route = backStackEntry.toRoute<MusicMindRoute.ArtistDetail>()
                     ArtistDetailScreen(
                         artistName = route.artistName,
+                        catalogAlbums = seedAlbums,
+                        onAlbumClick = { albumId ->
+                            navController.navigate(MusicMindRoute.AlbumDetail(albumId))
+                        },
                         onBack = { navController.popBackStack() },
                     )
                 }

@@ -14,6 +14,10 @@ data class SeedAlbumEntity(
     val year: Int,
     @ColumnInfo(name = "tags_csv") val tagsCsv: String,
     @ColumnInfo(name = "curator_note") val curatorNote: String?,
+    val story: String? = null,
+    @ColumnInfo(name = "listen_for") val listenFor: String? = null,
+    @ColumnInfo(name = "best_moment") val bestMoment: String? = null,
+    @ColumnInfo(name = "recorded_at") val recordedAt: String? = null,
     @ColumnInfo(name = "streaming_url") val streamingUrl: String?,
 )
 
@@ -28,6 +32,10 @@ data class AlbumEntity(
     val about: String?,
     @ColumnInfo(name = "genres_csv") val genresCsv: String,
     @ColumnInfo(name = "curator_note") val curatorNote: String?,
+    val story: String? = null,
+    @ColumnInfo(name = "listen_for") val listenFor: String? = null,
+    @ColumnInfo(name = "best_moment") val bestMoment: String? = null,
+    @ColumnInfo(name = "recorded_at") val recordedAt: String? = null,
     @ColumnInfo(name = "last_fetched_at") val lastFetchedAt: Long,
 )
 

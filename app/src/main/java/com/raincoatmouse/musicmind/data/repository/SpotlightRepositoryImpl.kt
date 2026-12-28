@@ -65,5 +65,9 @@ class SpotlightRepositoryImpl(
         releaseYear = year,
         genres = tagsCsv.split(",").map(String::trim).filter(String::isNotEmpty),
         curatorNote = curatorNote,
+        story = story,
+        listenFor = listenFor,
+        bestMoment = bestMoment,
+        recordedAt = recordedAt,
     )
 }

@@ -146,3 +146,72 @@ fun EditorialNavRow(
         )
     }
 }
+
+/**
+ * Apple Music-inspired structured liner-note panel: short human story + scannable moments.
+ */
+@Composable
+fun LinerNotesPanel(
+    story: String?,
+    listenFor: String?,
+    bestMoment: String?,
+    recordedAt: String?,
+    modifier: Modifier = Modifier,
+    footer: (@Composable () -> Unit)? = null,
+) {
+    if (story.isNullOrBlank() && listenFor.isNullOrBlank() && bestMoment.isNullOrBlank() && recordedAt.isNullOrBlank()) {
+        return
+    }
+
+    val spacing = MusicMindTheme.spacing
+    GlassPanel(modifier = modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(spacing.md),
+            verticalArrangement = Arrangement.spacedBy(spacing.sm),
+        ) {
+            Text(
+                text = "Liner notes",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+
+            if (!story.isNullOrBlank()) {
+                Text(
+                    text = story,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            val highlights = listOfNotNull(
+                listenFor?.takeIf { it.isNotBlank() }?.let { "Listen for" to it },
+                bestMoment?.takeIf { it.isNotBlank() }?.let { "Best moment" to it },
+                recordedAt?.takeIf { it.isNotBlank() }?.let { "Recorded" to it },
+            )
+
+            if (highlights.isNotEmpty()) {
+                EditorialDivider()
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                    highlights.forEach { (label, value) ->
+                        Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs / 2)) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Text(
+                                text = value,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                    }
+                }
+            }
+
+            if (footer != null) {
+                footer()
+            }
+        }
+    }
+}

@@ -228,39 +228,29 @@ fun SpotlightScreen(
 
                         GenreTagRow(tags = album.genres)
 
-                        if (!album.curatorNote.isNullOrBlank()) {
-                            GlassPanel(modifier = Modifier.fillMaxWidth()) {
-                                Column(
-                                    modifier = Modifier.padding(spacing.md),
-                                    verticalArrangement = Arrangement.spacedBy(spacing.xs),
-                                ) {
-                                    Text(
-                                        text = "About the album",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                    )
-                                    Text(
-                                        text = album.curatorNote,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                    Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                                        TextButton(
-                                            onClick = { onOpenAlbum(album.id) },
-                                            contentPadding = PaddingValues(0.dp),
-                                        ) {
-                                            Text("Tracklist & credits ›")
-                                        }
-                                        TextButton(
-                                            onClick = { onOpenArtist(album.artistName) },
-                                            contentPadding = PaddingValues(0.dp),
-                                        ) {
-                                            Text("Artist ›")
-                                        }
+                        val mainStory = album.story ?: album.curatorNote
+                        com.raincoatmouse.musicmind.ui.components.LinerNotesPanel(
+                            story = mainStory,
+                            listenFor = album.listenFor,
+                            bestMoment = album.bestMoment,
+                            recordedAt = album.recordedAt,
+                            footer = {
+                                Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                                    TextButton(
+                                        onClick = { onOpenAlbum(album.id) },
+                                        contentPadding = PaddingValues(0.dp),
+                                    ) {
+                                        Text("Tracklist & credits ›")
+                                    }
+                                    TextButton(
+                                        onClick = { onOpenArtist(album.artistName) },
+                                        contentPadding = PaddingValues(0.dp),
+                                    ) {
+                                        Text("Artist ›")
                                     }
                                 }
-                            }
-                        }
+                            },
+                        )
                     }
 
                     if (rotationAlbums.isNotEmpty()) {

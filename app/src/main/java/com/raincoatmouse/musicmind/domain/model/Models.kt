@@ -38,6 +38,10 @@ data class SeedAlbum(
     val year: Int,
     val tags: List<String> = emptyList(),
     val curatorNote: String? = null,
+    val story: String? = null,
+    val listenFor: String? = null,
+    val bestMoment: String? = null,
+    val recordedAt: String? = null,
     val streamingUrl: String? = null,
 )
 
@@ -51,6 +55,10 @@ data class Album(
     val about: String? = null,
     val genres: List<String> = emptyList(),
     val curatorNote: String? = null,
+    val story: String? = null,
+    val listenFor: String? = null,
+    val bestMoment: String? = null,
+    val recordedAt: String? = null,
     val tracks: List<Track> = emptyList(),
     val credits: List<Credit> = emptyList(),
     val streamingLinks: List<StreamingLink> = emptyList(),

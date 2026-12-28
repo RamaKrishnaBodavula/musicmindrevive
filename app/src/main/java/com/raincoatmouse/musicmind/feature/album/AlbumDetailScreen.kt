@@ -316,13 +316,12 @@ fun AlbumDetailScreen(
 
                         GenreTagRow(tags = currentAlbum.genres)
 
-                        if (!currentAlbum.curatorNote.isNullOrBlank()) {
-                            Text(
-                                text = currentAlbum.curatorNote,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
+                        com.raincoatmouse.musicmind.ui.components.LinerNotesPanel(
+                            story = currentAlbum.story ?: currentAlbum.curatorNote,
+                            listenFor = currentAlbum.listenFor,
+                            bestMoment = currentAlbum.bestMoment,
+                            recordedAt = currentAlbum.recordedAt,
+                        )
 
                         // Tracklist (tap any track for LRCLIB lyrics)
                         Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {

@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "updatedAt": "2026-12-27",
+  "version": 2,
+  "updatedAt": "2026-12-28",
   "albums": [
     {
       "id": "8e8a594f-f585-38c7-a809-8499f77e1b2d",
@@ -8,7 +8,11 @@
       "artist": "Miles Davis",
       "year": 1959,
       "tags": ["jazz", "modal-jazz", "late-night"],
-      "curatorNote": "Unrushed, spacious, and endlessly replayable — the blueprint for quiet focus."
+      "curatorNote": "Unrushed, spacious, and endlessly replayable — the blueprint for quiet focus.",
+      "story": "Miles handed the band loose sketches on paper instead of dense chord charts, trusting their instincts on first takes. The result sounds less like a recording session and more like overhearing a late-night conversation in an empty room.",
+      "listenFor": "Paul Chambers' opening bass motif on 'So What' leaving just enough silence for Bill Evans to float right in.",
+      "bestMoment": "After midnight, dim lights, headphones on.",
+      "recordedAt": "Columbia 30th Street Studio, New York · 1959"
     },
     {
       "id": "c9f7e1c2-5c41-3e2e-9421-383e2a628e60",
@@ -16,7 +20,11 @@
       "artist": "Radiohead",
       "year": 2007,
       "tags": ["alternative", "art-rock", "warm"],
-      "curatorNote": "Every track feels like it's breathing right in the room with you."
+      "curatorNote": "Every track feels like it's breathing right in the room with you.",
+      "story": "After years of icy, dystopian textures, Radiohead stepped back into a warm wooden room and let human vulnerability lead. Every snare hit, guitar harmonic, and falsetto sigh feels close enough to touch.",
+      "listenFor": "The interlocking guitar arpeggios gradually blooming into full weight halfway through 'Weird Fishes'.",
+      "bestMoment": "Dusk drive with the windows cracked open.",
+      "recordedAt": "Hospital Studios & Tottenham House, UK · 2007"
     },
     {
       "id": "a7f24d4e-789c-39e5-82bb-b2a19d821a73",
@@ -24,7 +32,11 @@
       "artist": "Stevie Wonder",
       "year": 1976,
       "tags": ["soul", "funk", "essential"],
-      "curatorNote": "A sprawling, joyful universe of melody, rhythm, and human warmth."
+      "curatorNote": "A sprawling, joyful universe of melody, rhythm, and human warmth.",
+      "story": "Few double albums earn every single minute. Stevie Wonder plays across tenderness, groove, protest, and wonder with effortless generosity — like someone inviting the entire neighborhood into his studio.",
+      "listenFor": "The sudden rhythmic lift when the horns burst into 'Sir Duke'.",
+      "bestMoment": "Sunday morning with coffee and sunlight.",
+      "recordedAt": "Crystal Sound & Record Plant, LA · 1976"
     },
     {
       "id": "d21a8e41-2d8a-3e94-942f-10f0d1b0a1d4",
@@ -32,7 +44,11 @@
       "artist": "Frank Ocean",
       "year": 2016,
       "tags": ["rnb", "introspective", "late-night"],
-      "curatorNote": "Memory, nostalgia, and fragile vocal textures stitched together like a diary."
+      "curatorNote": "Memory, nostalgia, and fragile vocal textures stitched together like a diary.",
+      "story": "Instead of chasing big pop choruses, Blonde unfolds like half-remembered summers — pitching vocals up and down like old cassette tapes, letting guitars linger long after the beat drops away.",
+      "listenFor": "The exact second 'Nights' flips into its hushed, weightless second half.",
+      "bestMoment": "Solo evening walk or quiet train ride.",
+      "recordedAt": "London, Tokyo & Los Angeles · 2016"
     },
     {
       "id": "e41f8b12-91e4-3c0f-9a51-f9a82b5c0c95",
@@ -40,7 +56,11 @@
       "artist": "Fleetwood Mac",
       "year": 1977,
       "tags": ["rock", "classic", "pop-rock"],
-      "curatorNote": "Emotional tension transformed into effortless, timeless songwriting."
+      "curatorNote": "Emotional tension transformed into effortless, timeless songwriting.",
+      "story": "Recorded while nearly every relationship in the band was unraveling, Rumours somehow turns private heartbreak into impossibly bright, airtight hooks. You can feel the friction in every vocal harmony.",
+      "listenFor": "The slow, menacing bassline pulling 'The Chain' into its final explosion.",
+      "bestMoment": "Windows down on an open highway.",
+      "recordedAt": "Record Plant, Sausalito · 1977"
     },
     {
       "id": "b1a7490c-73b2-3221-85b6-1d862a1d32a1",
@@ -48,7 +68,11 @@
       "artist": "Aphex Twin",
       "year": 1992,
       "tags": ["ambient", "electronic", "calm"],
-      "curatorNote": "Hazy, nostalgic electronics that turn any rainy evening into a film."
+      "curatorNote": "Hazy, nostalgic electronics that turn any rainy evening into a film.",
+      "story": "Cut from home cassettes recorded during Richard D. James' teenage years, the hiss and tape wobble are part of the magic. It feels strangely soft and human for electronic music.",
+      "listenFor": "The gentle melodic shimmer tucked beneath the muted thump of 'Xtal'.",
+      "bestMoment": "Deep focus work or watching rain on a window.",
+      "recordedAt": "Cornwall, England · 1985–1992"
     },
     {
       "id": "f329a21b-54d0-394c-b41d-c0d98e62f128",
@@ -56,7 +80,11 @@
       "artist": "Marvin Gaye",
       "year": 1971,
       "tags": ["soul", "classic", "storytelling"],
-      "curatorNote": "Flows like a single continuous conversation — urgent yet deeply tender."
+      "curatorNote": "Flows like a single continuous conversation — urgent yet deeply tender.",
+      "story": "Marvin fought Motown to release a seamless song cycle without breaks between tracks, layering chatter, strings, and congas into one sweeping plea for empathy. It still sounds startlingly present today.",
+      "listenFor": "The layered, conversational falsetto ad-libs gliding through the opening title track.",
+      "bestMoment": "Front-to-back listen with zero distractions.",
+      "recordedAt": "Hitsville U.S.A., Detroit · 1971"
     },
     {
       "id": "a08c7a3e-1a5f-3b31-93e4-57d9d14319b0",
@@ -64,7 +92,11 @@
       "artist": "Cocteau Twins",
       "year": 1990,
       "tags": ["dream-pop", "shoegaze", "lush"],
-      "curatorNote": "Pure shimmer and feeling — you don't need to catch every word to feel it."
+      "curatorNote": "Pure shimmer and feeling — you don't need to catch every word to feel it.",
+      "story": "Elizabeth Fraser treats her voice like an instrument suspended in cathedral reverb, while Robin Guthrie stacks chorused guitars into glowing clouds of sound. It radiates pure warmth.",
+      "listenFor": "The soaring vocal lift at the chorus of 'Cherry-Coloured Funk'.",
+      "bestMoment": "Golden hour right before sunset.",
+      "recordedAt": "September Sound, London · 1990"
     },
     {
       "id": "c30f1a4b-82de-35c9-b0f4-7c8d2a9e4102",
@@ -72,7 +104,11 @@
       "artist": "John Coltrane",
       "year": 1965,
       "tags": ["jazz", "spiritual", "essential"],
-      "curatorNote": "A four-part meditation played with total conviction from first note to last."
+      "curatorNote": "A four-part meditation played with total conviction from first note to last.",
+      "story": "Recorded in a single December evening, Coltrane's classic quartet turns a simple four-note bass phrase into a towering emotional arc. Every player listens so closely the band moves like one breath.",
+      "listenFor": "Elvin Jones driving waves of cymbal energy across 'Resolution'.",
+      "bestMoment": "Uninterrupted evening listening, full volume.",
+      "recordedAt": "Van Gelder Studio, Englewood Cliffs · 1964"
     },
     {
       "id": "d8e71a92-45c1-3f02-a18c-94b21d6f8015",
@@ -80,7 +116,11 @@
       "artist": "Joni Mitchell",
       "year": 1971,
       "tags": ["folk", "singer-songwriter", "intimate"],
-      "curatorNote": "Unfiltered honesty and luminous acoustic arrangements that never age."
+      "curatorNote": "Unfiltered honesty and luminous acoustic arrangements that never age.",
+      "story": "Stripped down to voice, guitar, piano, and dulcimer, Blue removes every barrier between songwriter and listener. It feels less like an album and more like reading someone's favorite pages from a journal.",
+      "listenFor": "The delicate open-tuned guitar harmonics carrying the ache of 'A Case of You'.",
+      "bestMoment": "Quiet rainy afternoon indoors.",
+      "recordedAt": "A&M Studios, Hollywood · 1971"
     }
   ]
 }

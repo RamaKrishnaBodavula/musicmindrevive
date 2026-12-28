@@ -48,6 +48,10 @@ class SeedCatalogRepositoryImpl(
         year = year,
         tags = tagsCsv.split(",").map(String::trim).filter(String::isNotEmpty),
         curatorNote = curatorNote,
+        story = story,
+        listenFor = listenFor,
+        bestMoment = bestMoment,
+        recordedAt = recordedAt,
         streamingUrl = streamingUrl,
     )
 
@@ -58,6 +62,10 @@ class SeedCatalogRepositoryImpl(
         year = year,
         tagsCsv = tags.joinToString(","),
         curatorNote = curatorNote,
+        story = story,
+        listenFor = listenFor,
+        bestMoment = bestMoment,
+        recordedAt = recordedAt,
         streamingUrl = streamingUrl,
     )
 }
