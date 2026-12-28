@@ -50,12 +50,15 @@ import com.raincoatmouse.musicmind.ui.theme.MusicMindTheme
 @Composable
 fun ListsScreen(
     lists: List<UserList>,
+    catalogAlbums: List<com.raincoatmouse.musicmind.domain.model.SeedAlbum>,
     onListClick: (Long) -> Unit,
     onCreateList: (String) -> Unit,
+    onBuildCrate: (name: String, albums: List<com.raincoatmouse.musicmind.domain.model.SeedAlbum>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = MusicMindTheme.spacing
     var showCreateDialog by remember { mutableStateOf(false) }
+    var showBuilderDialog by remember { mutableStateOf(false) }
     var newListName by remember { mutableStateOf("") }
 
     Scaffold(
@@ -89,7 +92,14 @@ fun ListsScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(modifier = Modifier.height(spacing.lg))
+            Spacer(modifier = Modifier.height(spacing.sm))
+            androidx.compose.material3.OutlinedButton(
+                onClick = { showBuilderDialog = true },
+                shape = RoundedCornerShape(MusicMindTheme.radius.pill),
+            ) {
+                Text("Build a crate")
+            }
+            Spacer(modifier = Modifier.height(spacing.md))
 
             if (lists.isEmpty()) {
                 Column(
@@ -190,6 +200,14 @@ fun ListsScreen(
                     Text("Cancel")
                 }
             },
+        )
+    }
+
+    if (showBuilderDialog) {
+        CrateBuilderDialog(
+            catalog = catalogAlbums,
+            onBuild = onBuildCrate,
+            onDismiss = { showBuilderDialog = false },
         )
     }
 }

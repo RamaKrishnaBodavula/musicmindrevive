@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-28",
   "albums": [
     {
@@ -7,31 +7,45 @@
       "title": "Kind of Blue",
       "artist": "Miles Davis",
       "year": 1959,
-      "tags": ["jazz", "modal-jazz", "late-night"],
+      "tags": [
+        "jazz",
+        "modal-jazz",
+        "late-night"
+      ],
       "curatorNote": "Unrushed, spacious, and endlessly replayable — the blueprint for quiet focus.",
       "story": "Miles handed the band loose sketches on paper instead of dense chord charts, trusting their instincts on first takes. The result sounds less like a recording session and more like overhearing a late-night conversation in an empty room.",
       "listenFor": "Paul Chambers' opening bass motif on 'So What' leaving just enough silence for Bill Evans to float right in.",
       "bestMoment": "After midnight, dim lights, headphones on.",
-      "recordedAt": "Columbia 30th Street Studio, New York · 1959"
+      "recordedAt": "Columbia 30th Street Studio, New York · 1959",
+      "streamingUrl": "https://open.spotify.com/album/1weenld61qoidwYuZ1GESA"
     },
     {
       "id": "c9f7e1c2-5c41-3e2e-9421-383e2a628e60",
       "title": "In Rainbows",
       "artist": "Radiohead",
       "year": 2007,
-      "tags": ["alternative", "art-rock", "warm"],
+      "tags": [
+        "alternative",
+        "art-rock",
+        "warm"
+      ],
       "curatorNote": "Every track feels like it's breathing right in the room with you.",
       "story": "After years of icy, dystopian textures, Radiohead stepped back into a warm wooden room and let human vulnerability lead. Every snare hit, guitar harmonic, and falsetto sigh feels close enough to touch.",
       "listenFor": "The interlocking guitar arpeggios gradually blooming into full weight halfway through 'Weird Fishes'.",
       "bestMoment": "Dusk drive with the windows cracked open.",
-      "recordedAt": "Hospital Studios & Tottenham House, UK · 2007"
+      "recordedAt": "Hospital Studios & Tottenham House, UK · 2007",
+      "streamingUrl": "https://open.spotify.com/album/7eyQXxuf2nGj9d2367Gi5f"
     },
     {
       "id": "a7f24d4e-789c-39e5-82bb-b2a19d821a73",
       "title": "Songs in the Key of Life",
       "artist": "Stevie Wonder",
       "year": 1976,
-      "tags": ["soul", "funk", "essential"],
+      "tags": [
+        "soul",
+        "funk",
+        "essential"
+      ],
       "curatorNote": "A sprawling, joyful universe of melody, rhythm, and human warmth.",
       "story": "Few double albums earn every single minute. Stevie Wonder plays across tenderness, groove, protest, and wonder with effortless generosity — like someone inviting the entire neighborhood into his studio.",
       "listenFor": "The sudden rhythmic lift when the horns burst into 'Sir Duke'.",
@@ -43,7 +57,11 @@
       "title": "Blonde",
       "artist": "Frank Ocean",
       "year": 2016,
-      "tags": ["rnb", "introspective", "late-night"],
+      "tags": [
+        "rnb",
+        "introspective",
+        "late-night"
+      ],
       "curatorNote": "Memory, nostalgia, and fragile vocal textures stitched together like a diary.",
       "story": "Instead of chasing big pop choruses, Blonde unfolds like half-remembered summers — pitching vocals up and down like old cassette tapes, letting guitars linger long after the beat drops away.",
       "listenFor": "The exact second 'Nights' flips into its hushed, weightless second half.",
@@ -55,7 +73,11 @@
       "title": "Rumours",
       "artist": "Fleetwood Mac",
       "year": 1977,
-      "tags": ["rock", "classic", "pop-rock"],
+      "tags": [
+        "rock",
+        "classic",
+        "pop-rock"
+      ],
       "curatorNote": "Emotional tension transformed into effortless, timeless songwriting.",
       "story": "Recorded while nearly every relationship in the band was unraveling, Rumours somehow turns private heartbreak into impossibly bright, airtight hooks. You can feel the friction in every vocal harmony.",
       "listenFor": "The slow, menacing bassline pulling 'The Chain' into its final explosion.",
@@ -67,31 +89,45 @@
       "title": "Selected Ambient Works 85-92",
       "artist": "Aphex Twin",
       "year": 1992,
-      "tags": ["ambient", "electronic", "calm"],
+      "tags": [
+        "ambient",
+        "electronic",
+        "calm"
+      ],
       "curatorNote": "Hazy, nostalgic electronics that turn any rainy evening into a film.",
       "story": "Cut from home cassettes recorded during Richard D. James' teenage years, the hiss and tape wobble are part of the magic. It feels strangely soft and human for electronic music.",
       "listenFor": "The gentle melodic shimmer tucked beneath the muted thump of 'Xtal'.",
       "bestMoment": "Deep focus work or watching rain on a window.",
-      "recordedAt": "Cornwall, England · 1985–1992"
+      "recordedAt": "Cornwall, England · 1985–1992",
+      "streamingUrl": "https://open.spotify.com/album/7aNclGRxTysfh6z0d8671k"
     },
     {
       "id": "f329a21b-54d0-394c-b41d-c0d98e62f128",
       "title": "What's Going On",
       "artist": "Marvin Gaye",
       "year": 1971,
-      "tags": ["soul", "classic", "storytelling"],
+      "tags": [
+        "soul",
+        "classic",
+        "storytelling"
+      ],
       "curatorNote": "Flows like a single continuous conversation — urgent yet deeply tender.",
       "story": "Marvin fought Motown to release a seamless song cycle without breaks between tracks, layering chatter, strings, and congas into one sweeping plea for empathy. It still sounds startlingly present today.",
       "listenFor": "The layered, conversational falsetto ad-libs gliding through the opening title track.",
       "bestMoment": "Front-to-back listen with zero distractions.",
-      "recordedAt": "Hitsville U.S.A., Detroit · 1971"
+      "recordedAt": "Hitsville U.S.A., Detroit · 1971",
+      "streamingUrl": "https://open.spotify.com/album/3OpydOJywRIIozfItYnQlr"
     },
     {
       "id": "a08c7a3e-1a5f-3b31-93e4-57d9d14319b0",
       "title": "Heaven or Las Vegas",
       "artist": "Cocteau Twins",
       "year": 1990,
-      "tags": ["dream-pop", "shoegaze", "lush"],
+      "tags": [
+        "dream-pop",
+        "shoegaze",
+        "lush"
+      ],
       "curatorNote": "Pure shimmer and feeling — you don't need to catch every word to feel it.",
       "story": "Elizabeth Fraser treats her voice like an instrument suspended in cathedral reverb, while Robin Guthrie stacks chorused guitars into glowing clouds of sound. It radiates pure warmth.",
       "listenFor": "The soaring vocal lift at the chorus of 'Cherry-Coloured Funk'.",
@@ -103,24 +139,713 @@
       "title": "A Love Supreme",
       "artist": "John Coltrane",
       "year": 1965,
-      "tags": ["jazz", "spiritual", "essential"],
+      "tags": [
+        "jazz",
+        "spiritual",
+        "essential"
+      ],
       "curatorNote": "A four-part meditation played with total conviction from first note to last.",
       "story": "Recorded in a single December evening, Coltrane's classic quartet turns a simple four-note bass phrase into a towering emotional arc. Every player listens so closely the band moves like one breath.",
       "listenFor": "Elvin Jones driving waves of cymbal energy across 'Resolution'.",
       "bestMoment": "Uninterrupted evening listening, full volume.",
-      "recordedAt": "Van Gelder Studio, Englewood Cliffs · 1964"
+      "recordedAt": "Van Gelder Studio, Englewood Cliffs · 1964",
+      "streamingUrl": "https://open.spotify.com/album/7Eoz7hJvaX1eFkbpQxC5PA"
     },
     {
       "id": "d8e71a92-45c1-3f02-a18c-94b21d6f8015",
       "title": "Blue",
       "artist": "Joni Mitchell",
       "year": 1971,
-      "tags": ["folk", "singer-songwriter", "intimate"],
+      "tags": [
+        "folk",
+        "singer-songwriter",
+        "intimate"
+      ],
       "curatorNote": "Unfiltered honesty and luminous acoustic arrangements that never age.",
       "story": "Stripped down to voice, guitar, piano, and dulcimer, Blue removes every barrier between songwriter and listener. It feels less like an album and more like reading someone's favorite pages from a journal.",
       "listenFor": "The delicate open-tuned guitar harmonics carrying the ache of 'A Case of You'.",
       "bestMoment": "Quiet rainy afternoon indoors.",
       "recordedAt": "A&M Studios, Hollywood · 1971"
+    },
+    {
+      "id": "mb-gybe-lysflath",
+      "title": "Lift Your Skinny Fists Like Antennas to Heaven!",
+      "artist": "Godspeed You! Black Emperor",
+      "year": 2000,
+      "tags": [
+        "post-rock",
+        "cinematic",
+        "essential"
+      ],
+      "curatorNote": "Slow-building orchestral rock that moves like weathered cinema.",
+      "story": "Storm opens with radiant brass before turning into a sprawling four-movement journey through quiet tape loops and ecstatic crescendos.",
+      "listenFor": "The ecstatic brass swell in the first five minutes of Storm.",
+      "bestMoment": "Uninterrupted late-night listen, lights low.",
+      "recordedAt": "Hotel2Tango, Montreal · 2000",
+      "streamingUrl": "https://open.spotify.com/album/2rT82YYlV9UoxBYLIezkRq"
+    },
+    {
+      "id": "mb-slint-spiderland",
+      "title": "Spiderland",
+      "artist": "Slint",
+      "year": 1991,
+      "tags": [
+        "post-rock",
+        "math-rock",
+        "dark"
+      ],
+      "curatorNote": "Whispered tension suddenly erupting into razor-sharp guitars.",
+      "story": "Recorded in just four days, Spiderland sounds stark, eerie, and strangely intimate — the quiet-loud blueprint for an entire decade of indie rock.",
+      "listenFor": "The breathless spoken-word build into the final crash of Good Morning, Captain.",
+      "bestMoment": "Late evening walk with headphones.",
+      "recordedAt": "River North Recorders, Chicago · 1990",
+      "streamingUrl": "https://open.spotify.com/album/0cp3HJ6szImZfnVSPHDqAU"
+    },
+    {
+      "id": "mb-th-remain-in-light",
+      "title": "Remain in Light",
+      "artist": "Talking Heads",
+      "year": 1980,
+      "tags": [
+        "new-wave",
+        "art-rock",
+        "groove"
+      ],
+      "curatorNote": "Poly-rhythmic funk layered into hypnotic, restless brilliance.",
+      "story": "Brian Eno and Talking Heads built tracks from looping jams, stacking interlocking percussion and ecstatic vocals into one of rock’s most alive records.",
+      "listenFor": "The sudden spacious clarity of the chorus on Once in a Lifetime.",
+      "bestMoment": "Driving fast at night or cooking with speakers up.",
+      "recordedAt": "Compass Point, Nassau · 1980",
+      "streamingUrl": "https://open.spotify.com/album/3AQgdwMNCiN7awXch5fAaG"
+    },
+    {
+      "id": "mb-mbv-loveless",
+      "title": "Loveless",
+      "artist": "My Bloody Valentine",
+      "year": 1991,
+      "tags": [
+        "shoegaze",
+        "dream-pop",
+        "lush"
+      ],
+      "curatorNote": "Warped guitar clouds that wrap around you like warm fog.",
+      "story": "Kevin Shields obsessed over tremolo bends and buried vocals until guitars stopped sounding like guitars and became pure texture.",
+      "listenFor": "The dizzying pitch-bend riff opening Only Shallow.",
+      "bestMoment": "Loud headphones on a cloudy afternoon.",
+      "recordedAt": "London studios · 1989–1991",
+      "streamingUrl": "https://open.spotify.com/album/3GH4IiI6jQAIvnHVdb5FB6"
+    },
+    {
+      "id": "mb-vu-nico",
+      "title": "The Velvet Underground & Nico",
+      "artist": "The Velvet Underground & Nico",
+      "year": 1967,
+      "tags": [
+        "art-rock",
+        "classic",
+        "raw"
+      ],
+      "curatorNote": "Gritty downtown poetry balanced with delicate, fragile beauty.",
+      "story": "Recorded with rough edges left intact, this record quietly cracked open alternative music — shifting from tender acoustic lullabies to relentless drone.",
+      "listenFor": "The hushed stillness of Sunday Morning before the noise arrives.",
+      "bestMoment": "Early Sunday morning coffee.",
+      "recordedAt": "Scepter Studios, New York · 1966",
+      "streamingUrl": "https://open.spotify.com/album/4xwx0x7k6c5VuThz5qVqmV"
+    },
+    {
+      "id": "mb-kw-mbdtf",
+      "title": "My Beautiful Dark Twisted Fantasy",
+      "artist": "Kanye West",
+      "year": 2010,
+      "tags": [
+        "hip-hop",
+        "maximalist",
+        "essential"
+      ],
+      "curatorNote": "Widescreen production balancing grandiosity and raw self-examination.",
+      "story": "Pieced together during intense studio retreats in Hawaii, every track feels oversized, meticulous, and deeply conflicted.",
+      "listenFor": "The long, aching piano outro stretching across Runaway.",
+      "bestMoment": "Front-to-back listen on good speakers.",
+      "recordedAt": "Avex Recording Studio, Honolulu · 2010",
+      "streamingUrl": "https://open.spotify.com/album/20r762YmB5HeofjMCiPMLv"
+    },
+    {
+      "id": "mb-ac-mpp",
+      "title": "Merriweather Post Pavilion",
+      "artist": "Animal Collective",
+      "year": 2009,
+      "tags": [
+        "psychedelic",
+        "electronic",
+        "warm"
+      ],
+      "curatorNote": "Sun-drenched synth loops glowing with childlike euphoria.",
+      "story": "Layered vocal harmonies swirl over bouncing sub-bass and shimmering field recordings, turning homesickness into pure forward motion.",
+      "listenFor": "The joyful burst of harmony in My Girls.",
+      "bestMoment": "Warm summer afternoon outdoors.",
+      "recordedAt": "Sweet Tea Recording, Oxford · 2008",
+      "streamingUrl": "https://open.spotify.com/album/5O9OXl9zAWMJTzawofxuan"
+    },
+    {
+      "id": "mb-rh-kida",
+      "title": "Kid A",
+      "artist": "Radiohead",
+      "year": 2000,
+      "tags": [
+        "electronic",
+        "experimental",
+        "cold"
+      ],
+      "curatorNote": "Fractured electronics and haunting brass painted in winter blue.",
+      "story": "Walking away from guitar anthems right after OK Computer, Radiohead rebuilt their sound around modular synths, tape edits, and aching solitude.",
+      "listenFor": "The warm horn swell arriving halfway through The National Anthem.",
+      "bestMoment": "Late winter night, zero distractions.",
+      "recordedAt": "Paris, Copenhagen & Oxfordshire · 1999–2000",
+      "streamingUrl": "https://open.spotify.com/album/19RUXBFyM4PpmrLRdtqWbp"
+    },
+    {
+      "id": "mb-bb-petsounds",
+      "title": "Pet Sounds",
+      "artist": "The Beach Boys",
+      "year": 1966,
+      "tags": [
+        "pop",
+        "baroque-pop",
+        "classic"
+      ],
+      "curatorNote": "Bittersweet orchestral pop overflowing with longing and detail.",
+      "story": "Brian Wilson treated the studio like a single vast instrument — blending bicycle bells, French horns, and aching harmonies about growing up.",
+      "listenFor": "The wordless choral fade at the heart of God Only Knows.",
+      "bestMoment": "Golden hour daydreaming.",
+      "recordedAt": "Gold Star & Western Studios, LA · 1965–1966",
+      "streamingUrl": "https://open.spotify.com/album/6GphKx2QAPRoVGWE9D7ou8"
+    },
+    {
+      "id": "mb-af-lp1",
+      "title": "American Football (LP1)",
+      "artist": "American Football",
+      "year": 1999,
+      "tags": [
+        "midwest-emo",
+        "indie",
+        "nostalgic"
+      ],
+      "curatorNote": "Twinkling open-tuned guitars echoing late-summer goodbye.",
+      "story": "Unpretentious and tender, three college friends captured the exact ache of leaving a place before you are ready.",
+      "listenFor": "The trumpet line drifting through Never Meant.",
+      "bestMoment": "Quiet autumn evening indoors.",
+      "recordedAt": "Private Studios, Urbana · 1999",
+      "streamingUrl": "https://open.spotify.com/album/3wRBlpk5PRoixwOnLujTal"
+    },
+    {
+      "id": "mb-jb-grace",
+      "title": "Grace",
+      "artist": "Jeff Buckley",
+      "year": 1994,
+      "tags": [
+        "alternative",
+        "rock",
+        "soulful"
+      ],
+      "curatorNote": "A once-in-a-generation voice stretching from whisper to soaring cry.",
+      "story": "Buckley bends folk, soul, and heavy rock into something fiercely vulnerable — singing every line as if it might be the last time.",
+      "listenFor": "The hushed, suspended silence inside Hallelujah.",
+      "bestMoment": "Late night when you want to feel everything.",
+      "recordedAt": "Bearsville Studios, Woodstock · 1993–1994",
+      "streamingUrl": "https://open.spotify.com/album/7yQtjAjhtNi76KRu05XWFS"
+    },
+    {
+      "id": "mb-es-eitheror",
+      "title": "Either/Or",
+      "artist": "Elliott Smith",
+      "year": 1997,
+      "tags": [
+        "folk",
+        "indie",
+        "intimate"
+      ],
+      "curatorNote": "Close-mic acoustic confessionals lit by sharp melodic grace.",
+      "story": "Recorded mostly alone on four-track tape, Elliott wraps devastating honesty inside whisper-soft double-tracked vocals and Beatles-sharp chords.",
+      "listenFor": "The delicate fingerpicking lifting Between the Bars.",
+      "bestMoment": "Rainy evening walk home.",
+      "recordedAt": "Portland, Oregon · 1996",
+      "streamingUrl": "https://open.spotify.com/album/6KMdn9HDIqcBPaaok0K34K"
+    },
+    {
+      "id": "mb-bjork-homogenic",
+      "title": "Homogenic",
+      "artist": "Bjork",
+      "year": 1997,
+      "tags": [
+        "art-pop",
+        "electronic",
+        "cinematic"
+      ],
+      "curatorNote": "Volcanic electronic beats wrapped in sweeping Icelandic strings.",
+      "story": "Stripping down to just strings, beats, and her unmistakable voice, Bjork crafted a bold, emotional landscape rooted in home.",
+      "listenFor": "The string crescendo exploding into Jóga.",
+      "bestMoment": "Wide open headphones in a dark room.",
+      "recordedAt": "El Cortijo, Spain · 1996–1997",
+      "streamingUrl": "https://open.spotify.com/album/0HMsmYvoT1h2x1C4di5faf"
+    },
+    {
+      "id": "mb-tt-laughingstock",
+      "title": "Laughing Stock",
+      "artist": "Talk Talk",
+      "year": 1991,
+      "tags": [
+        "post-rock",
+        "jazz",
+        "spiritual"
+      ],
+      "curatorNote": "Improvised quietude where every single cymbal touch feels sacred.",
+      "story": "Working by candlelight with spontaneous musicians, Mark Hollis abandoned pop structure for hushed, luminous silence and space.",
+      "listenFor": "The fragile guitar flicker breaking through New Grass.",
+      "bestMoment": "Absolute quiet, late evening.",
+      "recordedAt": "Wessex Studios, London · 1990–1991",
+      "streamingUrl": "https://open.spotify.com/album/3NEa40lY9rNpSIALSIKn79"
+    },
+    {
+      "id": "mb-nirvana-inutero",
+      "title": "In Utero",
+      "artist": "Nirvana",
+      "year": 1993,
+      "tags": [
+        "grunge",
+        "rock",
+        "raw"
+      ],
+      "curatorNote": "Unpolished, confrontational, and painfully human.",
+      "story": "Steve Albini captured Nirvana live in one raw room, stripping away sheen so every snare snap and vocal crack lands hard.",
+      "listenFor": "The cello warmth anchoring Dumb.",
+      "bestMoment": "High volume when you need catharsis.",
+      "recordedAt": "Pachyderm Studio, Cannon Falls · 1993",
+      "streamingUrl": "https://open.spotify.com/album/7wOOA7l306K8HfBKfPoafr"
+    },
+    {
+      "id": "mb-nirvana-nevermind",
+      "title": "Nevermind",
+      "artist": "Nirvana",
+      "year": 1991,
+      "tags": [
+        "grunge",
+        "rock",
+        "classic"
+      ],
+      "curatorNote": "Restless punk energy sharpened into unforgettable hooks.",
+      "story": "Three instruments, huge dynamics, and Kurt Cobain’s bruised melodies reshaped mainstream rock overnight.",
+      "listenFor": "The stark quiet opening of Something in the Way.",
+      "bestMoment": "Open road or workout burst.",
+      "recordedAt": "Sound City Studios, Van Nuys · 1991",
+      "streamingUrl": "https://open.spotify.com/album/2guirTSEqLizK7j9i1MTTZ"
+    },
+    {
+      "id": "mb-sr-agaetis",
+      "title": "Agaetis Byrjun",
+      "artist": "Sigur Ros",
+      "year": 1999,
+      "tags": [
+        "post-rock",
+        "ambient",
+        "lush"
+      ],
+      "curatorNote": "Bowed-guitar glaciers glowing with fragile warmth.",
+      "story": "Singing in Icelandic and invented syllables, Sigur Ros turn slow crescendos into weightless, emotional weather.",
+      "listenFor": "The soaring string rise at the center of Svefn-g-englar.",
+      "bestMoment": "Foggy morning train ride.",
+      "recordedAt": "Alafoss Studio, Iceland · 1998–1999",
+      "streamingUrl": "https://open.spotify.com/album/1DMMv1Kmoli3Y9fVEZDUVC"
+    },
+    {
+      "id": "mb-sd-souvlaki",
+      "title": "Souvlaki",
+      "artist": "Slowdive",
+      "year": 1993,
+      "tags": [
+        "shoegaze",
+        "dream-pop",
+        "nostalgic"
+      ],
+      "curatorNote": "Soft-focus guitars and hushed voices drifting through dusk.",
+      "story": "More tender and weightless than loud, Souvlaki glows like fading Polaroids left on a bedroom desk.",
+      "listenFor": "The shimmering guitar chorus washing over Alison.",
+      "bestMoment": "Midnight drive or rainy window.",
+      "recordedAt": "Courtyard Studio, Oxfordshire · 1992–1993",
+      "streamingUrl": "https://open.spotify.com/album/53eHm1f3sFiSzWMaKOl98Z"
+    },
+    {
+      "id": "mb-rh-okcomputer",
+      "title": "OK Computer",
+      "artist": "Radiohead",
+      "year": 1997,
+      "tags": [
+        "alternative",
+        "art-rock",
+        "essential"
+      ],
+      "curatorNote": "Anxious modern beauty sculpted into towering rock songs.",
+      "story": "Recorded inside a quiet countryside mansion, Radiohead turned turn-of-the-century alienation into timeless melody and atmosphere.",
+      "listenFor": "The choral synth rise near the end of Exit Music (For a Film).",
+      "bestMoment": "Headphones on a night flight.",
+      "recordedAt": "St. Catherine’s Court, Bath · 1996",
+      "streamingUrl": "https://open.spotify.com/album/7dxKtc08dYeRVHt3p9CZJn"
+    },
+    {
+      "id": "mb-gybe-fsharp",
+      "title": "F# A# ∞",
+      "artist": "Godspeed You! Black Emperor",
+      "year": 1997,
+      "tags": [
+        "post-rock",
+        "dark",
+        "cinematic"
+      ],
+      "curatorNote": "Apocalyptic field recordings melting into mournful strings.",
+      "story": "Unspooling like a forgotten documentary reel, it balances bleak monologue with breathtaking violin swells.",
+      "listenFor": "The lonely chime opening The Dead Flag Blues.",
+      "bestMoment": "Deep late-night focus.",
+      "recordedAt": "Hotel2Tango, Montreal · 1997",
+      "streamingUrl": "https://open.spotify.com/album/7sh2Z8jj1iySpHRAnGd9w5"
+    },
+    {
+      "id": "mb-sp-siamese",
+      "title": "Siamese Dream",
+      "artist": "The Smashing Pumpkins",
+      "year": 1993,
+      "tags": [
+        "alternative",
+        "shoegaze",
+        "rock"
+      ],
+      "curatorNote": "Velvet walls of fuzz guitar cradling tender melodies.",
+      "story": "Billy Corgan stacked dozens of fuzz tracks until the album roared and shimmered at the exact same time.",
+      "listenFor": "The gentle acoustic turn arriving inside Mayonaise.",
+      "bestMoment": "Loud afternoon nostalgia.",
+      "recordedAt": "Triclops Sound, Marietta · 1992–1993",
+      "streamingUrl": "https://open.spotify.com/album/0bQglEvsHphrS19FGODEGo"
+    },
+    {
+      "id": "mb-pavement-slanted",
+      "title": "Slanted and Enchanted",
+      "artist": "Pavement",
+      "year": 1992,
+      "tags": [
+        "indie",
+        "lo-fi",
+        "classic"
+      ],
+      "curatorNote": "Loose, witty, and effortlessly cool garage-pop.",
+      "story": "Captured quickly on cheap tape with crooked tunings, it sounds like friends accidentally inventing indie rock.",
+      "listenFor": "The breezy guitar hook driving Summer Babe.",
+      "bestMoment": "Sunny weekend errands.",
+      "recordedAt": "Louder Than You Think, Stockton · 1991",
+      "streamingUrl": "https://open.spotify.com/album/3EdtFWfLmkT5mC1QFXgqIW"
+    },
+    {
+      "id": "mb-grimes-visions",
+      "title": "Visions",
+      "artist": "Grimes",
+      "year": 2012,
+      "tags": [
+        "synth-pop",
+        "electronic",
+        "dream-pop"
+      ],
+      "curatorNote": "Bedroom synth-pop shimmering with neon curiosity.",
+      "story": "Built in three solitary weeks using GarageBand, it turns rough DIY sparkle into hypnotic dance hooks.",
+      "listenFor": "The crisp bassline kicking off Oblivion.",
+      "bestMoment": "Evening bike ride through city lights.",
+      "recordedAt": "Montreal apartment · 2011",
+      "streamingUrl": "https://open.spotify.com/album/48a7rOjTzpD1zzJAteeveE"
+    },
+    {
+      "id": "mb-fl-softbulletin",
+      "title": "The Soft Bulletin",
+      "artist": "The Flaming Lips",
+      "year": 1999,
+      "tags": [
+        "psychedelic",
+        "art-rock",
+        "warm"
+      ],
+      "curatorNote": "Wonder-struck orchestral pop confronting fragility head-on.",
+      "story": "Swapping loud guitars for sweeping synths and thunderous drums, every track glows with bittersweet optimism.",
+      "listenFor": "The giant piano entrance of Race for the Prize.",
+      "bestMoment": "Bright morning reset.",
+      "recordedAt": "Tarbox Road Studios, Cassadaga · 1997–1999",
+      "streamingUrl": "https://open.spotify.com/album/1mJFgPeuLhU1PzLNBURdJC"
+    },
+    {
+      "id": "mb-weezer-blue",
+      "title": "Weezer (Blue Album)",
+      "artist": "Weezer",
+      "year": 1994,
+      "tags": [
+        "power-pop",
+        "rock",
+        "nostalgic"
+      ],
+      "curatorNote": "Zero-irony guitar hooks built to sing along with friends.",
+      "story": "Crisp, earnest, and wildly catchy — a perfect snapshot of garage rehearsals turning into stadium melodies.",
+      "listenFor": "The dramatic solo build concluding Only in Dreams.",
+      "bestMoment": "Windows down with friends.",
+      "recordedAt": "Electric Lady Studios, NYC · 1993",
+      "streamingUrl": "https://open.spotify.com/album/1xpGyKyV26uPstk1Elgp9Q"
+    },
+    {
+      "id": "mb-mm-moon",
+      "title": "The Moon & Antarctica",
+      "artist": "Modest Mouse",
+      "year": 2000,
+      "tags": [
+        "indie",
+        "alternative",
+        "expansive"
+      ],
+      "curatorNote": "Restless highway philosophy stretched across starry skies.",
+      "story": "Isaac Brock zooms out from small towns to outer space while keeping every jagged guitar riff alive.",
+      "listenFor": "The crisp acoustic groove opening 3rd Planet.",
+      "bestMoment": "Long highway trip.",
+      "recordedAt": "Clava Studios, Chicago · 1999",
+      "streamingUrl": "https://open.spotify.com/album/5SbcupirEParczvqqyUPXL"
+    },
+    {
+      "id": "mb-bts-perfect",
+      "title": "Perfect from Now On",
+      "artist": "Built to Spill",
+      "year": 1997,
+      "tags": [
+        "indie",
+        "rock",
+        "guitar"
+      ],
+      "curatorNote": "Long, winding guitar solos that never lose their heart.",
+      "story": "Every song stretches past six minutes, weaving interlocking riffs into soaring emotional payoff.",
+      "listenFor": "The patient guitar interplay building across Randy Described Eternity.",
+      "bestMoment": "Late afternoon daydream.",
+      "recordedAt": "Bear Creek Studio, Woodinville · 1996",
+      "streamingUrl": "https://open.spotify.com/album/6DlZzUnITGI5cWGTjIWSBm"
+    },
+    {
+      "id": "mb-fugazi-repeater",
+      "title": "Repeater",
+      "artist": "Fugazi",
+      "year": 1990,
+      "tags": [
+        "post-hardcore",
+        "punk",
+        "raw"
+      ],
+      "curatorNote": "Tight, rhythmic urgency driven by fierce conviction.",
+      "story": "Every bassline and snare hit locks together with zero wasted motion — furious yet remarkably melodic.",
+      "listenFor": "The unmistakable bass groove opening Waiting Room / Repeater.",
+      "bestMoment": "Energy boost with volume up.",
+      "recordedAt": "Inner Ear Studios, Arlington · 1989",
+      "streamingUrl": "https://open.spotify.com/album/3ZnF1cPxlqB48RyLiecDnv"
+    },
+    {
+      "id": "mb-ylt-heart",
+      "title": "I Can Hear the Heart Beating as One",
+      "artist": "Yo La Tengo",
+      "year": 1997,
+      "tags": [
+        "indie",
+        "dream-pop",
+        "warm"
+      ],
+      "curatorNote": "Cozy, genre-hopping warmth crafted by a band in total sync.",
+      "story": "From whispered bossa nova to fuzzy organ jams, every turn feels relaxed and deeply lived-in.",
+      "listenFor": "The steady hypnotic motorik pulse of Sugarcube.",
+      "bestMoment": "Relaxed Sunday cooking.",
+      "recordedAt": "House of Vibes, Highland Park · 1996",
+      "streamingUrl": "https://open.spotify.com/album/3NFNNMIWnByvVPvCf7LsRU"
+    },
+    {
+      "id": "mb-spiritualized-ladies",
+      "title": "Ladies and Gentlemen We Are Floating in Space",
+      "artist": "Spiritualized",
+      "year": 1997,
+      "tags": [
+        "space-rock",
+        "psychedelic",
+        "lush"
+      ],
+      "curatorNote": "Gospel choirs and fuzz guitars drifting in deep orbit.",
+      "story": "Jason Pierce treats heartbreak like a cathedral symphony, pairing fragile whispers with blinding walls of sound.",
+      "listenFor": "The overlapping lullaby melodies in the title track.",
+      "bestMoment": "Dark room, full immersion.",
+      "recordedAt": "Moles Studio, Bath · 1995–1997",
+      "streamingUrl": "https://open.spotify.com/album/56YzQ0dhmRMDryZsrjdHun"
+    },
+    {
+      "id": "mb-portishead-dummy",
+      "title": "Dummy",
+      "artist": "Portishead",
+      "year": 1994,
+      "tags": [
+        "trip-hop",
+        "noir",
+        "late-night"
+      ],
+      "curatorNote": "Vinyl crackle, spy-movie strings, and haunting late-night vocals.",
+      "story": "Sampled like a dusty 1960s film score, Dummy feels timelessly cool, shadowy, and deeply soulful.",
+      "listenFor": "The trembling guitar shimmer opening Roads.",
+      "bestMoment": "Midnight headphones in a rainy city.",
+      "recordedAt": "Coach House Studios, Bristol · 1994",
+      "streamingUrl": "https://open.spotify.com/album/3539EbNgIdEDGBKkUf4wno"
+    },
+    {
+      "id": "mb-jb-jamesblake",
+      "title": "James Blake",
+      "artist": "James Blake",
+      "year": 2011,
+      "tags": [
+        "electronic",
+        "soul",
+        "minimal"
+      ],
+      "curatorNote": "Sub-bass sighs and sparse gospel piano suspended in silence.",
+      "story": "Every pause hits as hard as the bass drop, bending soulful vocal loops into intimate late-night minimalism.",
+      "listenFor": "The warm vocal harmonies swelling in The Wilhelm Scream.",
+      "bestMoment": "Late-night quiet room.",
+      "recordedAt": "London home studio · 2010",
+      "streamingUrl": "https://open.spotify.com/album/0qY6lBQSi8IMJjHYDPdAqX"
+    },
+    {
+      "id": "mb-beck-seachange",
+      "title": "Sea Change",
+      "artist": "Beck",
+      "year": 2002,
+      "tags": [
+        "folk",
+        "acoustic",
+        "warm"
+      ],
+      "curatorNote": "Hushed acoustic heartbreak dressed in luminous strings.",
+      "story": "Stripping away irony completely, Beck lets rich Nigel Godrich string arrangements carry raw, open sorrow.",
+      "listenFor": "The warm acoustic swell launching The Golden Age.",
+      "bestMoment": "Quiet evening after rain.",
+      "recordedAt": "Ocean Way Recording, LA · 2002",
+      "streamingUrl": "https://open.spotify.com/album/5ieP11rJQvuYz0Ov3k03cy"
+    },
+    {
+      "id": "mb-sufjan-illinois",
+      "title": "Illinois",
+      "artist": "Sufjan Stevens",
+      "year": 2005,
+      "tags": [
+        "indie-folk",
+        "baroque-pop",
+        "storytelling"
+      ],
+      "curatorNote": "Playful, heartbreaking miniature epics bursting with brass and choir.",
+      "story": "Packing odd-time horns, piano sparkles, and tender stories into one generous tapestry of American memory.",
+      "listenFor": "The delicate hush descending across Casimir Pulaski Day.",
+      "bestMoment": "Long cozy weekend afternoon.",
+      "recordedAt": "New Jerusalem Recorders, Clarksboro · 2004",
+      "streamingUrl": "https://open.spotify.com/album/7j8lfKDdL7vE8OAM4cA3W3"
+    },
+    {
+      "id": "mb-microphones-glow",
+      "title": "The Glow Pt. 2",
+      "artist": "The Microphones",
+      "year": 2001,
+      "tags": [
+        "indie-folk",
+        "lo-fi",
+        "intimate"
+      ],
+      "curatorNote": "Crackling acoustic fog glowing like a campfire in the woods.",
+      "story": "Phil Elverum records thunderous drums, soft guitars, and tape hiss right next to each other, creating a vivid tactile world.",
+      "listenFor": "The breathless transition from I Want Wind to Go into The Glow Pt. 2.",
+      "bestMoment": "Autumn dusk walk.",
+      "recordedAt": "Dub Narcotic Studio, Olympia · 2000–2001",
+      "streamingUrl": "https://open.spotify.com/album/6QYoRO2sXThCORAifrP4Bl"
+    },
+    {
+      "id": "mb-ti-lonerism",
+      "title": "Lonerism",
+      "artist": "Tame Impala",
+      "year": 2012,
+      "tags": [
+        "psychedelic",
+        "rock",
+        "lush"
+      ],
+      "curatorNote": "Swirling tape phasers wrapping daydream loneliness in bright color.",
+      "story": "Kevin Parker played nearly every note himself, blending crisp hip-hop-leaning drums with dizzying 1960s pop glow.",
+      "listenFor": "The soaring synth chorus bursting open in Apocalypse Dreams.",
+      "bestMoment": "Bright afternoon walk with sunglasses.",
+      "recordedAt": "Perth & Paris home studios · 2011–2012",
+      "streamingUrl": "https://open.spotify.com/album/3C2MFZ2iHotUQOSBzdSvM7"
+    },
+    {
+      "id": "mb-strokes-isthisit",
+      "title": "Is This It",
+      "artist": "The Strokes",
+      "year": 2001,
+      "tags": [
+        "indie-rock",
+        "garage",
+        "classic"
+      ],
+      "curatorNote": "Crisp, effortless downtown guitars with zero wasted seconds.",
+      "story": "Eleven lean songs of interlocking riffs and cool detachment that instantly felt like a classic on day one.",
+      "listenFor": "The interlocking twin guitars gliding through Hard to Explain.",
+      "bestMoment": "Friday night heading out.",
+      "recordedAt": "Transporterraum, NYC · 2001",
+      "streamingUrl": "https://open.spotify.com/album/2k8KgmDp9oHrmu0MIj4XDE"
+    },
+    {
+      "id": "mb-lcd-soundofsilver",
+      "title": "Sound of Silver",
+      "artist": "LCD Soundsystem",
+      "year": 2007,
+      "tags": [
+        "dance-punk",
+        "electronic",
+        "nostalgic"
+      ],
+      "curatorNote": "Cowbell grooves giving way to devastatingly tender piano.",
+      "story": "James Murphy pairs wry, encyclopedic dance-floor energy with disarming honesty about growing older with friends.",
+      "listenFor": "The sudden emotional bloom when drums drop in All My Friends.",
+      "bestMoment": "Kitchen hangout turning into a dance floor.",
+      "recordedAt": "DFA Studios, NYC · 2006",
+      "streamingUrl": "https://open.spotify.com/album/1R8kkopLT4IAxzMMkjic6X"
+    },
+    {
+      "id": "mb-mac-saladdays",
+      "title": "Salad Days",
+      "artist": "Mac DeMarco",
+      "year": 2014,
+      "tags": [
+        "indie",
+        "jangle-pop",
+        "calm"
+      ],
+      "curatorNote": "Warped chorus guitars humming with sun-bleached calm.",
+      "story": "Recorded relaxed on analog tape, Salad Days radiates easygoing humor and quiet honesty about your early twenties.",
+      "listenFor": "The hazy synth drift floating across Chamber of Reflection.",
+      "bestMoment": "Slow Sunday afternoon breeze.",
+      "recordedAt": "Bedford-Stuyvesant apartment, Brooklyn · 2013",
+      "streamingUrl": "https://open.spotify.com/album/1l9d1Zj9Iv2eOcdObVhdMy"
+    },
+    {
+      "id": "mb-duster-stratosphere",
+      "title": "Stratosphere",
+      "artist": "Duster",
+      "year": 1998,
+      "tags": [
+        "slowcore",
+        "lo-fi",
+        "late-night"
+      ],
+      "curatorNote": "Weightless, slow-motion guitars drifting like distant satellites.",
+      "story": "Softly distorted and deeply unhurried, Stratosphere feels like floating halfway between sleep and waking.",
+      "listenFor": "The warm fuzz drift carrying Inside Out.",
+      "bestMoment": "3 AM headphones.",
+      "recordedAt": "San Jose home studio · 1997–1998",
+      "streamingUrl": "https://open.spotify.com/album/35QrvQ2SlbEwZD8oq2yxBH"
     }
   ]
 }

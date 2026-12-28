@@ -224,12 +224,25 @@ fun MusicMindApp(
                 composable<MusicMindRoute.Lists> {
                     ListsScreen(
                         lists = userLists,
+                        catalogAlbums = seedAlbums,
                         onListClick = { listId ->
                             navController.navigate(MusicMindRoute.ListDetail(listId))
                         },
                         onCreateList = { name ->
                             scope.launch {
                                 appContainer.userListRepository.createList(name)
+                            }
+                        },
+                        onBuildCrate = { name, albums ->
+                            scope.launch {
+                                val listId = appContainer.userListRepository.createList(
+                                    name = name,
+                                    description = "Built from your picks",
+                                )
+                                albums.forEach { album ->
+                                    appContainer.userListRepository.addAlbumToList(listId, album.id)
+                                }
+                                navController.navigate(MusicMindRoute.ListDetail(listId))
                             }
                         },
                     )
