@@ -21,16 +21,15 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // Update with your hosted raw GitHub seed catalog URL when ready
         buildConfigField(
             "String",
             "SEED_CATALOG_URL",
-            "\"https://raw.githubusercontent.com/raincoatmouse/music-mind-seed/main/seed_albums.json\"",
+            "\"https://raw.githubusercontent.com/RamaKrishnaBodavula/musicmindrevive/main/app/src/main/assets/seed_albums.json\"",
         )
         buildConfigField(
             "String",
             "MUSICBRAINZ_USER_AGENT",
-            "\"MusicMind/0.1.0 (https://github.com/raincoatmouse/MusicMind)\"",
+            "\"MusicMind/0.1.0 (https://github.com/RamaKrishnaBodavula/musicmindrevive)\"",
         )
     }
 
