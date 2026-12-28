@@ -257,16 +257,23 @@ fun VinylPlayerOverlay(
         }
     val artBitmap = remember(rawBitmap) { rawBitmap?.asImageBitmap() }
 
-    // Extract dominant + vibrant colors from embedded cover art using Palette
-    val paletteColors =
+    // Extract 4 distinct rich swatches from embedded cover art for a fluid multi-color mesh backdrop
+    val meshColors =
         remember(rawBitmap) {
             if (rawBitmap == null) {
-                Color(0xFF2D4356) to Color(0xFF4F6F8C)
+                listOf(
+                    Color(0xFF1F3B5B),
+                    Color(0xFF4A2E5C),
+                    Color(0xFF1C4E4F),
+                    Color(0xFF2B2D42),
+                )
             } else {
                 val p = runCatching { Palette.from(rawBitmap).generate() }.getOrNull()
-                val dominant = p?.getDominantColor(0xFF2D4356.toInt()) ?: 0xFF2D4356.toInt()
-                val vibrant = p?.getVibrantColor(dominant) ?: dominant
-                Color(dominant) to Color(vibrant)
+                val dominant = Color(p?.getDominantColor(0xFF1F3B5B.toInt()) ?: 0xFF1F3B5B.toInt())
+                val vibrant = Color(p?.getVibrantColor(p.getMutedColor(0xFF4A2E5C.toInt())) ?: 0xFF4A2E5C.toInt())
+                val muted = Color(p?.getMutedColor(p.getLightMutedColor(0xFF1C4E4F.toInt())) ?: 0xFF1C4E4F.toInt())
+                val darkVibrant = Color(p?.getDarkVibrantColor(p.getDarkMutedColor(0xFF2B2D42.toInt())) ?: 0xFF2B2D42.toInt())
+                listOf(vibrant, muted, dominant, darkVibrant)
             }
         }
 
@@ -293,20 +300,30 @@ fun VinylPlayerOverlay(
         label = "tonearm_angle",
     )
 
-    // Smooth full-screen rhythm breathing glow pulse (animated transition prevents seek flicker)
+    // Smooth ambient drift + breathing glow (animated transition prevents seek flicker)
     val pulseTransition = rememberInfiniteTransition(label = "ambient_pulse")
-    val rawPulse by pulseTransition.animateFloat(
-        initialValue = 0.28f,
-        targetValue = 0.50f,
+    val driftPhase by pulseTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
         animationSpec =
             infiniteRepeatable(
-                animation = tween(durationMillis = 2_000),
+                animation = tween(durationMillis = 11_000, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse,
+            ),
+        label = "mesh_drift",
+    )
+    val rawPulse by pulseTransition.animateFloat(
+        initialValue = 0.36f,
+        targetValue = 0.56f,
+        animationSpec =
+            infiniteRepeatable(
+                animation = tween(durationMillis = 2_800),
                 repeatMode = RepeatMode.Reverse,
             ),
         label = "glow_pulse",
     )
     val glowAlpha by animateFloatAsState(
-        targetValue = if (state.isPlaying) rawPulse else 0.24f,
+        targetValue = if (state.isPlaying) rawPulse else 0.28f,
         animationSpec = tween(durationMillis = 480),
         label = "glow_alpha_smooth",
     )
@@ -344,23 +361,73 @@ fun VinylPlayerOverlay(
                     )
                 },
     ) {
-        // Rich multi-stop Palette-extracted full-screen ambient gradient
+        // Fluid Apple Music-inspired multi-orb radial mesh gradient
         if (atmosphericBlurEnabled) {
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                colors =
-                                    listOf(
-                                        paletteColors.second.copy(alpha = glowAlpha),
-                                        paletteColors.first.copy(alpha = glowAlpha * 0.7f),
-                                        bgColor.copy(alpha = 0.96f),
-                                    ),
-                            ),
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val w = size.width
+                val h = size.height
+                val p = driftPhase
+
+                // Subtle deep base wash
+                drawRect(
+                    brush =
+                        Brush.verticalGradient(
+                            colors =
+                                listOf(
+                                    meshColors[3].copy(alpha = glowAlpha * 0.65f),
+                                    bgColor.copy(alpha = 0.94f),
+                                ),
                         ),
-            )
+                )
+
+                // Orb 1: top-left drifting vibrant glow
+                drawCircle(
+                    brush =
+                        Brush.radialGradient(
+                            colors =
+                                listOf(
+                                    meshColors[0].copy(alpha = glowAlpha * 0.95f),
+                                    Color.Transparent,
+                                ),
+                            center = Offset(w * (0.18f + 0.34f * p), h * (0.16f + 0.14f * p)),
+                            radius = w * 0.92f,
+                        ),
+                    center = Offset(w * (0.18f + 0.34f * p), h * (0.16f + 0.14f * p)),
+                    radius = w * 0.92f,
+                )
+
+                // Orb 2: mid-right drifting muted/secondary glow
+                drawCircle(
+                    brush =
+                        Brush.radialGradient(
+                            colors =
+                                listOf(
+                                    meshColors[1].copy(alpha = glowAlpha * 0.85f),
+                                    Color.Transparent,
+                                ),
+                            center = Offset(w * (0.86f - 0.32f * p), h * (0.42f + 0.12f * p)),
+                            radius = w * 0.88f,
+                        ),
+                    center = Offset(w * (0.86f - 0.32f * p), h * (0.42f + 0.12f * p)),
+                    radius = w * 0.88f,
+                )
+
+                // Orb 3: lower-center soft dominant bloom
+                drawCircle(
+                    brush =
+                        Brush.radialGradient(
+                            colors =
+                                listOf(
+                                    meshColors[2].copy(alpha = glowAlpha * 0.68f),
+                                    Color.Transparent,
+                                ),
+                            center = Offset(w * (0.36f + 0.28f * (1f - p)), h * (0.76f - 0.10f * p)),
+                            radius = w * 0.90f,
+                        ),
+                    center = Offset(w * (0.36f + 0.28f * (1f - p)), h * (0.76f - 0.10f * p)),
+                    radius = w * 0.90f,
+                )
+            }
         }
 
         Column(

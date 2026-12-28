@@ -291,7 +291,7 @@ fun AlbumDetailScreen(
 
                                 currentAlbum.tracks.isEmpty() -> {
                                     Text(
-                                        text = "Connect to the internet to fetch the tracklist.",
+                                        text = "Couldn't load tracklist yet — tap refresh above to retry.",
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         modifier = Modifier.padding(spacing.md),

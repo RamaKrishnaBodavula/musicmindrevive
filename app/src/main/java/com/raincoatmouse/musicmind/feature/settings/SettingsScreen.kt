@@ -143,7 +143,7 @@ fun SettingsScreen(
 
         Spacer(modifier = Modifier.height(spacing.xs))
         Text(
-            text = "Music Mind · Revived v0.1.0\ncom.raincoatmouse.musicmind",
+            text = "Music Mind · v${com.raincoatmouse.musicmind.BuildConfig.VERSION_NAME}",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = spacing.xxs),

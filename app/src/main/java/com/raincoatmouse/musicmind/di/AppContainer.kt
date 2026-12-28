@@ -48,6 +48,8 @@ class AppContainer(context: Context) {
 
     private val musicBrainzOkHttpClient: OkHttpClient =
         baseOkHttpClient.newBuilder()
+            .connectTimeout(java.time.Duration.ofSeconds(6))
+            .readTimeout(java.time.Duration.ofSeconds(8))
             .addInterceptor(
                 RateLimiterInterceptor(
                     minIntervalMs = 1_100L,
