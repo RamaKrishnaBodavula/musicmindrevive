@@ -323,18 +323,29 @@ class AlbumRepositoryImpl(
     override suspend fun resolveStreamingLinks(album: Album): List<com.raincoatmouse.musicmind.domain.model.StreamingLink> =
         withContext(Dispatchers.IO) {
             val seedUrl = seedAlbumDao.getById(album.id)?.streamingUrl
-            if (!seedUrl.isNullOrBlank() && odesliApi != null) {
-                val resolved =
+            val directSpotifyUrl = seedUrl?.takeIf { it.contains("open.spotify.com/") }
+            val directAppleMusicUrl =
+                if (iTunesApi != null) {
                     runCatching {
-                        com.raincoatmouse.musicmind.core.network.StreamingLinkResolver.mapOdesliLinks(
-                            odesliApi.getLinks(seedUrl),
+                        val res =
+                            iTunesApi.searchAlbum(
+                                term = "${album.title} ${album.artistName}",
+                                limit = 5,
+                            )
+                        com.raincoatmouse.musicmind.core.network.StreamingLinkResolver.findMatchingAppleMusicAlbumUrl(
+                            results = res.results,
+                            albumTitle = album.title,
+                            artistName = album.artistName,
                         )
                     }.getOrNull()
-                if (!resolved.isNullOrEmpty()) return@withContext resolved
-            }
-            com.raincoatmouse.musicmind.core.network.StreamingLinkResolver.fallbackSearchLinks(
+                } else {
+                    null
+                }
+            com.raincoatmouse.musicmind.core.network.StreamingLinkResolver.buildLinks(
                 albumTitle = album.title,
                 artistName = album.artistName,
+                directSpotifyUrl = directSpotifyUrl,
+                directAppleMusicUrl = directAppleMusicUrl,
             )
         }
 

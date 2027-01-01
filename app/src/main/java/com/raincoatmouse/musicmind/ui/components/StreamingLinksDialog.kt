@@ -112,8 +112,14 @@ fun StreamingLinksDialog(
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
+                                val isDirect = StreamingLinkResolver.isDirectAlbumUrl(link.url)
                                 Text(
-                                    text = brand.subtitle,
+                                    text =
+                                        if (isDirect) {
+                                            "Open album"
+                                        } else {
+                                            "Search on ${StreamingLinkResolver.displayName(link.platform)}"
+                                        },
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )

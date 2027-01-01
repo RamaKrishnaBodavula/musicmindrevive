@@ -32,6 +32,6 @@ class StreamingLinksTest {
 
         assertEquals(4, links.size)
         assertTrue(links.first().url.contains("open.spotify.com/search/"))
-        assertTrue(links.first().url.contains("Kind+of+Blue"))
+        assertTrue(links.first().url.contains("Kind%20of%20Blue"))
     }
 }
