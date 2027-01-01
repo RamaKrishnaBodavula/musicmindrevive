@@ -17,11 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.rounded.Album
-import androidx.compose.material.icons.rounded.GraphicEq
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Waves
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -33,9 +28,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.raincoatmouse.musicmind.R
 import com.raincoatmouse.musicmind.core.network.StreamingLinkResolver
 import com.raincoatmouse.musicmind.domain.model.StreamingLink
 import com.raincoatmouse.musicmind.domain.model.StreamingPlatform
@@ -99,10 +95,10 @@ fun StreamingLinksDialog(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Icon(
-                                    imageVector = brand.icon,
+                                    painter = painterResource(id = brand.drawableRes),
                                     contentDescription = null,
                                     tint = brand.fgColor,
-                                    modifier = Modifier.size(20.dp),
+                                    modifier = Modifier.size(22.dp),
                                 )
                             }
                             Spacer(modifier = Modifier.width(spacing.sm))
@@ -148,22 +144,21 @@ fun StreamingLinksDialog(
 private data class PlatformBrandStyle(
     val bgColor: Color,
     val fgColor: Color,
-    val icon: ImageVector,
-    val subtitle: String,
+    val drawableRes: Int,
 )
 
 private fun platformBrand(platform: StreamingPlatform): PlatformBrandStyle =
     when (platform) {
         StreamingPlatform.SPOTIFY ->
-            PlatformBrandStyle(Color(0xFF1DB954), Color(0xFF0A0A0C), Icons.Rounded.GraphicEq, "Open in Spotify")
+            PlatformBrandStyle(Color(0xFF1DB954), Color(0xFF0A0A0C), R.drawable.ic_brand_spotify)
         StreamingPlatform.APPLE_MUSIC ->
-            PlatformBrandStyle(Color(0xFFFA243C), Color.White, Icons.Rounded.MusicNote, "Open in Apple Music")
+            PlatformBrandStyle(Color(0xFFFA243C), Color.White, R.drawable.ic_brand_apple_music)
         StreamingPlatform.YOUTUBE_MUSIC ->
-            PlatformBrandStyle(Color(0xFFFF0000), Color.White, Icons.Rounded.PlayArrow, "Open in YouTube Music")
+            PlatformBrandStyle(Color(0xFFFF0000), Color.White, R.drawable.ic_brand_youtube_music)
         StreamingPlatform.TIDAL ->
-            PlatformBrandStyle(Color(0xFF0F172A), Color(0xFF38BDF8), Icons.Rounded.Waves, "Open in Tidal")
+            PlatformBrandStyle(Color(0xFF0A0A0C), Color.White, R.drawable.ic_brand_tidal)
         StreamingPlatform.BANDCAMP ->
-            PlatformBrandStyle(Color(0xFF1DA0C3), Color.White, Icons.Rounded.Album, "Open in Bandcamp")
+            PlatformBrandStyle(Color(0xFF1DA0C3), Color.White, R.drawable.ic_brand_bandcamp)
         StreamingPlatform.ASK ->
-            PlatformBrandStyle(Color(0xFF3A3A42), Color.White, Icons.Rounded.MusicNote, "Choose app")
+            PlatformBrandStyle(Color(0xFF3A3A42), Color.White, R.drawable.ic_brand_apple_music)
     }
