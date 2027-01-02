@@ -197,6 +197,27 @@ fun MusicMindApp(
             currentDestination?.hasRoute(tab.route::class) == true
         }
 
+    val openListenFor: (Album) -> Unit = { album ->
+        scope.launch {
+            val resolved = appContainer.albumRepository.resolveStreamingLinks(album)
+            val preferred = preferences.preferredStreamingPlatform
+            val direct =
+                if (preferred != StreamingPlatform.ASK) {
+                    resolved.firstOrNull { it.platform == preferred }
+                } else {
+                    null
+                }
+            if (direct != null) {
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(direct.url))
+                runCatching { context.startActivity(intent) }
+            } else {
+                streamingDialogAlbum = album
+                streamingLinks = resolved
+                streamingLoading = false
+            }
+        }
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
@@ -254,26 +275,7 @@ fun MusicMindApp(
                         isLoading = isSpotlightLoading,
                         transitionDirection = spotlightDirection,
                         dynamicTintEnabled = preferences.dynamicArtworkTintEnabled,
-                        onListenClick = { album ->
-                            scope.launch {
-                                val resolved = appContainer.albumRepository.resolveStreamingLinks(album)
-                                val preferred = preferences.preferredStreamingPlatform
-                                val direct =
-                                    if (preferred != StreamingPlatform.ASK) {
-                                        resolved.firstOrNull { it.platform == preferred }
-                                    } else {
-                                        null
-                                    }
-                                if (direct != null) {
-                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(direct.url))
-                                    runCatching { context.startActivity(intent) }
-                                } else {
-                                    streamingDialogAlbum = album
-                                    streamingLinks = resolved
-                                    streamingLoading = false
-                                }
-                            }
-                        },
+                        onListenClick = openListenFor,
                         onPreviousClick = {
                             if (spotlightHistory.isNotEmpty()) {
                                 overrideSpotlight = spotlightHistory.removeAt(spotlightHistory.lastIndex)
@@ -403,6 +405,7 @@ fun MusicMindApp(
                         onSaveAlbum = { albumId ->
                             saveToListAlbumId = albumId
                         },
+                        onListenClick = openListenFor,
                         onOpenArtist = { artistName ->
                             navController.navigate(MusicMindRoute.ArtistDetail(artistName))
                         },
@@ -525,6 +528,11 @@ fun MusicMindApp(
                 links = streamingLinks,
                 isLoading = streamingLoading,
                 onDismiss = { streamingDialogAlbum = null },
+                onRememberPlatform = { platform ->
+                    scope.launch {
+                        appContainer.preferencesDataStore.setPreferredStreaming(platform)
+                    }
+                },
             )
         }
 

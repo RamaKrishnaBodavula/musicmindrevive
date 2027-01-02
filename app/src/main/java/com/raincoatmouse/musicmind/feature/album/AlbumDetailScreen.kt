@@ -1,11 +1,14 @@
 package com.raincoatmouse.musicmind.feature.album
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,8 +29,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -38,6 +42,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,14 +51,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.raincoatmouse.musicmind.core.common.LrcParser
 import com.raincoatmouse.musicmind.domain.model.Album
+import com.raincoatmouse.musicmind.domain.model.Credit
 import com.raincoatmouse.musicmind.domain.model.Lyrics
 import com.raincoatmouse.musicmind.domain.model.Track
 import com.raincoatmouse.musicmind.domain.repository.AlbumRepository
+import com.raincoatmouse.musicmind.ui.components.AlbumCoverImage
 import com.raincoatmouse.musicmind.ui.components.EditorialDivider
-import com.raincoatmouse.musicmind.ui.components.GlassPanel
 import com.raincoatmouse.musicmind.ui.theme.MusicMindTheme
 import kotlinx.coroutines.launch
 
@@ -66,6 +76,7 @@ fun AlbumDetailScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     initialAlbum: Album? = null,
+    onListenClick: ((Album) -> Unit)? = null,
 ) {
     val spacing = MusicMindTheme.spacing
     val radius = MusicMindTheme.radius
@@ -158,242 +169,341 @@ fun AlbumDetailScreen(
 
             album != null -> {
                 val currentAlbum = album!!
+                val scrollState = rememberScrollState()
+                val stickyThresholdPx = with(LocalDensity.current) { 260.dp.toPx() }
+                val showStickyTitle by remember {
+                    derivedStateOf { scrollState.value > stickyThresholdPx }
+                }
 
-                Column(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = spacing.lg)
-                            .padding(top = spacing.sm, bottom = spacing.xxl),
-                    verticalArrangement = Arrangement.spacedBy(spacing.lg),
-                ) {
-                    // Compact top navigation bar
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                Column(modifier = Modifier.fillMaxSize()) {
+                    // Compact pinned top bar: Back, fading title on scroll, Play or Refresh
+                    Column(
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .background(bgColor),
                     ) {
-                        Surface(
-                            onClick = onBack,
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
-                            modifier = Modifier.size(touch.min),
+                        Row(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = spacing.sm, vertical = spacing.xs),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
+                            IconButton(
+                                onClick = onBack,
+                                modifier = Modifier.size(touch.min),
+                            ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                                     contentDescription = "Back",
-                                    tint = MaterialTheme.colorScheme.onSurface,
+                                    tint = MaterialTheme.colorScheme.onBackground,
                                 )
+                            }
+                            Box(modifier = Modifier.weight(1f)) {
+                                androidx.compose.animation.AnimatedVisibility(
+                                    visible = showStickyTitle,
+                                    enter = fadeIn(tween(180)),
+                                    exit = fadeOut(tween(140)),
+                                ) {
+                                    Text(
+                                        text = currentAlbum.title,
+                                        style = MaterialTheme.typography.titleLarge,
+                                        color = MaterialTheme.colorScheme.onBackground,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.padding(horizontal = spacing.xs),
+                                    )
+                                }
+                            }
+                            if (showStickyTitle && onListenClick != null) {
+                                Surface(
+                                    onClick = { onListenClick(currentAlbum) },
+                                    shape = CircleShape,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier =
+                                        Modifier
+                                            .padding(end = spacing.xs)
+                                            .size(38.dp),
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.PlayArrow,
+                                            contentDescription = "Listen",
+                                            tint = MaterialTheme.colorScheme.onPrimary,
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                    }
+                                }
+                            } else {
+                                IconButton(
+                                    onClick = { loadAlbum(forceRefresh = true) },
+                                    modifier = Modifier.size(touch.min),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Refresh,
+                                        contentDescription = "Refresh tracklist",
+                                        tint = MaterialTheme.colorScheme.onBackground,
+                                    )
+                                }
                             }
                         }
-                        Surface(
-                            onClick = { loadAlbum(forceRefresh = true) },
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
-                            modifier = Modifier.size(touch.min),
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Refresh,
-                                    contentDescription = "Refresh tracklist",
-                                    tint = MaterialTheme.colorScheme.onSurface,
-                                )
-                            }
+                        if (showStickyTitle) {
+                            EditorialDivider()
                         }
                     }
 
-                    // Album art + title, artist, year & total runtime
-                    val totalRuntimeMs = currentAlbum.tracks.mapNotNull { it.durationMs }.sum()
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(spacing.md),
-                        verticalAlignment = Alignment.CenterVertically,
+                    Column(
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .verticalScroll(scrollState)
+                                .padding(horizontal = spacing.lg)
+                                .padding(top = spacing.xs, bottom = spacing.xxl),
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        com.raincoatmouse.musicmind.ui.components.AlbumCoverImage(
+                        // Centered framed square cover art
+                        AlbumCoverImage(
                             albumId = currentAlbum.id,
                             tags = currentAlbum.genres,
                             coverUrl = currentAlbum.coverUrl,
                             contentDescription = "${currentAlbum.title} cover art",
                             modifier =
                                 Modifier
-                                    .size(92.dp)
+                                    .size(216.dp)
                                     .clip(RoundedCornerShape(radius.card)),
                         )
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(spacing.xxs),
+
+                        Spacer(modifier = Modifier.height(spacing.lg))
+
+                        Text(
+                            text = currentAlbum.title,
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+
+                        Spacer(modifier = Modifier.height(spacing.xxs))
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier =
+                                Modifier
+                                    .clip(RoundedCornerShape(radius.pill))
+                                    .clickable { onOpenArtist(currentAlbum.artistName) }
+                                    .padding(horizontal = spacing.xs, vertical = spacing.xxs),
                         ) {
                             Text(
-                                text = currentAlbum.title,
-                                style = MaterialTheme.typography.headlineSmall,
+                                text = currentAlbum.artistName,
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                                 color = MaterialTheme.colorScheme.onBackground,
-                                maxLines = 2,
+                            )
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+
+                        // Compact single metadata line: 1993 · 42 min · 12 tracks · grunge
+                        val totalRuntimeMs = currentAlbum.tracks.mapNotNull { it.durationMs }.sum()
+                        val meta =
+                            listOfNotNull(
+                                currentAlbum.releaseYear?.toString(),
+                                totalRuntimeMs.takeIf { it > 0L }?.let { formatTotalRuntime(it) },
+                                currentAlbum.tracks.size.takeIf { it > 0 }?.let { "$it tracks" },
+                                currentAlbum.genres.firstOrNull(),
+                            ).joinToString(" · ")
+                        if (meta.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(spacing.xxs))
+                            Text(
+                                text = meta,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            Text(
-                                text = currentAlbum.artistName,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.clickable { onOpenArtist(currentAlbum.artistName) },
-                            )
-                            val meta =
-                                listOfNotNull(
-                                    currentAlbum.releaseYear?.toString(),
-                                    totalRuntimeMs.takeIf { it > 0L }?.let { formatTotalRuntime(it) },
-                                    currentAlbum.tracks.size.takeIf { it > 0 }?.let { "$it tracks" },
-                                ).joinToString(" · ")
-                            if (meta.isNotBlank()) {
-                                Text(
-                                    text = meta,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
                         }
-                    }
 
-                    // Save to list button
-                    Button(
-                        onClick = { onSaveAlbum(currentAlbum.id) },
-                        shape = RoundedCornerShape(radius.pill),
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = touch.primaryButtonHeight),
-                    ) {
-                        Icon(
-                            imageVector = androidx.compose.material.icons.Icons.Rounded.BookmarkBorder,
-                            contentDescription = null,
-                        )
-                        Spacer(modifier = Modifier.width(spacing.xs))
-                        Text("Save to list")
-                    }
+                        Spacer(modifier = Modifier.height(spacing.lg))
 
-                    // Genre tags
-                    if (currentAlbum.genres.isNotEmpty()) {
-                        com.raincoatmouse.musicmind.ui.components.GenreTagRow(tags = currentAlbum.genres)
-                    }
-
-                    // Tracklist (tap any track for LRCLIB lyrics)
-                    Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                        Text(
-                            text = "Tracklist",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onBackground,
-                        )
-                        GlassPanel(modifier = Modifier.fillMaxWidth()) {
-                            when {
-                                isLoading && currentAlbum.tracks.isEmpty() -> {
-                                    TracklistSkeleton()
-                                }
-
-                                currentAlbum.tracks.isEmpty() -> {
+                        // Balanced Listen + Save action pills
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (onListenClick != null) {
+                                Button(
+                                    onClick = { onListenClick(currentAlbum) },
+                                    shape = RoundedCornerShape(radius.pill),
+                                    modifier =
+                                        Modifier
+                                            .weight(1f)
+                                            .heightIn(min = touch.primaryButtonHeight),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.PlayArrow,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                    Spacer(modifier = Modifier.width(spacing.xxs))
                                     Text(
-                                        text = "Couldn't load tracklist yet — tap refresh above to retry.",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.padding(spacing.md),
+                                        text = "Listen",
+                                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                                     )
                                 }
+                                Surface(
+                                    onClick = { onSaveAlbum(currentAlbum.id) },
+                                    shape = RoundedCornerShape(radius.pill),
+                                    color = MaterialTheme.colorScheme.surfaceVariant,
+                                    modifier = Modifier.heightIn(min = touch.primaryButtonHeight),
+                                ) {
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier.padding(horizontal = spacing.xl),
+                                    ) {
+                                        Text(
+                                            text = "Save",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                    }
+                                }
+                            } else {
+                                Button(
+                                    onClick = { onSaveAlbum(currentAlbum.id) },
+                                    shape = RoundedCornerShape(radius.pill),
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .heightIn(min = touch.primaryButtonHeight),
+                                ) {
+                                    Text(
+                                        text = "Save to list",
+                                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                                    )
+                                }
+                            }
+                        }
 
-                                else -> {
-                                    Column(modifier = Modifier.padding(horizontal = spacing.md)) {
-                                        currentAlbum.tracks.forEachIndexed { index, track ->
-                                            Row(
-                                                modifier =
-                                                    Modifier
-                                                        .fillMaxWidth()
-                                                        .heightIn(min = touch.listRowMin)
-                                                        .clickable { openLyricsFor(track) }
-                                                        .padding(vertical = spacing.xs),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                            ) {
+                        Spacer(modifier = Modifier.height(spacing.lg))
+                        EditorialDivider()
+
+                        // Flat hairline-divided Tracklist (tap any track for LRCLIB lyrics)
+                        when {
+                            isLoading && currentAlbum.tracks.isEmpty() -> {
+                                TracklistSkeleton()
+                            }
+
+                            currentAlbum.tracks.isEmpty() -> {
+                                Text(
+                                    text = "Couldn't load tracklist yet — tap refresh above to retry.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = spacing.xl),
+                                )
+                            }
+
+                            else -> {
+                                Column(modifier = Modifier.fillMaxWidth()) {
+                                    currentAlbum.tracks.forEachIndexed { index, track ->
+                                        Row(
+                                            modifier =
+                                                Modifier
+                                                    .fillMaxWidth()
+                                                    .heightIn(min = touch.listRowMin)
+                                                    .clickable { openLyricsFor(track) }
+                                                    .padding(vertical = spacing.sm),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Text(
+                                                text = track.number.toString(),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.width(30.dp),
+                                            )
+                                            Text(
+                                                text = track.title,
+                                                style = MaterialTheme.typography.bodyLarge,
+                                                color = MaterialTheme.colorScheme.onBackground,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.weight(1f),
+                                            )
+                                            track.durationMs?.let { ms ->
+                                                Spacer(modifier = Modifier.width(spacing.sm))
                                                 Text(
-                                                    text = track.number.toString(),
-                                                    style = MaterialTheme.typography.labelSmall,
+                                                    text = formatDuration(ms),
+                                                    style = MaterialTheme.typography.bodyMedium,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    modifier = Modifier.width(28.dp),
                                                 )
-                                                Text(
-                                                    text = track.title,
-                                                    style = MaterialTheme.typography.bodyLarge,
-                                                    color = MaterialTheme.colorScheme.onSurface,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis,
-                                                    modifier = Modifier.weight(1f),
-                                                )
-                                                track.durationMs?.let { ms ->
-                                                    Spacer(modifier = Modifier.width(spacing.sm))
-                                                    Text(
-                                                        text = formatDuration(ms),
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    )
-                                                }
                                             }
-                                            if (index < currentAlbum.tracks.lastIndex) {
-                                                EditorialDivider()
-                                            }
+                                        }
+                                        if (index < currentAlbum.tracks.lastIndex) {
+                                            EditorialDivider()
                                         }
                                     }
                                 }
                             }
                         }
-                    }
 
-                    // Credits
-                    // Credits (shows MusicBrainz relations or falls back cleanly to core artist/recording info)
-                    val displayCredits =
-                        currentAlbum.credits.ifEmpty {
-                            listOfNotNull(
-                                com.raincoatmouse.musicmind.domain.model.Credit(
-                                    role = "Artist",
-                                    personName = currentAlbum.artistName,
-                                ),
-                                currentAlbum.recordedAt?.takeIf { it.isNotBlank() }?.let {
-                                    com.raincoatmouse.musicmind.domain.model.Credit(
-                                        role = "Recorded",
-                                        personName = it,
-                                    )
-                                },
+                        // Flat hairline-divided Credits section
+                        val displayCredits =
+                            currentAlbum.credits.ifEmpty {
+                                listOfNotNull(
+                                    Credit(
+                                        role = "Artist",
+                                        personName = currentAlbum.artistName,
+                                    ),
+                                    currentAlbum.recordedAt?.takeIf { it.isNotBlank() }?.let {
+                                        Credit(
+                                            role = "Recorded",
+                                            personName = it,
+                                        )
+                                    },
+                                )
+                            }
+
+                        Spacer(modifier = Modifier.height(spacing.xl))
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.Start,
+                        ) {
+                            Text(
+                                text = "Credits",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onBackground,
                             )
-                        }
-                    Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                        Text(
-                            text = "Credits",
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onBackground,
-                        )
-                        GlassPanel(modifier = Modifier.fillMaxWidth()) {
-                            Column(modifier = Modifier.padding(horizontal = spacing.md)) {
-                                displayCredits.forEachIndexed { index, credit ->
-                                    Row(
-                                        modifier =
-                                            Modifier
-                                                .fillMaxWidth()
-                                                .padding(vertical = spacing.sm),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                    ) {
-                                        Text(
-                                            text = credit.role,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.padding(end = spacing.md),
-                                        )
-                                        Text(
-                                            text = credit.personName,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                    }
-                                    if (index < displayCredits.lastIndex) {
-                                        EditorialDivider()
-                                    }
+                            Spacer(modifier = Modifier.height(spacing.sm))
+                            displayCredits.forEach { credit ->
+                                Column(
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = spacing.sm),
+                                    verticalArrangement = Arrangement.spacedBy(spacing.xxs),
+                                ) {
+                                    Text(
+                                        text = credit.role,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    Text(
+                                        text = credit.personName,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onBackground,
+                                    )
                                 }
+                                EditorialDivider()
                             }
                         }
                     }
@@ -469,7 +579,7 @@ fun AlbumDetailScreen(
                                 val text =
                                     lyricsData?.plainLyrics
                                         ?.takeIf { it.isNotBlank() }
-                                        ?: com.raincoatmouse.musicmind.core.common.LrcParser
+                                        ?: LrcParser
                                             .parse(lyricsData?.syncedLyrics)
                                             .joinToString("\n") { it.text }
                                             .takeIf { it.isNotBlank() }
@@ -537,14 +647,14 @@ private fun TracklistSkeleton() {
     )
     val barColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha)
 
-    Column(modifier = Modifier.padding(horizontal = spacing.md, vertical = spacing.xs)) {
+    Column(modifier = Modifier.fillMaxWidth()) {
         repeat(6) { idx ->
             Row(
                 modifier =
                     Modifier
                         .fillMaxWidth()
                         .heightIn(min = MusicMindTheme.touch.listRowMin)
-                        .padding(vertical = spacing.xs),
+                        .padding(vertical = spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
