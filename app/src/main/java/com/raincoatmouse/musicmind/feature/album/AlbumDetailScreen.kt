@@ -1,5 +1,6 @@
 package com.raincoatmouse.musicmind.feature.album
 
+import android.graphics.drawable.BitmapDrawable
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.RepeatMode
@@ -35,6 +36,7 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +46,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -51,19 +54,27 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import com.raincoatmouse.musicmind.R
 import com.raincoatmouse.musicmind.core.common.LrcParser
 import com.raincoatmouse.musicmind.domain.model.Album
 import com.raincoatmouse.musicmind.domain.model.Credit
 import com.raincoatmouse.musicmind.domain.model.Lyrics
 import com.raincoatmouse.musicmind.domain.model.Track
 import com.raincoatmouse.musicmind.domain.repository.AlbumRepository
-import com.raincoatmouse.musicmind.ui.components.AlbumCoverImage
 import com.raincoatmouse.musicmind.ui.components.EditorialDivider
+import com.raincoatmouse.musicmind.ui.livingcovers.LivingPalette
 import com.raincoatmouse.musicmind.ui.theme.MusicMindTheme
 import kotlinx.coroutines.launch
 
@@ -82,16 +93,22 @@ fun AlbumDetailScreen(
     val radius = MusicMindTheme.radius
     val touch = MusicMindTheme.touch
     val bgColor = MaterialTheme.colorScheme.background
+    val isDarkTheme = bgColor.luminance() < 0.5f
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
     var isLoading by remember(albumId) { mutableStateOf(initialAlbum == null || initialAlbum.tracks.isEmpty()) }
     var errorMessage by remember(albumId) { mutableStateOf<String?>(null) }
     var album by remember(albumId) { mutableStateOf(initialAlbum) }
+    var coverPalette by remember(albumId, isDarkTheme) {
+        mutableStateOf(LivingPalette.defaultFor(isDarkTheme))
+    }
 
     var activeLyricsTrack by remember { mutableStateOf<Track?>(null) }
     var lyricsLoading by remember { mutableStateOf(false) }
     var lyricsData by remember { mutableStateOf<Lyrics?>(null) }
     var lyricsError by remember { mutableStateOf<String?>(null) }
+    var lyricsFontStep by remember { mutableIntStateOf(1) }
 
     // System Back closes the lyrics overlay instead of popping back to Spotlight
     BackHandler(enabled = activeLyricsTrack != null) {
@@ -262,16 +279,32 @@ fun AlbumDetailScreen(
                                 .padding(top = spacing.xs, bottom = spacing.xxl),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        // Centered framed square cover art
-                        AlbumCoverImage(
-                            albumId = currentAlbum.id,
-                            tags = currentAlbum.genres,
-                            coverUrl = currentAlbum.coverUrl,
+                        // Centered framed square cover art (also extracts palette for Lyrics Reader)
+                        AsyncImage(
+                            model =
+                                ImageRequest.Builder(context)
+                                    .data(currentAlbum.coverUrl)
+                                    .allowHardware(false)
+                                    .crossfade(true)
+                                    .build(),
                             contentDescription = "${currentAlbum.title} cover art",
+                            placeholder = painterResource(id = R.drawable.ic_launcher_foreground),
+                            error = painterResource(id = R.drawable.ic_launcher_foreground),
+                            contentScale = ContentScale.Crop,
+                            onSuccess = { state ->
+                                val bmp = (state.result.drawable as? BitmapDrawable)?.bitmap
+                                coverPalette =
+                                    LivingPalette.extract(
+                                        cacheKey = currentAlbum.id,
+                                        bitmap = bmp,
+                                        fallbackIsDark = isDarkTheme,
+                                    )
+                            },
                             modifier =
                                 Modifier
                                     .size(216.dp)
-                                    .clip(RoundedCornerShape(radius.card)),
+                                    .clip(RoundedCornerShape(radius.card))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant),
                         )
 
                         Spacer(modifier = Modifier.height(spacing.lg))
@@ -511,13 +544,27 @@ fun AlbumDetailScreen(
             }
         }
 
-        // Full-screen Lyrics Overlay powered by LRCLIB + Room cache
+        // Full-screen palette-tinted Lyrics Reader powered by LRCLIB + Room cache
         activeLyricsTrack?.let { track ->
+            val readerFontSize =
+                when (lyricsFontStep) {
+                    0 -> 20.sp
+                    2 -> 28.sp
+                    else -> 24.sp
+                }
+            val readerLineHeight =
+                when (lyricsFontStep) {
+                    0 -> 30.sp
+                    2 -> 40.sp
+                    else -> 35.sp
+                }
+            val readerDivider = coverPalette.onSurface.copy(alpha = 0.14f)
+
             Box(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .background(bgColor.copy(alpha = 0.96f)),
+                        .background(coverPalette.base),
             ) {
                 Column(
                     modifier =
@@ -533,26 +580,49 @@ fun AlbumDetailScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = track.title,
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.onBackground,
+                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                                color = coverPalette.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
                                 text = album?.artistName.orEmpty(),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = coverPalette.onSurfaceMuted,
                             )
                         }
+                        Spacer(modifier = Modifier.width(spacing.xs))
+                        Surface(
+                            onClick = { lyricsFontStep = (lyricsFontStep + 1) % 3 },
+                            shape = RoundedCornerShape(radius.pill),
+                            color = coverPalette.onSurface.copy(alpha = 0.14f),
+                            modifier = Modifier.heightIn(min = 38.dp),
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.padding(horizontal = spacing.sm),
+                            ) {
+                                Text(
+                                    text = "Aa",
+                                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                                    color = coverPalette.onSurface,
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.width(spacing.xxs))
                         IconButton(
                             onClick = { activeLyricsTrack = null },
                             modifier = Modifier.size(touch.min),
                         ) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Close lyrics")
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = "Close lyrics",
+                                tint = coverPalette.onSurface,
+                            )
                         }
                     }
-                    Spacer(modifier = Modifier.height(spacing.md))
-                    EditorialDivider()
+                    Spacer(modifier = Modifier.height(spacing.sm))
+                    HorizontalDivider(color = readerDivider)
                     Spacer(modifier = Modifier.height(spacing.lg))
 
                     Box(
@@ -563,14 +633,17 @@ fun AlbumDetailScreen(
                     ) {
                         when {
                             lyricsLoading -> {
-                                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                                CircularProgressIndicator(
+                                    color = coverPalette.onSurface,
+                                    modifier = Modifier.align(Alignment.Center),
+                                )
                             }
 
                             lyricsError != null -> {
                                 Text(
                                     text = lyricsError.orEmpty(),
                                     style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = coverPalette.onSurfaceMuted,
                                     modifier = Modifier.align(Alignment.Center),
                                 )
                             }
@@ -604,22 +677,26 @@ fun AlbumDetailScreen(
                                 ) {
                                     Text(
                                         text = text,
-                                        style = MaterialTheme.typography.headlineMedium,
-                                        color = MaterialTheme.colorScheme.onBackground,
+                                        style =
+                                            MaterialTheme.typography.headlineMedium.copy(
+                                                fontSize = readerFontSize,
+                                                lineHeight = readerLineHeight,
+                                            ),
+                                        color = coverPalette.onSurface,
                                     )
                                     Spacer(modifier = Modifier.height(spacing.xl))
                                     if (!writerNames.isNullOrBlank()) {
                                         Text(
                                             text = "Written by $writerNames",
                                             style = MaterialTheme.typography.labelMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            color = coverPalette.onSurfaceMuted,
                                         )
                                         Spacer(modifier = Modifier.height(spacing.xxs))
                                     }
                                     Text(
                                         text = "Source: ${lyricsData?.source ?: "LRCLIB"} · cached offline",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = coverPalette.onSurfaceMuted,
                                     )
                                 }
                             }
