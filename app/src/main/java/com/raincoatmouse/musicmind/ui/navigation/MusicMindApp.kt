@@ -306,9 +306,11 @@ fun MusicMindApp(
                 }
 
                 composable<MusicMindRoute.Explore> {
+                    val savedIds = remember(listAlbumIdsMap) { listAlbumIdsMap.values.flatten().toSet() }
                     ExploreScreen(
                         albums = seedAlbums,
                         recentSearches = recentSearches,
+                        savedAlbumIds = savedIds,
                         onSearchSubmitted = { term ->
                             scope.launch {
                                 appContainer.preferencesDataStore.addRecentSearch(term)
@@ -458,6 +460,9 @@ fun MusicMindApp(
                                 appContainer.userListRepository.deleteList(route.listId)
                                 navController.popBackStack()
                             }
+                        },
+                        onPlaySomething = { seedAlbum ->
+                            openListenFor(seedAlbum.toQuickAlbum())
                         },
                         onBack = { navController.popBackStack() },
                     )
